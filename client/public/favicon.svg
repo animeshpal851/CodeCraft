@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#151618"/>
+      <stop offset="100%" stop-color="#0c0d0e"/>
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <filter id="sparkGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Squircle Tile Background -->
+  <rect width="64" height="64" rx="16" fill="url(#bgGrad)"/>
+  <rect x="1" y="1" width="62" height="62" rx="15" stroke="#26272b" stroke-width="2"/>
+
+  <!-- Left Code Bracket < -->
+  <path d="M22 18L11 32L22 46" stroke="url(#emeraldGrad)" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Right Code Bracket > -->
+  <path d="M42 18L53 32L42 46" stroke="url(#emeraldGrad)" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Diagonal Energy Slash Blade -->
+  <path d="M46 12L18 52" stroke="url(#amberGrad)" stroke-width="4.4" stroke-linecap="round"/>
+
+  <!-- Crossguard Hilt -->
+  <path d="M25 25L39 39" stroke="url(#amberGrad)" stroke-width="3.2" stroke-linecap="round" opacity="0.85"/>
+
+  <!-- Central Glowing Spark Node -->
+  <circle cx="32" cy="32" r="4.4" fill="#fbbf24" filter="url(#sparkGlow)"/>
+  <circle cx="32" cy="32" r="2" fill="#ffffff"/>
+</svg>

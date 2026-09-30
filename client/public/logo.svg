@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" fill="none">
+  <defs>
+    <linearGradient id="logoBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#151618"/>
+      <stop offset="100%" stop-color="#0c0d0e"/>
+    </linearGradient>
+    <linearGradient id="logoEmeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="logoAmberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <filter id="logoSparkGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Emblem Squircle -->
+  <g transform="translate(6, 6)">
+    <rect width="52" height="52" rx="14" fill="url(#logoBgGrad)"/>
+    <rect x="1" y="1" width="50" height="50" rx="13" stroke="#26272b" stroke-width="1.5"/>
+
+    <!-- Left Bracket -->
+    <path d="M18 15L9 26L18 37" stroke="url(#logoEmeraldGrad)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Right Bracket -->
+    <path d="M34 15L43 26L34 37" stroke="url(#logoEmeraldGrad)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Diagonal Slash Blade -->
+    <path d="M38 10L14 42" stroke="url(#logoAmberGrad)" stroke-width="3.6" stroke-linecap="round"/>
+
+    <!-- Crossguard Hilt -->
+    <path d="M20 20L32 32" stroke="url(#logoAmberGrad)" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>
+
+    <!-- Glowing Center Spark -->
+    <circle cx="26" cy="26" r="3.6" fill="#fbbf24" filter="url(#logoSparkGlow)"/>
+    <circle cx="26" cy="26" r="1.6" fill="#ffffff"/>
+  </g>
+
+  <!-- Typography -->
+  <text x="70" y="34" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="22" font-weight="800" fill="#f3f4f6">
+    Code<tspan fill="#10b981">Craft</tspan>
+  </text>
+  <text x="70" y="49" font-family="'JetBrains Mono', 'Fira Code', monospace" font-size="9" font-weight="600" letter-spacing="2.5" fill="#9ca3af">
+    SKILL TREE // RUNNER
+  </text>
+</svg>

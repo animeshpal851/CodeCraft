@@ -1,0 +1,2526 @@
+[
+  {
+    "_id": "6a99cc4c44cab373e9d73c9d",
+    "name": "Code Adventurer",
+    "email": "tester_1788464204419@codecraft.dev",
+    "role": "student",
+    "xp": 75,
+    "coins": 130,
+    "level": 1,
+    "title": "Rookie",
+    "streak": 1,
+    "consecutiveSolves": 1,
+    "lastActiveDate": "2026-09-03T19:36:44.432Z",
+    "achievements": [
+      {
+        "achievementId": "6a99cc2f08d75d2a5174f7cc",
+        "code": "FIRST_CODE",
+        "unlockedAt": "2026-09-03T19:36:44.896Z",
+        "_id": "6a99cc4c44cab373e9d73caf"
+      },
+      {
+        "achievementId": "6a99cc2f08d75d2a5174f7cd",
+        "code": "SCANNER_ONLINE",
+        "unlockedAt": "2026-09-03T19:36:44.896Z",
+        "_id": "6a99cc4c44cab373e9d73cb0"
+      }
+    ],
+    "solvedChallenges": [
+      {
+        "challengeId": "6a99cc2f08d75d2a5174f7d6",
+        "solvedAt": "2026-09-03T19:36:44.888Z",
+        "language": "python",
+        "xpEarned": 20,
+        "coinsEarned": 20,
+        "isBoss": false,
+        "isDebugging": false,
+        "_id": "6a99cc4c44cab373e9d73ca9"
+      }
+    ],
+    "dailyBattleHistory": [],
+    "createdAt": "2026-09-03T19:36:44.438Z",
+    "updatedAt": "2026-09-03T19:36:44.898Z",
+    "__v": 1
+  },
+  {
+    "_id": "6a99cc5144cab373e9d73cd7",
+    "name": "Master Adventurer",
+    "email": "all_missions_1788464209936@codecraft.dev",
+    "role": "student",
+    "xp": 685,
+    "coins": 940,
+    "level": 4,
+    "title": "Bug Hunter",
+    "streak": 1,
+    "consecutiveSolves": 15,
+    "lastActiveDate": "2026-09-03T19:36:49.968Z",
+    "achievements": [
+      {
+        "achievementId": "6a99cc2f08d75d2a5174f7cc",
+        "code": "FIRST_CODE",
+        "unlockedAt": "2026-09-03T19:36:50.200Z",
+        "_id": "6a99cc5244cab373e9d73ce6"
+      },
+      {
+        "achievementId": "6a99cc2f08d75d2a5174f7cd",
+        "code": "SCANNER_ONLINE",
+        "unlockedAt": "2026-09-03T19:36:50.200Z",
+        "_id": "6a99cc5244cab373e9d73ce7"
+      },
+      {
+        "achievementId": "6a99cc2f08d75d2a5174f7ce",
+        "code": "GATE_BREAKER",
+        "unlockedAt": "2026-09-03T19:36:51.613Z",
+        "_id": "6a99cc5344cab373e9d73d87"
+      },
+      {
+        "achievementId": "6a99cc2f08d75d2a5174f7cf",
+        "code": "POWER_CORE_RECOVERED",
+        "unlockedAt": "2026-09-03T19:36:52.194Z",
+        "_id": "6a99cc5444cab373e9d73dcf"
+      }
+    ],
+    "solvedChallenges": [
+      {
+        "challengeId": "6a99cc2f08d75d2a5174f7d6",
+        "solvedAt": "2026-09-03T19:36:50.194Z",
+        "language": "python",
+        "xpEarned": 20,
+        "coinsEarned": 20,
+        "isBoss": false,
+        "isDebugging": false,
+        "_id": "6a99cc5244cab373e9d73ce0"
+      },
+      {
+        "challengeId": "6a99cc2f08d75d2a5174f7d7",
+        "solvedAt": "2026-09-03T19:36:50.657Z",
+        "language": "python",
+        "xpEarned": 25,
+        "coinsEarned": 25,
+        "isBoss": false,
+        "isDebugging": false,
+        "_id": "6a99cc5244cab373e9d73d12"
+      },
+      {
+        "challengeId": "6a99cc2f08d75d2a5174f7d8",
+        "solvedAt": "2026-09-03T19:36:51.117Z",
+        "language": "python",
+        "xpEarned": 30,
+        "coinsEarned": 30,
+        "isBoss": false,
+        "isDebugging": false,
+        "_id": "6a99cc5344cab373e9d73d47"
+      },
+      {
+        "challengeId": "6a99cc2f08d75d2a5174f7d9",
+        "solvedAt": "2026-09-03T19:36:51.607Z",
+        "language": "python",
+        "xpEarned": 40,
+        "coinsEarned": 40,
+        "isBoss": false,
+        "isDebugging": false,
+        "_id": "6a99cc5344cab373e9d73d82"
+      },
+      {
+        "challengeId": "6a99cc2f08d75d2a5174f7da",
+        "solvedAt": "2026-09-03T19:36:52.189Z",
+        "language": "python",
+        "xpEarned": 100,
+        "coinsEarned": 100,
+        "isBoss": false,
+        "isDebugging": false,
+        "_id": "6a99cc5444cab373e9d73dca"
+      }
+    ],
+    "dailyBattleHistory": [],
+    "createdAt": "2026-09-03T19:36:49.968Z",
+    "updatedAt": "2026-09-03T19:36:52.507Z",
+    "__v": 5
+  },
+  {
+    "_id": "6a99cc5c44cab373e9d73e0a",
+    "name": "Determinism Tester",
+    "email": "det_tester_1788464220033@codecraft.dev",
+    "role": "student",
+    "xp": 75,
+    "coins": 130,
+    "level": 1,
+    "title": "Rookie",
+    "streak": 1,
+    "consecutiveSolves": 3,
+    "lastActiveDate": "2026-09-03T19:37:00.062Z",
+    "achievements": [
+      {
+        "achievementId": "6a99cc2f08d75d2a5174f7cc",
+        "code": "FIRST_CODE",
+        "unlockedAt": "2026-09-03T19:37:00.294Z",
+        "_id": "6a99cc5c44cab373e9d73e19"
+      },
+      {
+        "achievementId": "6a99cc2f08d75d2a5174f7cd",
+        "code": "SCANNER_ONLINE",
+        "unlockedAt": "2026-09-03T19:37:00.294Z",
+        "_id": "6a99cc5c44cab373e9d73e1a"
+      }
+    ],
+    "solvedChallenges": [
+      {
+        "challengeId": "6a99cc2f08d75d2a5174f7d6",
+        "solvedAt": "2026-09-03T19:37:00.288Z",
+        "language": "python",
+        "xpEarned": 20,
+        "coinsEarned": 20,
+        "isBoss": false,
+        "isDebugging": false,
+        "_id": "6a99cc5c44cab373e9d73e13"
+      }
+    ],
+    "dailyBattleHistory": [],
+    "createdAt": "2026-09-03T19:37:00.063Z",
+    "updatedAt": "2026-09-03T19:37:01.367Z",
+    "__v": 1
+  },
+  {
+    "_id": "6a99d0307fe0da9a075a65f5",
+    "name": "Code Adventurer",
+    "email": "tester_1788465200766@codecraft.dev",
+    "role": "student",
+    "xp": 75,
+    "coins": 130,
+    "level": 1,
+    "title": "Rookie",
+    "streak": 1,
+    "consecutiveSolves": 1,
+    "lastActiveDate": "2026-09-03T19:53:20.787Z",
+    "achievements": [
+      {
+        "achievementId": "6a99cc2f08d75d2a5174f7cc",
+        "code": "FIRST_CODE",
+        "unlockedAt": "2026-09-03T19:53:22.159Z",
+        "_id": "6a99d0327fe0da9a075a6607"
+      },
+      {
+        "achievementId": "6a99cc2f08d75d2a5174f7cd",
+        "code": "SCANNER_ONLINE",
+        "unlockedAt": "2026-09-03T19:53:22.159Z",
+        "_id": "6a99d0327fe0da9a075a6608"
+      }
+    ],
+    "solvedChallenges": [
+      {
+        "challengeId": "6a99cc2f08d75d2a5174f7d6",
+        "solvedAt": "2026-09-03T19:53:22.151Z",
+        "language": "python",
+        "xpEarned": 20,
+        "coinsEarned": 20,
+        "isBoss": false,
+        "isDebugging": false,
+        "_id": "6a99d0327fe0da9a075a6601"
+      }
+    ],
+    "dailyBattleHistory": [],
+    "createdAt": "2026-09-03T19:53:20.796Z",
+    "updatedAt": "2026-09-03T19:53:22.161Z",
+    "__v": 1
+  },
+  {
+    "_id": "6a99d03f7fe0da9a075a662f",
+    "name": "Master Adventurer",
+    "email": "all_missions_1788465215652@codecraft.dev",
+    "role": "student",
+    "xp": 685,
+    "coins": 940,
+    "level": 4,
+    "title": "Bug Hunter",
+    "streak": 1,
+    "consecutiveSolves": 15,
+    "lastActiveDate": "2026-09-03T19:53:35.684Z",
+    "achievements": [
+      {
+        "achievementId": "6a99cc2f08d75d2a5174f7cc",
+        "code": "FIRST_CODE",
+        "unlockedAt": "2026-09-03T19:53:35.909Z",
+        "_id": "6a99d03f7fe0da9a075a663e"
+      },
+      {
+        "achievementId": "6a99cc2f08d75d2a5174f7cd",
+        "code": "SCANNER_ONLINE",
+        "unlockedAt": "2026-09-03T19:53:35.909Z",
+        "_id": "6a99d03f7fe0da9a075a663f"
+      },
+      {
+        "achievementId": "6a99cc2f08d75d2a5174f7ce",
+        "code": "GATE_BREAKER",
+        "unlockedAt": "2026-09-03T19:53:37.237Z",
+        "_id": "6a99d0417fe0da9a075a66df"
+      },
+      {
+        "achievementId": "6a99cc2f08d75d2a5174f7cf",
+        "code": "POWER_CORE_RECOVERED",
+        "unlockedAt": "2026-09-03T19:53:37.725Z",
+        "_id": "6a99d0417fe0da9a075a6727"
+      }
+    ],
+    "solvedChallenges": [
+      {
+        "challengeId": "6a99cc2f08d75d2a5174f7d6",
+        "solvedAt": "2026-09-03T19:53:35.901Z",
+        "language": "python",
+        "xpEarned": 20,
+        "coinsEarned": 20,
+        "isBoss": false,
+        "isDebugging": false,
+        "_id": "6a99d03f7fe0da9a075a6638"
+      },
+      {
+        "challengeId": "6a99cc2f08d75d2a5174f7d7",
+        "solvedAt": "2026-09-03T19:53:36.328Z",
+        "language": "python",
+        "xpEarned": 25,
+        "coinsEarned": 25,
+        "isBoss": false,
+        "isDebugging": false,
+        "_id": "6a99d0407fe0da9a075a666a"
+      },
+      {
+        "challengeId": "6a99cc2f08d75d2a5174f7d8",
+        "solvedAt": "2026-09-03T19:53:36.760Z",
+        "language": "python",
+        "xpEarned": 30,
+        "coinsEarned": 30,
+        "isBoss": false,
+        "isDebugging": false,
+        "_id": "6a99d0407fe0da9a075a669f"
+      },
+      {
+        "challengeId": "6a99cc2f08d75d2a5174f7d9",
+        "solvedAt": "2026-09-03T19:53:37.232Z",
+        "language": "python",
+        "xpEarned": 40,
+        "coinsEarned": 40,
+        "isBoss": false,
+        "isDebugging": false,
+        "_id": "6a99d0417fe0da9a075a66da"
+      },
+      {
+        "challengeId": "6a99cc2f08d75d2a5174f7da",
+        "solvedAt": "2026-09-03T19:53:37.720Z",
+        "language": "python",
+        "xpEarned": 100,
+        "coinsEarned": 100,
+        "isBoss": false,
+        "isDebugging": false,
+        "_id": "6a99d0417fe0da9a075a6722"
+      }
+    ],
+    "dailyBattleHistory": [],
+    "createdAt": "2026-09-03T19:53:35.685Z",
+    "updatedAt": "2026-09-03T19:53:38.037Z",
+    "__v": 5
+  },
+  {
+    "_id": "6a99d0467fe0da9a075a6762",
+    "name": "Determinism Tester",
+    "email": "det_tester_1788465222197@codecraft.dev",
+    "role": "student",
+    "xp": 75,
+    "coins": 130,
+    "level": 1,
+    "title": "Rookie",
+    "streak": 1,
+    "consecutiveSolves": 3,
+    "lastActiveDate": "2026-09-03T19:53:42.227Z",
+    "achievements": [
+      {
+        "achievementId": "6a99cc2f08d75d2a5174f7cc",
+        "code": "FIRST_CODE",
+        "unlockedAt": "2026-09-03T19:53:42.444Z",
+        "_id": "6a99d0467fe0da9a075a6771"
+      },
+      {
+        "achievementId": "6a99cc2f08d75d2a5174f7cd",
+        "code": "SCANNER_ONLINE",
+        "unlockedAt": "2026-09-03T19:53:42.445Z",
+        "_id": "6a99d0467fe0da9a075a6772"
+      }
+    ],
+    "solvedChallenges": [
+      {
+        "challengeId": "6a99cc2f08d75d2a5174f7d6",
+        "solvedAt": "2026-09-03T19:53:42.438Z",
+        "language": "python",
+        "xpEarned": 20,
+        "coinsEarned": 20,
+        "isBoss": false,
+        "isDebugging": false,
+        "_id": "6a99d0467fe0da9a075a676b"
+      }
+    ],
+    "dailyBattleHistory": [],
+    "createdAt": "2026-09-03T19:53:42.228Z",
+    "updatedAt": "2026-09-03T19:53:43.393Z",
+    "__v": 1
+  },
+  {
+    "_id": "6a99d4339d1701f5bbd1c962",
+    "name": "Code Adventurer",
+    "email": "tester_1788466227974@codecraft.dev",
+    "role": "student",
+    "preferredLanguage": "Python",
+    "improvementStats": {
+      "recentAccuracy": 100,
+      "historicalAccuracy": 100,
+      "improvementPercentage": 0,
+      "weakConcepts": [],
+      "masteredConcepts": []
+    },
+    "xp": 40,
+    "coins": 95,
+    "level": 1,
+    "title": "Rookie",
+    "streak": 1,
+    "consecutiveSolves": 1,
+    "lastActiveDate": "2026-09-03T20:10:27.994Z",
+    "languageProgress": {
+      "Python": {
+        "completedMissions": [],
+        "completedChallenges": [],
+        "attempts": 0,
+        "successfulAttempts": 0,
+        "accuracy": 100,
+        "currentZone": "foundations",
+        "currentLevel": 1,
+        "weakConcepts": [],
+        "masteredConcepts": []
+      },
+      "Java": {
+        "completedMissions": [],
+        "completedChallenges": [],
+        "attempts": 0,
+        "successfulAttempts": 0,
+        "accuracy": 100,
+        "currentZone": "foundations",
+        "currentLevel": 1,
+        "weakConcepts": [],
+        "masteredConcepts": []
+      },
+      "C": {
+        "completedMissions": [],
+        "completedChallenges": [],
+        "attempts": 0,
+        "successfulAttempts": 0,
+        "accuracy": 100,
+        "currentZone": "foundations",
+        "currentLevel": 1,
+        "weakConcepts": [],
+        "masteredConcepts": []
+      },
+      "C#": {
+        "completedMissions": [],
+        "completedChallenges": [],
+        "attempts": 0,
+        "successfulAttempts": 0,
+        "accuracy": 100,
+        "currentZone": "foundations",
+        "currentLevel": 1,
+        "weakConcepts": [],
+        "masteredConcepts": []
+      }
+    },
+    "achievements": [
+      {
+        "achievementId": "6a99d34cb314ce09c58fd297",
+        "code": "first_code",
+        "unlockedAt": "2026-09-03T20:10:28.356Z",
+        "_id": "6a99d4349d1701f5bbd1c97a"
+      }
+    ],
+    "solvedChallenges": [
+      {
+        "challengeId": "6a99d34cb314ce09c58fd29c",
+        "solvedAt": "2026-09-03T20:10:28.349Z",
+        "language": "python",
+        "xpEarned": 15,
+        "coinsEarned": 20,
+        "isBoss": false,
+        "isDebugging": false,
+        "_id": "6a99d4349d1701f5bbd1c974"
+      }
+    ],
+    "dailyBattleHistory": [],
+    "createdAt": "2026-09-03T20:10:28.002Z",
+    "updatedAt": "2026-09-03T20:10:28.357Z",
+    "__v": 1
+  },
+  {
+    "_id": "6a99d4399d1701f5bbd1c9a9",
+    "name": "Missions Master",
+    "email": "missions_tester_1788466233370@codecraft.dev",
+    "role": "student",
+    "preferredLanguage": "Python",
+    "improvementStats": {
+      "recentAccuracy": 100,
+      "historicalAccuracy": 100,
+      "improvementPercentage": 0,
+      "weakConcepts": [],
+      "masteredConcepts": []
+    },
+    "xp": 640,
+    "coins": 910,
+    "level": 4,
+    "title": "Bug Hunter",
+    "streak": 1,
+    "consecutiveSolves": 24,
+    "lastActiveDate": "2026-09-03T20:10:33.398Z",
+    "languageProgress": {
+      "Python": {
+        "completedMissions": [],
+        "completedChallenges": [],
+        "attempts": 0,
+        "successfulAttempts": 0,
+        "accuracy": 100,
+        "currentZone": "foundations",
+        "currentLevel": 1,
+        "weakConcepts": [],
+        "masteredConcepts": []
+      },
+      "Java": {
+        "completedMissions": [],
+        "completedChallenges": [],
+        "attempts": 0,
+        "successfulAttempts": 0,
+        "accuracy": 100,
+        "currentZone": "foundations",
+        "currentLevel": 1,
+        "weakConcepts": [],
+        "masteredConcepts": []
+      },
+      "C": {
+        "completedMissions": [],
+        "completedChallenges": [],
+        "attempts": 0,
+        "successfulAttempts": 0,
+        "accuracy": 100,
+        "currentZone": "foundations",
+        "currentLevel": 1,
+        "weakConcepts": [],
+        "masteredConcepts": []
+      },
+      "C#": {
+        "completedMissions": [],
+        "completedChallenges": [],
+        "attempts": 0,
+        "successfulAttempts": 0,
+        "accuracy": 100,
+        "currentZone": "foundations",
+        "currentLevel": 1,
+        "weakConcepts": [],
+        "masteredConcepts": []
+      }
+    },
+    "achievements": [
+      {
+        "achievementId": "6a99d34cb314ce09c58fd297",
+        "code": "first_code",
+        "unlockedAt": "2026-09-03T20:10:33.557Z",
+        "_id": "6a99d4399d1701f5bbd1c9b8"
+      },
+      {
+        "achievementId": "6a99d34cb314ce09c58fd298",
+        "code": "logic_builder",
+        "unlockedAt": "2026-09-03T20:10:34.636Z",
+        "_id": "6a99d43a9d1701f5bbd1ca46"
+      },
+      {
+        "achievementId": "6a99d34cb314ce09c58fd299",
+        "code": "power_reclaimer",
+        "unlockedAt": "2026-09-03T20:10:36.395Z",
+        "_id": "6a99d43c9d1701f5bbd1cb6f"
+      }
+    ],
+    "solvedChallenges": [
+      {
+        "challengeId": "6a99d34cb314ce09c58fd29c",
+        "solvedAt": "2026-09-03T20:10:33.551Z",
+        "language": "python",
+        "xpEarned": 15,
+        "coinsEarned": 20,
+        "isBoss": false,
+        "isDebugging": false,
+        "_id": "6a99d4399d1701f5bbd1c9b2"
+      },
+      {
+        "challengeId": "6a99d34cb314ce09c58fd29d",
+        "solvedAt": "2026-09-03T20:10:33.832Z",
+        "language": "python",
+        "xpEarned": 15,
+        "coinsEarned": 20,
+        "isBoss": false,
+        "isDebugging": false,
+        "_id": "6a99d4399d1701f5bbd1c9dd"
+      },
+      {
+        "challengeId": "6a99d34cb314ce09c58fd29e",
+        "solvedAt": "2026-09-03T20:10:34.201Z",
+        "language": "python",
+        "xpEarned": 20,
+        "coinsEarned": 25,
+        "isBoss": false,
+        "isDebugging": false,
+        "_id": "6a99d43a9d1701f5bbd1ca0c"
+      },
+      {
+        "challengeId": "6a99d34cb314ce09c58fd29f",
+        "solvedAt": "2026-09-03T20:10:34.630Z",
+        "language": "python",
+        "xpEarned": 25,
+        "coinsEarned": 25,
+        "isBoss": false,
+        "isDebugging": false,
+        "_id": "6a99d43a9d1701f5bbd1ca41"
+      },
+      {
+        "challengeId": "6a99d34cb314ce09c58fd2a0",
+        "solvedAt": "2026-09-03T20:10:35.059Z",
+        "language": "python",
+        "xpEarned": 25,
+        "coinsEarned": 30,
+        "isBoss": false,
+        "isDebugging": false,
+        "_id": "6a99d43b9d1701f5bbd1ca83"
+      },
+      {
+        "challengeId": "6a99d34cb314ce09c58fd2a1",
+        "solvedAt": "2026-09-03T20:10:35.513Z",
+        "language": "python",
+        "xpEarned": 30,
+        "coinsEarned": 30,
+        "isBoss": false,
+        "isDebugging": false,
+        "_id": "6a99d43b9d1701f5bbd1caca"
+      },
+      {
+        "challengeId": "6a99d34cb314ce09c58fd2a2",
+        "solvedAt": "2026-09-03T20:10:35.955Z",
+        "language": "python",
+        "xpEarned": 35,
+        "coinsEarned": 35,
+        "isBoss": false,
+        "isDebugging": false,
+        "_id": "6a99d43b9d1701f5bbd1cb17"
+      },
+      {
+        "challengeId": "6a99d34cb314ce09c58fd2a3",
+        "solvedAt": "2026-09-03T20:10:36.389Z",
+        "language": "python",
+        "xpEarned": 50,
+        "coinsEarned": 50,
+        "isBoss": true,
+        "isDebugging": false,
+        "_id": "6a99d43c9d1701f5bbd1cb6a"
+      }
+    ],
+    "dailyBattleHistory": [],
+    "createdAt": "2026-09-03T20:10:33.399Z",
+    "updatedAt": "2026-09-03T20:10:36.685Z",
+    "__v": 8
+  },
+  {
+    "_id": "6a99d4579d1701f5bbd1cbb2",
+    "name": "Determinism Tester",
+    "email": "det_tester_1788466263192@codecraft.dev",
+    "role": "student",
+    "preferredLanguage": "Python",
+    "improvementStats": {
+      "recentAccuracy": 100,
+      "historicalAccuracy": 100,
+      "improvementPercentage": 0,
+      "weakConcepts": [],
+      "masteredConcepts": []
+    },
+    "xp": 40,
+    "coins": 95,
+    "level": 1,
+    "title": "Rookie",
+    "streak": 1,
+    "consecutiveSolves": 3,
+    "lastActiveDate": "2026-09-03T20:11:03.218Z",
+    "languageProgress": {
+      "Python": {
+        "completedMissions": [],
+        "completedChallenges": [],
+        "attempts": 0,
+        "successfulAttempts": 0,
+        "accuracy": 100,
+        "currentZone": "foundations",
+        "currentLevel": 1,
+        "weakConcepts": [],
+        "masteredConcepts": []
+      },
+      "Java": {
+        "completedMissions": [],
+        "completedChallenges": [],
+        "attempts": 0,
+        "successfulAttempts": 0,
+        "accuracy": 100,
+        "currentZone": "foundations",
+        "currentLevel": 1,
+        "weakConcepts": [],
+        "masteredConcepts": []
+      },
+      "C": {
+        "completedMissions": [],
+        "completedChallenges": [],
+        "attempts": 0,
+        "successfulAttempts": 0,
+        "accuracy": 100,
+        "currentZone": "foundations",
+        "currentLevel": 1,
+        "weakConcepts": [],
+        "masteredConcepts": []
+      },
+      "C#": {
+        "completedMissions": [],
+        "completedChallenges": [],
+        "attempts": 0,
+        "successfulAttempts": 0,
+        "accuracy": 100,
+        "currentZone": "foundations",
+        "currentLevel": 1,
+        "weakConcepts": [],
+        "masteredConcepts": []
+      }
+    },
+    "achievements": [
+      {
+        "achievementId": "6a99d34cb314ce09c58fd297",
+        "code": "first_code",
+        "unlockedAt": "2026-09-03T20:11:03.361Z",
+        "_id": "6a99d4579d1701f5bbd1cbc1"
+      }
+    ],
+    "solvedChallenges": [
+      {
+        "challengeId": "6a99d34cb314ce09c58fd29c",
+        "solvedAt": "2026-09-03T20:11:03.357Z",
+        "language": "python",
+        "xpEarned": 15,
+        "coinsEarned": 20,
+        "isBoss": false,
+        "isDebugging": false,
+        "_id": "6a99d4579d1701f5bbd1cbbb"
+      }
+    ],
+    "dailyBattleHistory": [],
+    "createdAt": "2026-09-03T20:11:03.219Z",
+    "updatedAt": "2026-09-03T20:11:03.908Z",
+    "__v": 1
+  },
+  {
+    "_id": "6ab7a2a622f6d72b34911572",
+    "username": "hero_1790419622315",
+    "email": "hero_1790419622315@codecraft.dev",
+    "role": "student",
+    "xp": 250,
+    "level": 3,
+    "coins": 250,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-26"
+    },
+    "completedQuests": [
+      "6a99d34cb314ce09c58fd2a5"
+    ],
+    "createdAt": "2026-09-26T10:47:02.543Z",
+    "updatedAt": "2026-09-26T10:47:02.769Z",
+    "__v": 1
+  },
+  {
+    "_id": "6ab7a2b922f6d72b3491158b",
+    "username": "hero_1790419641400",
+    "email": "hero_1790419641400@codecraft.dev",
+    "role": "student",
+    "xp": 250,
+    "level": 3,
+    "coins": 250,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-26"
+    },
+    "completedQuests": [
+      "6a99d34cb314ce09c58fd2a5"
+    ],
+    "createdAt": "2026-09-26T10:47:21.406Z",
+    "updatedAt": "2026-09-26T10:47:21.571Z",
+    "__v": 1
+  },
+  {
+    "_id": "6ab7a2d0a3ad00a8f70016b7",
+    "username": "hero_1790419664485",
+    "email": "hero_1790419664485@codecraft.dev",
+    "role": "student",
+    "xp": 250,
+    "level": 3,
+    "coins": 250,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-26"
+    },
+    "completedQuests": [
+      "6a99d34cb314ce09c58fd2a5"
+    ],
+    "createdAt": "2026-09-26T10:47:44.510Z",
+    "updatedAt": "2026-09-26T10:47:44.683Z",
+    "__v": 1
+  },
+  {
+    "_id": "6ab7a32cdfa38e69f037ba51",
+    "username": "hero_1790419756543",
+    "email": "hero_1790419756543@codecraft.dev",
+    "role": "student",
+    "xp": 435,
+    "level": 5,
+    "coins": 105,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-26"
+    },
+    "completedQuests": [
+      "6ab7a31f39732b822acef040",
+      "6ab7a31f39732b822acef048",
+      "6ab7a31f39732b822acef050",
+      "6ab7a31f39732b822acef058",
+      "6ab7a31f39732b822acef060"
+    ],
+    "createdAt": "2026-09-26T10:49:16.573Z",
+    "updatedAt": "2026-09-26T10:49:18.205Z",
+    "__v": 5
+  },
+  {
+    "_id": "6ab7a827a064e27122228d6f",
+    "username": "coder_1790421031706",
+    "email": "coder_1790421031706@codecraft.dev",
+    "role": "student",
+    "xp": 600,
+    "level": 7,
+    "coins": 135,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-26"
+    },
+    "completedQuests": [
+      "6ab7a75c3834b58d245b78f3",
+      "6ab7a75c3834b58d245b78fe",
+      "6ab7a75c3834b58d245b7906",
+      "6ab7a75c3834b58d245b790e",
+      "6ab7a75c3834b58d245b7916",
+      "6ab7a75c3834b58d245b791f",
+      "6ab7a75c3834b58d245b7927"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-26T11:10:31.737Z",
+    "updatedAt": "2026-09-26T11:10:33.658Z",
+    "__v": 7
+  },
+  {
+    "_id": "6ab7ac28d1bc760291ac2d17",
+    "username": "ModeCoder_6538",
+    "email": "mode_1790422056538@codecraft.dev",
+    "role": "student",
+    "xp": 300,
+    "level": 4,
+    "coins": 60,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-26",
+      "freezes": 0,
+      "milestones": [],
+      "history": [
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7ab415f29c839fa45b26b",
+          "title": "Battery Saver Mode",
+          "xpEarned": 50,
+          "_id": "6ab7ac28d1bc760291ac2d83"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7ab415f29c839fa45b2c7",
+          "title": "Distributed Rate Limiter Window",
+          "xpEarned": 250,
+          "_id": "6ab7ac29d1bc760291ac2e14"
+        }
+      ]
+    },
+    "unlockedLevels": [
+      1,
+      2
+    ],
+    "completedQuests": [
+      "6ab7ab415f29c839fa45b26b",
+      "6ab7ab415f29c839fa45b2c7"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-26T11:27:36.567Z",
+    "updatedAt": "2026-09-26T11:27:37.157Z",
+    "__v": 2
+  },
+  {
+    "_id": "6ab7ac2fd1bc760291ac2e34",
+    "username": "coder_1790422063863",
+    "email": "coder_1790422063863@codecraft.dev",
+    "role": "student",
+    "xp": 615,
+    "level": 7,
+    "coins": 145,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-26",
+      "freezes": 1,
+      "milestones": [],
+      "history": [
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7ab415f29c839fa45b26b",
+          "title": "Battery Saver Mode",
+          "xpEarned": 50,
+          "_id": "6ab7ac30d1bc760291ac2eae"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7ab415f29c839fa45b27e",
+          "title": "Discord Cooldown",
+          "xpEarned": 60,
+          "_id": "6ab7ac30d1bc760291ac2ec5"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7ab415f29c839fa45b28d",
+          "title": "The Ghost Ping Detector",
+          "xpEarned": 75,
+          "_id": "6ab7ac30d1bc760291ac2edc"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7ab415f29c839fa45b295",
+          "title": "Spotify Aux Rotation",
+          "xpEarned": 80,
+          "_id": "6ab7ac31d1bc760291ac2ef5"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7ab415f29c839fa45b2a2",
+          "title": "The Unsend Disaster",
+          "xpEarned": 100,
+          "_id": "6ab7ac31d1bc760291ac2f11"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7ab415f29c839fa45b2ab",
+          "title": "Splitwise Bailout",
+          "xpEarned": 100,
+          "_id": "6ab7ac31d1bc760291ac2f2e"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7ab415f29c839fa45b2b3",
+          "title": "Dopamine Doomscroll Window",
+          "xpEarned": 150,
+          "_id": "6ab7ac31d1bc760291ac2f4e"
+        }
+      ]
+    },
+    "unlockedLevels": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "completedQuests": [
+      "6ab7ab415f29c839fa45b26b",
+      "6ab7ab415f29c839fa45b27e",
+      "6ab7ab415f29c839fa45b28d",
+      "6ab7ab415f29c839fa45b295",
+      "6ab7ab415f29c839fa45b2a2",
+      "6ab7ab415f29c839fa45b2ab",
+      "6ab7ab415f29c839fa45b2b3"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-26T11:27:43.871Z",
+    "updatedAt": "2026-09-26T11:27:45.604Z",
+    "__v": 7
+  },
+  {
+    "_id": "6ab7ac50d1bc760291ac2fa0",
+    "username": "coder_1790422096007",
+    "email": "coder_1790422096007@codecraft.dev",
+    "role": "student",
+    "xp": 615,
+    "level": 7,
+    "coins": 145,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-26",
+      "freezes": 1,
+      "milestones": [],
+      "history": [
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7ab415f29c839fa45b26b",
+          "title": "Battery Saver Mode",
+          "xpEarned": 50,
+          "_id": "6ab7ac50d1bc760291ac301a"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7ab415f29c839fa45b27e",
+          "title": "Discord Cooldown",
+          "xpEarned": 60,
+          "_id": "6ab7ac50d1bc760291ac3031"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7ab415f29c839fa45b28d",
+          "title": "The Ghost Ping Detector",
+          "xpEarned": 75,
+          "_id": "6ab7ac50d1bc760291ac3048"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7ab415f29c839fa45b295",
+          "title": "Spotify Aux Rotation",
+          "xpEarned": 80,
+          "_id": "6ab7ac51d1bc760291ac3061"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7ab415f29c839fa45b2a2",
+          "title": "The Unsend Disaster",
+          "xpEarned": 100,
+          "_id": "6ab7ac51d1bc760291ac307d"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7ab415f29c839fa45b2ab",
+          "title": "Splitwise Bailout",
+          "xpEarned": 100,
+          "_id": "6ab7ac51d1bc760291ac309a"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7ab415f29c839fa45b2b3",
+          "title": "Dopamine Doomscroll Window",
+          "xpEarned": 150,
+          "_id": "6ab7ac51d1bc760291ac30ba"
+        }
+      ]
+    },
+    "unlockedLevels": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "completedQuests": [
+      "6ab7ab415f29c839fa45b26b",
+      "6ab7ab415f29c839fa45b27e",
+      "6ab7ab415f29c839fa45b28d",
+      "6ab7ab415f29c839fa45b295",
+      "6ab7ab415f29c839fa45b2a2",
+      "6ab7ab415f29c839fa45b2ab",
+      "6ab7ab415f29c839fa45b2b3"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-26T11:28:16.018Z",
+    "updatedAt": "2026-09-26T11:28:17.723Z",
+    "__v": 7
+  },
+  {
+    "_id": "6ab7ac5ad1bc760291ac310c",
+    "username": "ModeCoder_6957",
+    "email": "mode_1790422106957@codecraft.dev",
+    "role": "student",
+    "xp": 300,
+    "level": 4,
+    "coins": 60,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-26",
+      "freezes": 0,
+      "milestones": [],
+      "history": [
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7ab415f29c839fa45b26b",
+          "title": "Battery Saver Mode",
+          "xpEarned": 50,
+          "_id": "6ab7ac5bd1bc760291ac3178"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7ab415f29c839fa45b2c7",
+          "title": "Distributed Rate Limiter Window",
+          "xpEarned": 250,
+          "_id": "6ab7ac5bd1bc760291ac3209"
+        }
+      ]
+    },
+    "unlockedLevels": [
+      1,
+      2
+    ],
+    "completedQuests": [
+      "6ab7ab415f29c839fa45b26b",
+      "6ab7ab415f29c839fa45b2c7"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-26T11:28:26.964Z",
+    "updatedAt": "2026-09-26T11:28:27.456Z",
+    "__v": 2
+  },
+  {
+    "_id": "6ab7b45e9c295819a8dad44b",
+    "username": "ModeCoder_8204",
+    "email": "mode_1790424158204@codecraft.dev",
+    "role": "student",
+    "xp": 300,
+    "level": 4,
+    "coins": 60,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-26",
+      "freezes": 0,
+      "milestones": [],
+      "history": [
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b43cbd2c948f90d52162",
+          "title": "Battery Saver Mode",
+          "xpEarned": 50,
+          "_id": "6ab7b45f9c295819a8dad4b7"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b43cbd2c948f90d521be",
+          "title": "Distributed Rate Limiter Window",
+          "xpEarned": 250,
+          "_id": "6ab7b45f9c295819a8dad548"
+        }
+      ]
+    },
+    "unlockedLevels": [
+      1,
+      2
+    ],
+    "completedQuests": [
+      "6ab7b43cbd2c948f90d52162",
+      "6ab7b43cbd2c948f90d521be"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-26T12:02:38.218Z",
+    "updatedAt": "2026-09-26T12:02:39.676Z",
+    "__v": 2
+  },
+  {
+    "_id": "6ab7b46d9c295819a8dad568",
+    "username": "coder_1790424173291",
+    "email": "coder_1790424173291@codecraft.dev",
+    "role": "student",
+    "xp": 615,
+    "level": 7,
+    "coins": 145,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-26",
+      "freezes": 1,
+      "milestones": [],
+      "history": [
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b43cbd2c948f90d52162",
+          "title": "Battery Saver Mode",
+          "xpEarned": 50,
+          "_id": "6ab7b46d9c295819a8dad5e2"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b43cbd2c948f90d52175",
+          "title": "Discord Cooldown",
+          "xpEarned": 60,
+          "_id": "6ab7b46e9c295819a8dad5f9"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b43cbd2c948f90d52184",
+          "title": "The Ghost Ping Detector",
+          "xpEarned": 75,
+          "_id": "6ab7b46e9c295819a8dad610"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b43cbd2c948f90d5218c",
+          "title": "Spotify Aux Rotation",
+          "xpEarned": 80,
+          "_id": "6ab7b46e9c295819a8dad629"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b43cbd2c948f90d52199",
+          "title": "The Unsend Disaster",
+          "xpEarned": 100,
+          "_id": "6ab7b46f9c295819a8dad645"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b43cbd2c948f90d521a2",
+          "title": "Splitwise Bailout",
+          "xpEarned": 100,
+          "_id": "6ab7b46f9c295819a8dad662"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b43cbd2c948f90d521aa",
+          "title": "Dopamine Doomscroll Window",
+          "xpEarned": 150,
+          "_id": "6ab7b46f9c295819a8dad682"
+        }
+      ]
+    },
+    "unlockedLevels": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "completedQuests": [
+      "6ab7b43cbd2c948f90d52162",
+      "6ab7b43cbd2c948f90d52175",
+      "6ab7b43cbd2c948f90d52184",
+      "6ab7b43cbd2c948f90d5218c",
+      "6ab7b43cbd2c948f90d52199",
+      "6ab7b43cbd2c948f90d521a2",
+      "6ab7b43cbd2c948f90d521aa"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-26T12:02:53.299Z",
+    "updatedAt": "2026-09-26T12:02:55.496Z",
+    "__v": 7
+  },
+  {
+    "_id": "6ab7b4d7de0822542067bb21",
+    "username": "coder_1790424279023",
+    "email": "coder_1790424279023@codecraft.dev",
+    "role": "student",
+    "xp": 615,
+    "level": 7,
+    "coins": 145,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-26",
+      "freezes": 1,
+      "milestones": [],
+      "history": [
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b4b93370c57a93152682",
+          "title": "Battery Saver Mode",
+          "xpEarned": 50,
+          "_id": "6ab7b4d7de0822542067bb9b"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b4b93370c57a93152695",
+          "title": "Discord Cooldown",
+          "xpEarned": 60,
+          "_id": "6ab7b4d7de0822542067bbb2"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b4b93370c57a931526a4",
+          "title": "The Ghost Ping Detector",
+          "xpEarned": 75,
+          "_id": "6ab7b4d7de0822542067bbc9"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b4b93370c57a931526ac",
+          "title": "Spotify Aux Rotation",
+          "xpEarned": 80,
+          "_id": "6ab7b4d8de0822542067bbe2"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b4b93370c57a931526b9",
+          "title": "The Unsend Disaster",
+          "xpEarned": 100,
+          "_id": "6ab7b4d8de0822542067bbfe"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b4b93370c57a931526c2",
+          "title": "Splitwise Bailout",
+          "xpEarned": 100,
+          "_id": "6ab7b4d8de0822542067bc1b"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b4b93370c57a931526ca",
+          "title": "Dopamine Doomscroll Window",
+          "xpEarned": 150,
+          "_id": "6ab7b4d8de0822542067bc3b"
+        }
+      ]
+    },
+    "unlockedLevels": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "completedQuests": [
+      "6ab7b4b93370c57a93152682",
+      "6ab7b4b93370c57a93152695",
+      "6ab7b4b93370c57a931526a4",
+      "6ab7b4b93370c57a931526ac",
+      "6ab7b4b93370c57a931526b9",
+      "6ab7b4b93370c57a931526c2",
+      "6ab7b4b93370c57a931526ca"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-26T12:04:39.052Z",
+    "updatedAt": "2026-09-26T12:04:40.839Z",
+    "__v": 7
+  },
+  {
+    "_id": "6ab7b4dfde0822542067bc8d",
+    "username": "ModeCoder_7327",
+    "email": "mode_1790424287327@codecraft.dev",
+    "role": "student",
+    "xp": 300,
+    "level": 4,
+    "coins": 60,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-26",
+      "freezes": 0,
+      "milestones": [],
+      "history": [
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b4b93370c57a93152682",
+          "title": "Battery Saver Mode",
+          "xpEarned": 50,
+          "_id": "6ab7b4dfde0822542067bcf9"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b4b93370c57a931526de",
+          "title": "Distributed Rate Limiter Window",
+          "xpEarned": 250,
+          "_id": "6ab7b4dfde0822542067bd8a"
+        }
+      ]
+    },
+    "unlockedLevels": [
+      1,
+      2
+    ],
+    "completedQuests": [
+      "6ab7b4b93370c57a93152682",
+      "6ab7b4b93370c57a931526de"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-26T12:04:47.334Z",
+    "updatedAt": "2026-09-26T12:04:47.830Z",
+    "__v": 2
+  },
+  {
+    "_id": "6ab7b771a814e43f57609f86",
+    "username": "diff_tester_1790424945719",
+    "email": "diff_tester_1790424945719@codecraft.dev",
+    "role": "student",
+    "xp": 0,
+    "level": 1,
+    "coins": 0,
+    "streak": {
+      "count": 0,
+      "maxStreak": 0,
+      "lastSolvedDate": null,
+      "freezes": 1,
+      "milestones": [],
+      "history": []
+    },
+    "unlockedLevels": [
+      1
+    ],
+    "completedQuests": [],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-26T12:15:45.749Z",
+    "updatedAt": "2026-09-26T12:15:45.749Z",
+    "__v": 0
+  },
+  {
+    "_id": "6ab7b78ea814e43f57609ff7",
+    "username": "diff_tester_1790424974871",
+    "email": "diff_tester_1790424974871@codecraft.dev",
+    "role": "student",
+    "xp": 50,
+    "level": 1,
+    "coins": 10,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-26",
+      "freezes": 1,
+      "milestones": [],
+      "history": [
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b4b93370c57a93152682",
+          "title": "Battery Saver Mode",
+          "xpEarned": 50,
+          "_id": "6ab7b790a814e43f5760a0b3"
+        }
+      ]
+    },
+    "unlockedLevels": [
+      1,
+      2
+    ],
+    "completedQuests": [
+      "6ab7b4b93370c57a93152682"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-26T12:16:14.878Z",
+    "updatedAt": "2026-09-26T12:16:16.812Z",
+    "__v": 1
+  },
+  {
+    "_id": "6ab7b79da814e43f5760a0c0",
+    "username": "ModeCoder_9010",
+    "email": "mode_1790424989010@codecraft.dev",
+    "role": "student",
+    "xp": 300,
+    "level": 4,
+    "coins": 60,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-26",
+      "freezes": 0,
+      "milestones": [],
+      "history": [
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b4b93370c57a93152682",
+          "title": "Battery Saver Mode",
+          "xpEarned": 50,
+          "_id": "6ab7b79da814e43f5760a12c"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b4b93370c57a931526de",
+          "title": "Distributed Rate Limiter Window",
+          "xpEarned": 250,
+          "_id": "6ab7b79da814e43f5760a1bd"
+        }
+      ]
+    },
+    "unlockedLevels": [
+      1,
+      2
+    ],
+    "completedQuests": [
+      "6ab7b4b93370c57a93152682",
+      "6ab7b4b93370c57a931526de"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-26T12:16:29.016Z",
+    "updatedAt": "2026-09-26T12:16:29.558Z",
+    "__v": 2
+  },
+  {
+    "_id": "6ab7b7a3a814e43f5760a1dd",
+    "username": "coder_1790424995086",
+    "email": "coder_1790424995086@codecraft.dev",
+    "role": "student",
+    "xp": 615,
+    "level": 7,
+    "coins": 145,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-26",
+      "freezes": 1,
+      "milestones": [],
+      "history": [
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b4b93370c57a93152682",
+          "title": "Battery Saver Mode",
+          "xpEarned": 50,
+          "_id": "6ab7b7a3a814e43f5760a257"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b4b93370c57a93152695",
+          "title": "Discord Cooldown",
+          "xpEarned": 60,
+          "_id": "6ab7b7a3a814e43f5760a26e"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b4b93370c57a931526a4",
+          "title": "The Ghost Ping Detector",
+          "xpEarned": 75,
+          "_id": "6ab7b7a3a814e43f5760a285"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b4b93370c57a931526ac",
+          "title": "Spotify Aux Rotation",
+          "xpEarned": 80,
+          "_id": "6ab7b7a4a814e43f5760a29e"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b4b93370c57a931526b9",
+          "title": "The Unsend Disaster",
+          "xpEarned": 100,
+          "_id": "6ab7b7a4a814e43f5760a2ba"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b4b93370c57a931526c2",
+          "title": "Splitwise Bailout",
+          "xpEarned": 100,
+          "_id": "6ab7b7a4a814e43f5760a2d7"
+        },
+        {
+          "date": "2026-09-26",
+          "questId": "6ab7b4b93370c57a931526ca",
+          "title": "Dopamine Doomscroll Window",
+          "xpEarned": 150,
+          "_id": "6ab7b7a4a814e43f5760a2f7"
+        }
+      ]
+    },
+    "unlockedLevels": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "completedQuests": [
+      "6ab7b4b93370c57a93152682",
+      "6ab7b4b93370c57a93152695",
+      "6ab7b4b93370c57a931526a4",
+      "6ab7b4b93370c57a931526ac",
+      "6ab7b4b93370c57a931526b9",
+      "6ab7b4b93370c57a931526c2",
+      "6ab7b4b93370c57a931526ca"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-26T12:16:35.091Z",
+    "updatedAt": "2026-09-26T12:16:36.885Z",
+    "__v": 7
+  },
+  {
+    "_id": "6abaadaac8397812f465331e",
+    "username": "animeshpal621@gmail.com",
+    "email": "animeshpal415@gmail.com",
+    "role": "student",
+    "xp": 0,
+    "level": 1,
+    "coins": 0,
+    "streak": {
+      "count": 0,
+      "maxStreak": 0,
+      "lastSolvedDate": null,
+      "freezes": 1,
+      "milestones": [],
+      "history": []
+    },
+    "unlockedLevels": [
+      1
+    ],
+    "completedQuests": [],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-28T18:10:50.200Z",
+    "updatedAt": "2026-09-28T18:10:50.200Z",
+    "__v": 0
+  },
+  {
+    "_id": "6abaaddbc8397812f46533dc",
+    "username": "animesh",
+    "email": "animeshpal123@gmail.com",
+    "role": "student",
+    "xp": 50,
+    "level": 1,
+    "coins": 10,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-28",
+      "freezes": 1,
+      "milestones": [],
+      "history": [
+        {
+          "date": "2026-09-28",
+          "questId": "6ab7b4b93370c57a93152682",
+          "title": "Battery Saver Mode",
+          "xpEarned": 50,
+          "_id": "6abab2b1d99c5bdf30d9aa54"
+        }
+      ]
+    },
+    "unlockedLevels": [
+      1,
+      2
+    ],
+    "completedQuests": [
+      "6ab7b4b93370c57a93152682"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-28T18:11:39.127Z",
+    "updatedAt": "2026-09-28T18:32:17.144Z",
+    "__v": 1
+  },
+  {
+    "_id": "6abab003c8397812f46535a8",
+    "username": "diff_tester_1790619651571",
+    "email": "diff_tester_1790619651571@codecraft.dev",
+    "role": "student",
+    "xp": 50,
+    "level": 1,
+    "coins": 10,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-28",
+      "freezes": 1,
+      "milestones": [],
+      "history": [
+        {
+          "date": "2026-09-28",
+          "questId": "6ab7b4b93370c57a93152682",
+          "title": "Battery Saver Mode",
+          "xpEarned": 50,
+          "_id": "6abab00bc8397812f4653664"
+        }
+      ]
+    },
+    "unlockedLevels": [
+      1,
+      2
+    ],
+    "completedQuests": [
+      "6ab7b4b93370c57a93152682"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-28T18:20:51.606Z",
+    "updatedAt": "2026-09-28T18:20:59.593Z",
+    "__v": 1
+  },
+  {
+    "_id": "6abab17fc8397812f4653671",
+    "username": "diff_tester_1790620031012",
+    "email": "diff_tester_1790620031012@codecraft.dev",
+    "role": "student",
+    "xp": 50,
+    "level": 1,
+    "coins": 10,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-28",
+      "freezes": 1,
+      "milestones": [],
+      "history": [
+        {
+          "date": "2026-09-28",
+          "questId": "6ab7b4b93370c57a93152682",
+          "title": "Battery Saver Mode",
+          "xpEarned": 50,
+          "_id": "6abab180c8397812f465372d"
+        }
+      ]
+    },
+    "unlockedLevels": [
+      1,
+      2
+    ],
+    "completedQuests": [
+      "6ab7b4b93370c57a93152682"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-28T18:27:11.024Z",
+    "updatedAt": "2026-09-28T18:27:12.835Z",
+    "__v": 1
+  },
+  {
+    "_id": "6abab1f5c8397812f465373a",
+    "username": "coder_1790620149607",
+    "email": "coder_1790620149607@codecraft.dev",
+    "role": "student",
+    "xp": 615,
+    "level": 7,
+    "coins": 145,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-28",
+      "freezes": 1,
+      "milestones": [],
+      "history": [
+        {
+          "date": "2026-09-28",
+          "questId": "6ab7b4b93370c57a93152682",
+          "title": "Battery Saver Mode",
+          "xpEarned": 50,
+          "_id": "6abab1f6c8397812f46537b4"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6ab7b4b93370c57a93152695",
+          "title": "Discord Cooldown",
+          "xpEarned": 60,
+          "_id": "6abab1f6c8397812f46537cb"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6ab7b4b93370c57a931526a4",
+          "title": "The Ghost Ping Detector",
+          "xpEarned": 75,
+          "_id": "6abab1f6c8397812f46537e2"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6ab7b4b93370c57a931526ac",
+          "title": "Spotify Aux Rotation",
+          "xpEarned": 80,
+          "_id": "6abab1f7c8397812f46537fb"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6ab7b4b93370c57a931526b9",
+          "title": "The Unsend Disaster",
+          "xpEarned": 100,
+          "_id": "6abab1f7c8397812f4653817"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6ab7b4b93370c57a931526c2",
+          "title": "Splitwise Bailout",
+          "xpEarned": 100,
+          "_id": "6abab1f7c8397812f4653834"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6ab7b4b93370c57a931526ca",
+          "title": "Dopamine Doomscroll Window",
+          "xpEarned": 150,
+          "_id": "6abab1f7c8397812f4653854"
+        }
+      ]
+    },
+    "unlockedLevels": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "completedQuests": [
+      "6ab7b4b93370c57a93152682",
+      "6ab7b4b93370c57a93152695",
+      "6ab7b4b93370c57a931526a4",
+      "6ab7b4b93370c57a931526ac",
+      "6ab7b4b93370c57a931526b9",
+      "6ab7b4b93370c57a931526c2",
+      "6ab7b4b93370c57a931526ca"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-28T18:29:09.616Z",
+    "updatedAt": "2026-09-28T18:29:11.961Z",
+    "__v": 7
+  },
+  {
+    "_id": "6abab785d99c5bdf30d9af50",
+    "username": "coder_1790621573672",
+    "email": "coder_1790621573672@codecraft.dev",
+    "role": "student",
+    "xp": 200,
+    "level": 3,
+    "coins": 50,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-28",
+      "freezes": 1,
+      "milestones": [],
+      "history": [
+        {
+          "date": "2026-09-28",
+          "questId": "6abab768ddb0f9d0918355d4",
+          "title": "Battery Saver Mode",
+          "xpEarned": 50,
+          "_id": "6abab786d99c5bdf30d9afbf"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abab768ddb0f9d09183561f",
+          "title": "Discord Cooldown",
+          "xpEarned": 50,
+          "_id": "6abab786d99c5bdf30d9afd2"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abab768ddb0f9d091835626",
+          "title": "The Unsend Disaster",
+          "xpEarned": 100,
+          "_id": "6abab786d99c5bdf30d9b001"
+        }
+      ]
+    },
+    "unlockedLevels": [
+      1,
+      2,
+      4
+    ],
+    "completedQuests": [
+      "6abab768ddb0f9d0918355d4",
+      "6abab768ddb0f9d09183561f",
+      "6abab768ddb0f9d091835626"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-28T18:52:53.751Z",
+    "updatedAt": "2026-09-28T18:52:54.785Z",
+    "__v": 3
+  },
+  {
+    "_id": "6abab7f8d99c5bdf30d9b03c",
+    "username": "coder_1790621688264",
+    "email": "coder_1790621688264@codecraft.dev",
+    "role": "student",
+    "xp": 600,
+    "level": 7,
+    "coins": 170,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-28",
+      "freezes": 1,
+      "milestones": [],
+      "history": [
+        {
+          "date": "2026-09-28",
+          "questId": "6abab7f2c77a5a80876630cf",
+          "title": "Battery Saver Mode",
+          "xpEarned": 50,
+          "_id": "6abab7f8d99c5bdf30d9b0b4"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abab7f2c77a5a808766311a",
+          "title": "Discord Cooldown",
+          "xpEarned": 50,
+          "_id": "6abab7f9d99c5bdf30d9b0c7"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abab7f2c77a5a80876630e5",
+          "title": "The Ghost Ping Detector",
+          "xpEarned": 75,
+          "_id": "6abab7f9d99c5bdf30d9b0de"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abab7f2c77a5a808766311e",
+          "title": "Spotify Aux Rotation",
+          "xpEarned": 75,
+          "_id": "6abab7f9d99c5bdf30d9b0f5"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abab7f2c77a5a8087663122",
+          "title": "The Unsend Disaster",
+          "xpEarned": 100,
+          "_id": "6abab7f9d99c5bdf30d9b10a"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abab7f2c77a5a8087663127",
+          "title": "Splitwise Bailout",
+          "xpEarned": 100,
+          "_id": "6abab7f9d99c5bdf30d9b122"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abab7f2c77a5a808766312c",
+          "title": "Dopamine Doomscroll Window",
+          "xpEarned": 150,
+          "_id": "6abab7f9d99c5bdf30d9b13e"
+        }
+      ]
+    },
+    "unlockedLevels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "completedQuests": [
+      "6abab7f2c77a5a80876630cf",
+      "6abab7f2c77a5a808766311a",
+      "6abab7f2c77a5a80876630e5",
+      "6abab7f2c77a5a808766311e",
+      "6abab7f2c77a5a8087663122",
+      "6abab7f2c77a5a8087663127",
+      "6abab7f2c77a5a808766312c"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-28T18:54:48.270Z",
+    "updatedAt": "2026-09-28T18:54:49.984Z",
+    "__v": 7
+  },
+  {
+    "_id": "6abab8bbd99c5bdf30d9b182",
+    "username": "diff_tester_1790621883020",
+    "email": "diff_tester_1790621883020@codecraft.dev",
+    "role": "student",
+    "xp": 50,
+    "level": 1,
+    "coins": 10,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-28",
+      "freezes": 1,
+      "milestones": [],
+      "history": [
+        {
+          "date": "2026-09-28",
+          "questId": "6abab7f2c77a5a80876630cf",
+          "title": "Battery Saver Mode",
+          "xpEarned": 50,
+          "_id": "6abab8bcd99c5bdf30d9b23c"
+        }
+      ]
+    },
+    "unlockedLevels": [
+      1,
+      2
+    ],
+    "completedQuests": [
+      "6abab7f2c77a5a80876630cf"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-28T18:58:03.031Z",
+    "updatedAt": "2026-09-28T18:58:04.901Z",
+    "__v": 1
+  },
+  {
+    "_id": "6ababf80b634f318a7fdbd90",
+    "username": "coder_1790623616378",
+    "email": "coder_1790623616378@codecraft.dev",
+    "role": "student",
+    "xp": 600,
+    "level": 7,
+    "coins": 170,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-28",
+      "freezes": 1,
+      "milestones": [],
+      "history": [
+        {
+          "date": "2026-09-28",
+          "questId": "6abab7f2c77a5a80876630cf",
+          "title": "Battery Saver Mode",
+          "xpEarned": 50,
+          "_id": "6ababf81b634f318a7fdbe08"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abab7f2c77a5a808766311a",
+          "title": "Discord Cooldown",
+          "xpEarned": 50,
+          "_id": "6ababf81b634f318a7fdbe1b"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abab7f2c77a5a80876630e5",
+          "title": "The Ghost Ping Detector",
+          "xpEarned": 75,
+          "_id": "6ababf81b634f318a7fdbe32"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abab7f2c77a5a808766311e",
+          "title": "Spotify Aux Rotation",
+          "xpEarned": 75,
+          "_id": "6ababf81b634f318a7fdbe49"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abab7f2c77a5a8087663122",
+          "title": "The Unsend Disaster",
+          "xpEarned": 100,
+          "_id": "6ababf81b634f318a7fdbe5e"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abab7f2c77a5a8087663127",
+          "title": "Splitwise Bailout",
+          "xpEarned": 100,
+          "_id": "6ababf82b634f318a7fdbe76"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abab7f2c77a5a808766312c",
+          "title": "Dopamine Doomscroll Window",
+          "xpEarned": 150,
+          "_id": "6ababf82b634f318a7fdbe92"
+        }
+      ]
+    },
+    "unlockedLevels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "completedQuests": [
+      "6abab7f2c77a5a80876630cf",
+      "6abab7f2c77a5a808766311a",
+      "6abab7f2c77a5a80876630e5",
+      "6abab7f2c77a5a808766311e",
+      "6abab7f2c77a5a8087663122",
+      "6abab7f2c77a5a8087663127",
+      "6abab7f2c77a5a808766312c"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-28T19:26:56.428Z",
+    "updatedAt": "2026-09-28T19:26:58.270Z",
+    "__v": 7
+  },
+  {
+    "_id": "6abac16ed5255b8b4b7da8e1",
+    "username": "IndieCoder",
+    "email": "student@codecraft.dev",
+    "role": "student",
+    "xp": 0,
+    "level": 1,
+    "coins": 0,
+    "streak": {
+      "count": 0,
+      "maxStreak": 0,
+      "lastSolvedDate": null,
+      "freezes": 1,
+      "milestones": [],
+      "history": []
+    },
+    "unlockedLevels": [
+      1
+    ],
+    "completedQuests": [],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-28T19:35:10.695Z",
+    "updatedAt": "2026-09-28T19:35:10.695Z",
+    "__v": 0
+  },
+  {
+    "_id": "6abac16ed5255b8b4b7da8e4",
+    "username": "StaffEngineer",
+    "email": "admin@codecraft.dev",
+    "role": "admin",
+    "xp": 450,
+    "level": 5,
+    "coins": 150,
+    "streak": {
+      "count": 5,
+      "maxStreak": 7,
+      "lastSolvedDate": "2026-09-28",
+      "freezes": 2,
+      "milestones": [
+        3
+      ],
+      "history": []
+    },
+    "unlockedLevels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "completedQuests": [
+      "6abac16ed5255b8b4b7da879",
+      "6abac16ed5255b8b4b7da884",
+      "6abac16ed5255b8b4b7da88f"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-28T19:35:10.767Z",
+    "updatedAt": "2026-09-28T19:35:10.767Z",
+    "__v": 0
+  },
+  {
+    "_id": "6abac17cb634f318a7fdc1e6",
+    "username": "coder_1790624124421",
+    "email": "coder_1790624124421@codecraft.dev",
+    "role": "student",
+    "xp": 600,
+    "level": 7,
+    "coins": 170,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-28",
+      "freezes": 1,
+      "milestones": [],
+      "history": [
+        {
+          "date": "2026-09-28",
+          "questId": "6abac16ed5255b8b4b7da879",
+          "title": "Battery Saver Mode",
+          "xpEarned": 50,
+          "_id": "6abac17db634f318a7fdc260"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abac16ed5255b8b4b7da8c6",
+          "title": "Discord Cooldown",
+          "xpEarned": 50,
+          "_id": "6abac17db634f318a7fdc273"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abac16ed5255b8b4b7da88f",
+          "title": "The Ghost Ping Detector",
+          "xpEarned": 75,
+          "_id": "6abac17db634f318a7fdc28a"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abac16ed5255b8b4b7da8ca",
+          "title": "Spotify Aux Rotation",
+          "xpEarned": 75,
+          "_id": "6abac17eb634f318a7fdc2a1"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abac16ed5255b8b4b7da8ce",
+          "title": "The Unsend Disaster",
+          "xpEarned": 100,
+          "_id": "6abac17eb634f318a7fdc2b6"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abac16ed5255b8b4b7da8d3",
+          "title": "Splitwise Bailout",
+          "xpEarned": 100,
+          "_id": "6abac17eb634f318a7fdc2ce"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abac16ed5255b8b4b7da8d8",
+          "title": "Dopamine Doomscroll Window",
+          "xpEarned": 150,
+          "_id": "6abac17eb634f318a7fdc2ea"
+        }
+      ]
+    },
+    "unlockedLevels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "completedQuests": [
+      "6abac16ed5255b8b4b7da879",
+      "6abac16ed5255b8b4b7da8c6",
+      "6abac16ed5255b8b4b7da88f",
+      "6abac16ed5255b8b4b7da8ca",
+      "6abac16ed5255b8b4b7da8ce",
+      "6abac16ed5255b8b4b7da8d3",
+      "6abac16ed5255b8b4b7da8d8"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-28T19:35:24.457Z",
+    "updatedAt": "2026-09-28T19:35:26.665Z",
+    "__v": 7
+  },
+  {
+    "_id": "6abac7bc0f4870100faaca05",
+    "username": "Code Adventurer",
+    "email": "tester_1790625724799@codecraft.dev",
+    "role": "student",
+    "xp": 0,
+    "level": 1,
+    "coins": 0,
+    "streak": {
+      "count": 0,
+      "maxStreak": 0,
+      "lastSolvedDate": null,
+      "freezes": 1,
+      "milestones": [],
+      "history": []
+    },
+    "unlockedLevels": [
+      1
+    ],
+    "completedQuests": [],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-28T20:02:04.873Z",
+    "updatedAt": "2026-09-28T20:02:04.873Z",
+    "__v": 0
+  },
+  {
+    "_id": "6abac7fb0dcab9f8efb28def",
+    "username": "coder_1790625786985",
+    "email": "coder_1790625786985@codecraft.dev",
+    "role": "student",
+    "xp": 375,
+    "level": 4,
+    "coins": 110,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-28",
+      "freezes": 1,
+      "milestones": [],
+      "history": [
+        {
+          "date": "2026-09-28",
+          "questId": "6abac16ed5255b8b4b7da879",
+          "title": "Battery Saver Mode",
+          "xpEarned": 50,
+          "_id": "6abac7fb0dcab9f8efb28e69"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abac16ed5255b8b4b7da88f",
+          "title": "The Ghost Ping Detector",
+          "xpEarned": 75,
+          "_id": "6abac7fc0dcab9f8efb28e8e"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abac16ed5255b8b4b7da8ce",
+          "title": "The Unsend Disaster",
+          "xpEarned": 100,
+          "_id": "6abac7fc0dcab9f8efb28eb1"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abac16ed5255b8b4b7da8d8",
+          "title": "Dopamine Doomscroll Window",
+          "xpEarned": 150,
+          "_id": "6abac7fc0dcab9f8efb28ed7"
+        }
+      ]
+    },
+    "unlockedLevels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "completedQuests": [
+      "6abac16ed5255b8b4b7da879",
+      "6abac16ed5255b8b4b7da88f",
+      "6abac16ed5255b8b4b7da8ce",
+      "6abac16ed5255b8b4b7da8d8"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-28T20:03:07.014Z",
+    "updatedAt": "2026-09-28T20:03:08.601Z",
+    "__v": 4
+  },
+  {
+    "_id": "6abac836a2dc84fd20c17dca",
+    "username": "coder_1790625846973",
+    "email": "coder_1790625846973@codecraft.dev",
+    "role": "student",
+    "xp": 375,
+    "level": 4,
+    "coins": 110,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-28",
+      "freezes": 1,
+      "milestones": [],
+      "history": [
+        {
+          "date": "2026-09-28",
+          "questId": "6abac16ed5255b8b4b7da879",
+          "title": "Battery Saver Mode",
+          "xpEarned": 50,
+          "_id": "6abac837a2dc84fd20c17e44"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abac16ed5255b8b4b7da88f",
+          "title": "The Ghost Ping Detector",
+          "xpEarned": 75,
+          "_id": "6abac837a2dc84fd20c17e69"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abac16ed5255b8b4b7da8ce",
+          "title": "The Unsend Disaster",
+          "xpEarned": 100,
+          "_id": "6abac838a2dc84fd20c17e8c"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abac16ed5255b8b4b7da8d8",
+          "title": "Dopamine Doomscroll Window",
+          "xpEarned": 150,
+          "_id": "6abac838a2dc84fd20c17eb2"
+        }
+      ]
+    },
+    "unlockedLevels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "completedQuests": [
+      "6abac16ed5255b8b4b7da879",
+      "6abac16ed5255b8b4b7da88f",
+      "6abac16ed5255b8b4b7da8ce",
+      "6abac16ed5255b8b4b7da8d8"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-28T20:04:07.006Z",
+    "updatedAt": "2026-09-28T20:04:08.270Z",
+    "__v": 4
+  },
+  {
+    "_id": "6abac8e83b8b8594bce08282",
+    "username": "coder_1790626024348",
+    "email": "coder_1790626024348@codecraft.dev",
+    "role": "student",
+    "xp": 600,
+    "level": 7,
+    "coins": 170,
+    "streak": {
+      "count": 1,
+      "maxStreak": 1,
+      "lastSolvedDate": "2026-09-28",
+      "freezes": 1,
+      "milestones": [],
+      "history": [
+        {
+          "date": "2026-09-28",
+          "questId": "6abac16ed5255b8b4b7da879",
+          "title": "Battery Saver Mode",
+          "xpEarned": 50,
+          "_id": "6abac8e83b8b8594bce082fc"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abac16ed5255b8b4b7da8c6",
+          "title": "Discord Cooldown",
+          "xpEarned": 50,
+          "_id": "6abac8e83b8b8594bce0830f"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abac16ed5255b8b4b7da88f",
+          "title": "The Ghost Ping Detector",
+          "xpEarned": 75,
+          "_id": "6abac8e93b8b8594bce08326"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abac16ed5255b8b4b7da8ca",
+          "title": "Spotify Aux Rotation",
+          "xpEarned": 75,
+          "_id": "6abac8e93b8b8594bce0833d"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abac16ed5255b8b4b7da8ce",
+          "title": "The Unsend Disaster",
+          "xpEarned": 100,
+          "_id": "6abac8e93b8b8594bce08352"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abac16ed5255b8b4b7da8d3",
+          "title": "Splitwise Bailout",
+          "xpEarned": 100,
+          "_id": "6abac8e93b8b8594bce0836a"
+        },
+        {
+          "date": "2026-09-28",
+          "questId": "6abac16ed5255b8b4b7da8d8",
+          "title": "Dopamine Doomscroll Window",
+          "xpEarned": 150,
+          "_id": "6abac8e93b8b8594bce08386"
+        }
+      ]
+    },
+    "unlockedLevels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "completedQuests": [
+      "6abac16ed5255b8b4b7da879",
+      "6abac16ed5255b8b4b7da8c6",
+      "6abac16ed5255b8b4b7da88f",
+      "6abac16ed5255b8b4b7da8ca",
+      "6abac16ed5255b8b4b7da8ce",
+      "6abac16ed5255b8b4b7da8d3",
+      "6abac16ed5255b8b4b7da8d8"
+    ],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-28T20:07:04.372Z",
+    "updatedAt": "2026-09-28T20:07:05.741Z",
+    "__v": 7
+  },
+  {
+    "_id": "6abacd833b8b8594bce08721",
+    "username": "Spidey",
+    "email": "spidey123@gmail.com",
+    "role": "student",
+    "xp": 0,
+    "level": 1,
+    "coins": 0,
+    "streak": {
+      "count": 0,
+      "maxStreak": 0,
+      "lastSolvedDate": null,
+      "freezes": 1,
+      "milestones": [],
+      "history": []
+    },
+    "unlockedLevels": [
+      1
+    ],
+    "completedQuests": [],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-28T20:26:43.489Z",
+    "updatedAt": "2026-09-28T20:26:43.489Z",
+    "__v": 0
+  },
+  {
+    "_id": "6abacf2e3b8b8594bce087e1",
+    "username": "Spidey1",
+    "email": "spidey432@gmail.com",
+    "role": "student",
+    "xp": 0,
+    "level": 1,
+    "coins": 0,
+    "streak": {
+      "count": 0,
+      "maxStreak": 0,
+      "lastSolvedDate": null,
+      "freezes": 1,
+      "milestones": [],
+      "history": []
+    },
+    "unlockedLevels": [
+      1
+    ],
+    "completedQuests": [],
+    "preferences": {
+      "theme": "dark"
+    },
+    "createdAt": "2026-09-28T20:33:50.233Z",
+    "updatedAt": "2026-09-28T20:33:50.233Z",
+    "__v": 0
+  }
+]

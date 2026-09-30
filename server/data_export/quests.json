@@ -1,0 +1,974 @@
+[
+  {
+    "_id": "6abac16ed5255b8b4b7da879",
+    "learningMode": "level",
+    "level": 1,
+    "levelName": "Novice",
+    "tier": 1,
+    "difficulty": "Easy",
+    "title": "Battery Saver Mode",
+    "slug": "battery-saver-mode",
+    "technicalTopic": "Variables & If/Else Conditions",
+    "xpReward": 50,
+    "coinReward": 10,
+    "dailyBonusXp": 25,
+    "storyLore": "Your tactical cyber rig is running on auxiliary battery power during a midnight cyber raid. Energy cells are dropping rapidly, and the power management daemon needs an immediate threshold governor. Write the power governor to protect mission telemetry: output \"Ultra Low Power\" if battery < 20, \"Normal\" if between 20 and 80 inclusive, and \"Full Juice\" if > 80.",
+    "formalSpec": {
+      "inputFormat": "A single integer B representing battery percentage (0 <= B <= 100).",
+      "outputFormat": "Print \"Ultra Low Power\", \"Normal\", or \"Full Juice\" (case-sensitive).",
+      "constraints": "0 <= B <= 100 | Time limit: 1.0s | Memory: 256MB",
+      "examples": [
+        {
+          "input": "14",
+          "output": "Ultra Low Power",
+          "explanation": "14 is less than 20, triggering emergency power.",
+          "_id": "6abac16ed5255b8b4b7da87a"
+        },
+        {
+          "input": "50",
+          "output": "Normal",
+          "explanation": "50 is between 20 and 80 inclusive.",
+          "_id": "6abac16ed5255b8b4b7da87b"
+        },
+        {
+          "input": "95",
+          "output": "Full Juice",
+          "explanation": "95 is greater than 80, overcharging thrusters.",
+          "_id": "6abac16ed5255b8b4b7da87c"
+        }
+      ]
+    },
+    "guidedWorkflow": null,
+    "starterTemplates": {
+      "python": "def solve(b: int) -> str:\n    # Write your battery power governor logic here:\n    # - Return \"Ultra Low Power\" if b < 20\n    # - Return \"Normal\" if 20 <= b <= 80\n    # - Return \"Full Juice\" if b > 80\n    return \"\"\n",
+      "c": "const char* solve(int b) {\n    // Write your battery power governor logic here:\n    // - Return \"Ultra Low Power\" if b < 20\n    // - Return \"Normal\" if 20 <= b <= 80\n    // - Return \"Full Juice\" if b > 80\n    return \"\";\n}\n",
+      "cpp": "class Solution {\npublic:\n    string solve(int b) {\n        // Write your battery power governor logic here:\n        // - Return \"Ultra Low Power\" if b < 20\n        // - Return \"Normal\" if 20 <= b <= 80\n        // - Return \"Full Juice\" if b > 80\n        return \"\";\n    }\n};\n",
+      "java": "class Solution {\n    public String solve(int b) {\n        // Write your battery power governor logic here:\n        // - Return \"Ultra Low Power\" if b < 20\n        // - Return \"Normal\" if 20 <= b <= 80\n        // - Return \"Full Juice\" if b > 80\n        return \"\";\n    }\n}\n",
+      "javascript": ""
+    },
+    "testCases": [
+      {
+        "input": "14",
+        "expectedOutput": "Ultra Low Power",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da87d"
+      },
+      {
+        "input": "50",
+        "expectedOutput": "Normal",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da87e"
+      },
+      {
+        "input": "95",
+        "expectedOutput": "Full Juice",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da87f"
+      },
+      {
+        "input": "20",
+        "expectedOutput": "Normal",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da880"
+      },
+      {
+        "input": "80",
+        "expectedOutput": "Normal",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da881"
+      },
+      {
+        "input": "0",
+        "expectedOutput": "Ultra Low Power",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da882"
+      },
+      {
+        "input": "100",
+        "expectedOutput": "Full Juice",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da883"
+      }
+    ],
+    "order": 1,
+    "__v": 0,
+    "createdAt": "2026-09-28T19:35:10.677Z",
+    "updatedAt": "2026-09-28T19:35:10.677Z"
+  },
+  {
+    "_id": "6abac16ed5255b8b4b7da884",
+    "learningMode": "level",
+    "level": 1,
+    "levelName": "Novice",
+    "tier": 1,
+    "difficulty": "Easy",
+    "title": "Level Multiplier",
+    "slug": "level-multiplier",
+    "technicalTopic": "Simple Arithmetic & Modulo",
+    "xpReward": 50,
+    "coinReward": 10,
+    "dailyBonusXp": 25,
+    "storyLore": "In the cyber arena, your champion channels an energy multiplier based on their current combo streak N. If N is even, the damage doubles (N * 2). If N is odd, an unstable Collatz spark surges: multiply by 3 and add 1 (N * 3 + 1). Compute the final amplified energy.",
+    "formalSpec": {
+      "inputFormat": "A single integer N on standard input.",
+      "outputFormat": "Return the integer result: N * 2 if N is even, or N * 3 + 1 if N is odd.",
+      "constraints": "0 <= N <= 10^6 | Time limit: 1.0s | Memory: 256MB",
+      "examples": [
+        {
+          "input": "4",
+          "output": "8",
+          "explanation": "4 is even, so 4 * 2 = 8.",
+          "_id": "6abac16ed5255b8b4b7da885"
+        },
+        {
+          "input": "5",
+          "output": "16",
+          "explanation": "5 is odd, so 5 * 3 + 1 = 16.",
+          "_id": "6abac16ed5255b8b4b7da886"
+        },
+        {
+          "input": "0",
+          "output": "0",
+          "explanation": "0 is even, so 0 * 2 = 0.",
+          "_id": "6abac16ed5255b8b4b7da887"
+        }
+      ]
+    },
+    "guidedWorkflow": null,
+    "starterTemplates": {
+      "python": "def solve(n: int) -> int:\n    # If n is even, return n * 2\n    # If n is odd, return n * 3 + 1\n    return 0\n",
+      "c": "int solve(int n) {\n    // If n is even, return n * 2\n    // If n is odd, return n * 3 + 1\n    return 0;\n}\n",
+      "cpp": "class Solution {\npublic:\n    int solve(int n) {\n        // If n is even, return n * 2\n        // If n is odd, return n * 3 + 1\n        return 0;\n    }\n};\n",
+      "java": "class Solution {\n    public int solve(int n) {\n        // If n is even, return n * 2\n        // If n is odd, return n * 3 + 1\n        return 0;\n    }\n}\n",
+      "javascript": ""
+    },
+    "testCases": [
+      {
+        "input": "4",
+        "expectedOutput": "8",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da888"
+      },
+      {
+        "input": "5",
+        "expectedOutput": "16",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da889"
+      },
+      {
+        "input": "0",
+        "expectedOutput": "0",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da88a"
+      },
+      {
+        "input": "1",
+        "expectedOutput": "4",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da88b"
+      },
+      {
+        "input": "10",
+        "expectedOutput": "20",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da88c"
+      },
+      {
+        "input": "7",
+        "expectedOutput": "22",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da88d"
+      },
+      {
+        "input": "100",
+        "expectedOutput": "200",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da88e"
+      }
+    ],
+    "order": 2,
+    "__v": 0,
+    "createdAt": "2026-09-28T19:35:10.679Z",
+    "updatedAt": "2026-09-28T19:35:10.679Z"
+  },
+  {
+    "_id": "6abac16ed5255b8b4b7da88f",
+    "learningMode": "level",
+    "level": 2,
+    "levelName": "Apprentice",
+    "tier": 2,
+    "difficulty": "Medium",
+    "title": "The Ghost Ping Detector",
+    "slug": "the-ghost-ping-detector",
+    "technicalTopic": "Single-Pass Search & String Scanning",
+    "xpReward": 75,
+    "coinReward": 20,
+    "dailyBonusXp": 25,
+    "storyLore": "A rogue cyber agent is spoofing telemetry beacons across sector relays. Your gateway packet filter must inspect each incoming data stream. Scan the transmission line: if the security breach keyword \"PING\" appears anywhere in the telemetry stream, alert command with \"DETECTED\", otherwise return \"SECURE\".",
+    "formalSpec": {
+      "inputFormat": "A single string packet on standard input.",
+      "outputFormat": "Print \"DETECTED\" if \"PING\" is present, otherwise \"SECURE\" (case-sensitive).",
+      "constraints": "1 <= length(packet) <= 10^4 | ASCII characters",
+      "examples": [
+        {
+          "input": "HEARTBEAT PING OK",
+          "output": "DETECTED",
+          "explanation": "The packet contains \"PING\".",
+          "_id": "6abac16ed5255b8b4b7da890"
+        },
+        {
+          "input": "SYN ACK FIN",
+          "output": "SECURE",
+          "explanation": "\"PING\" is absent from the stream.",
+          "_id": "6abac16ed5255b8b4b7da891"
+        },
+        {
+          "input": "KEEP_ALIVE",
+          "output": "SECURE",
+          "explanation": "Standard telemetry stream with no intrusion.",
+          "_id": "6abac16ed5255b8b4b7da892"
+        }
+      ]
+    },
+    "guidedWorkflow": null,
+    "starterTemplates": {
+      "python": "def solve(packet: str) -> str:\n    # Return \"DETECTED\" if \"PING\" in packet, else \"SECURE\"\n    return \"\"\n",
+      "c": "const char* solve(char* packet) {\n    // Return \"DETECTED\" if \"PING\" in packet, else \"SECURE\"\n    return \"\";\n}\n",
+      "cpp": "class Solution {\npublic:\n    string solve(string packet) {\n        // Return \"DETECTED\" if \"PING\" in packet, else \"SECURE\"\n        return \"\";\n    }\n};\n",
+      "java": "class Solution {\n    public String solve(String packet) {\n        // Return \"DETECTED\" if packet contains \"PING\", else \"SECURE\"\n        return \"\";\n    }\n}\n",
+      "javascript": ""
+    },
+    "testCases": [
+      {
+        "input": "Hey @everyone emergency team meeting now",
+        "expectedOutput": "GHOST PING DETECTED",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da893"
+      },
+      {
+        "input": "Good morning engineering team, sprint starts today",
+        "expectedOutput": "CLEAR",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da894"
+      },
+      {
+        "input": "Deploying hotfix to production now",
+        "expectedOutput": "CLEAR",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da895"
+      },
+      {
+        "input": "Review PR @here please",
+        "expectedOutput": "GHOST PING DETECTED",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da896"
+      },
+      {
+        "input": "No alerts today all systems green",
+        "expectedOutput": "CLEAR",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da897"
+      },
+      {
+        "input": "@everyone",
+        "expectedOutput": "GHOST PING DETECTED",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da898"
+      },
+      {
+        "input": "@here urgent",
+        "expectedOutput": "GHOST PING DETECTED",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da899"
+      }
+    ],
+    "order": 3,
+    "__v": 0,
+    "createdAt": "2026-09-28T19:35:10.679Z",
+    "updatedAt": "2026-09-28T19:35:10.679Z"
+  },
+  {
+    "_id": "6abac16ed5255b8b4b7da89a",
+    "learningMode": "level",
+    "level": 2,
+    "levelName": "Apprentice",
+    "tier": 2,
+    "difficulty": "Medium",
+    "title": "Reverse Message",
+    "slug": "reverse-message",
+    "technicalTopic": "String Traversal & Reversal",
+    "xpReward": 75,
+    "coinReward": 20,
+    "dailyBonusXp": 25,
+    "storyLore": "Emergency comms from an adrift starship are being received backwards due to mirror-phase subspace distortion. Reconstruct the message by reversing the character sequence before transmission timeout.",
+    "formalSpec": {
+      "inputFormat": "A single string S on standard input.",
+      "outputFormat": "Print string S reversed.",
+      "constraints": "0 <= length(S) <= 10^4 | ASCII characters",
+      "examples": [
+        {
+          "input": "hello",
+          "output": "olleh",
+          "explanation": "Letters reversed in-order.",
+          "_id": "6abac16ed5255b8b4b7da89b"
+        },
+        {
+          "input": "codecraft",
+          "output": "tfarcedoc",
+          "explanation": "Reversed telemetry stream.",
+          "_id": "6abac16ed5255b8b4b7da89c"
+        },
+        {
+          "input": "racecar",
+          "output": "racecar",
+          "explanation": "Palindromic sequence reads identically.",
+          "_id": "6abac16ed5255b8b4b7da89d"
+        }
+      ]
+    },
+    "guidedWorkflow": null,
+    "starterTemplates": {
+      "python": "def solve(s: str) -> str:\n    # Return string s reversed\n    return \"\"\n",
+      "c": "char* solve(char* s) {\n    // Return string s reversed\n    return \"\";\n}\n",
+      "cpp": "class Solution {\npublic:\n    string solve(string s) {\n        // Return string s reversed\n        return \"\";\n    }\n};\n",
+      "java": "class Solution {\n    public String solve(String s) {\n        // Return string s reversed\n        return \"\";\n    }\n}\n",
+      "javascript": ""
+    },
+    "testCases": [
+      {
+        "input": "hello",
+        "expectedOutput": "olleh",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da89e"
+      },
+      {
+        "input": "codecraft",
+        "expectedOutput": "tfarcedoc",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da89f"
+      },
+      {
+        "input": "racecar",
+        "expectedOutput": "racecar",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da8a0"
+      },
+      {
+        "input": "a",
+        "expectedOutput": "a",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da8a1"
+      },
+      {
+        "input": "12345",
+        "expectedOutput": "54321",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da8a2"
+      },
+      {
+        "input": "radar",
+        "expectedOutput": "radar",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da8a3"
+      },
+      {
+        "input": "cyber_nexus",
+        "expectedOutput": "suxen_rebyc",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da8a4"
+      }
+    ],
+    "order": 4,
+    "__v": 0,
+    "createdAt": "2026-09-28T19:35:10.679Z",
+    "updatedAt": "2026-09-28T19:35:10.679Z"
+  },
+  {
+    "_id": "6abac16ed5255b8b4b7da8a5",
+    "learningMode": "level",
+    "level": 3,
+    "levelName": "Warrior",
+    "tier": 3,
+    "difficulty": "Easy",
+    "title": "Vowel Counter",
+    "slug": "vowel-counter",
+    "technicalTopic": "String Scanning & Counting",
+    "xpReward": 100,
+    "coinReward": 30,
+    "dailyBonusXp": 25,
+    "storyLore": "An intercepted audio transmission from an automated security drone contains secret harmonic frequencies. The platform acoustic analyzer needs to calculate the total vowel count (a, e, i, o, u) regardless of case to calibrate decryption decibels.",
+    "formalSpec": {
+      "inputFormat": "A single string S on standard input.",
+      "outputFormat": "Print the integer count of vowels (a, e, i, o, u, case-insensitive).",
+      "constraints": "1 <= length(S) <= 10^4 | Alphabetic characters",
+      "examples": [
+        {
+          "input": "hello",
+          "output": "2",
+          "explanation": "Vowels are \"e\" and \"o\". Total = 2.",
+          "_id": "6abac16ed5255b8b4b7da8a6"
+        },
+        {
+          "input": "codecraft",
+          "output": "3",
+          "explanation": "Vowels are \"o\", \"e\", \"a\". Total = 3.",
+          "_id": "6abac16ed5255b8b4b7da8a7"
+        },
+        {
+          "input": "sky",
+          "output": "0",
+          "explanation": "Contains no vowels.",
+          "_id": "6abac16ed5255b8b4b7da8a8"
+        }
+      ]
+    },
+    "guidedWorkflow": null,
+    "starterTemplates": {
+      "python": "def solve(s: str) -> int:\n    # Count and return vowels (a, e, i, o, u) in string s\n    return 0\n",
+      "c": "int solve(char* s) {\n    // Count and return vowels (a, e, i, o, u) in string s\n    int count = 0;\n    return count;\n}\n",
+      "cpp": "class Solution {\npublic:\n    int solve(string s) {\n        // Count and return vowels (a, e, i, o, u) in string s\n        int count = 0;\n        return count;\n    }\n};\n",
+      "java": "class Solution {\n    public int solve(String s) {\n        // Count and return vowels (a, e, i, o, u) in string s\n        int count = 0;\n        return count;\n    }\n}\n",
+      "javascript": ""
+    },
+    "testCases": [
+      {
+        "input": "hello",
+        "expectedOutput": "2",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da8a9"
+      },
+      {
+        "input": "codecraft",
+        "expectedOutput": "3",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da8aa"
+      },
+      {
+        "input": "sky",
+        "expectedOutput": "0",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da8ab"
+      },
+      {
+        "input": "education",
+        "expectedOutput": "5",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da8ac"
+      },
+      {
+        "input": "PYTHON",
+        "expectedOutput": "1",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da8ad"
+      },
+      {
+        "input": "AEIOU",
+        "expectedOutput": "5",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da8ae"
+      },
+      {
+        "input": "algorithm",
+        "expectedOutput": "3",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da8af"
+      }
+    ],
+    "order": 5,
+    "__v": 0,
+    "createdAt": "2026-09-28T19:35:10.679Z",
+    "updatedAt": "2026-09-28T19:35:10.679Z"
+  },
+  {
+    "_id": "6abac16ed5255b8b4b7da8b0",
+    "learningMode": "level",
+    "level": 3,
+    "levelName": "Warrior",
+    "tier": 3,
+    "difficulty": "Easy",
+    "title": "Sum of Digits",
+    "slug": "sum-of-digits",
+    "technicalTopic": "Loops & Modulo Arithmetic",
+    "xpReward": 100,
+    "coinReward": 30,
+    "dailyBonusXp": 25,
+    "storyLore": "To prevent an auxiliary reactor breach, the telemetry engine sums every digit of the core frequency code N. Calculate the sum of all digits of N so the reactor containment shields can align properly.",
+    "formalSpec": {
+      "inputFormat": "A single non-negative integer N on standard input.",
+      "outputFormat": "Print the integer sum of all digits of N.",
+      "constraints": "0 <= N <= 10^9",
+      "examples": [
+        {
+          "input": "1234",
+          "output": "10",
+          "explanation": "1 + 2 + 3 + 4 = 10.",
+          "_id": "6abac16ed5255b8b4b7da8b1"
+        },
+        {
+          "input": "405",
+          "output": "9",
+          "explanation": "4 + 0 + 5 = 9.",
+          "_id": "6abac16ed5255b8b4b7da8b2"
+        },
+        {
+          "input": "7",
+          "output": "7",
+          "explanation": "Single digit 7.",
+          "_id": "6abac16ed5255b8b4b7da8b3"
+        }
+      ]
+    },
+    "guidedWorkflow": null,
+    "starterTemplates": {
+      "python": "def solve(n: int) -> int:\n    # Calculate and return the sum of digits of n\n    return 0\n",
+      "c": "int solve(int n) {\n    // Calculate and return the sum of digits of n\n    int sum = 0;\n    return sum;\n}\n",
+      "cpp": "class Solution {\npublic:\n    int solve(int n) {\n        // Calculate and return the sum of digits of n\n        int sum = 0;\n        return sum;\n    }\n};\n",
+      "java": "class Solution {\n    public int solve(int n) {\n        // Calculate and return the sum of digits of n\n        int sum = 0;\n        return sum;\n    }\n}\n",
+      "javascript": ""
+    },
+    "testCases": [
+      {
+        "input": "1234",
+        "expectedOutput": "10",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da8b4"
+      },
+      {
+        "input": "405",
+        "expectedOutput": "9",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da8b5"
+      },
+      {
+        "input": "7",
+        "expectedOutput": "7",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da8b6"
+      },
+      {
+        "input": "0",
+        "expectedOutput": "0",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da8b7"
+      },
+      {
+        "input": "999",
+        "expectedOutput": "27",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da8b8"
+      },
+      {
+        "input": "10001",
+        "expectedOutput": "2",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da8b9"
+      },
+      {
+        "input": "55",
+        "expectedOutput": "10",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da8ba"
+      }
+    ],
+    "order": 6,
+    "__v": 0,
+    "createdAt": "2026-09-28T19:35:10.679Z",
+    "updatedAt": "2026-09-28T19:35:10.679Z"
+  },
+  {
+    "_id": "6abac16ed5255b8b4b7da8bb",
+    "learningMode": "level",
+    "level": 4,
+    "levelName": "Archmage",
+    "tier": 4,
+    "difficulty": "Easy",
+    "title": "Palindrome Word Check",
+    "slug": "palindrome-word-check",
+    "technicalTopic": "Strings & Symmetry",
+    "xpReward": 150,
+    "coinReward": 50,
+    "dailyBonusXp": 25,
+    "storyLore": "The deep space quantum gateway requires symmetrical key phrases for handshake authorization. A passphrase is valid if and only if it reads identically forwards and backwards (a palindrome). Determine if the given passphrase passes the mirror check.",
+    "formalSpec": {
+      "inputFormat": "A single string S on standard input.",
+      "outputFormat": "Print \"YES\" if S is a palindrome, or \"NO\" otherwise (case-sensitive).",
+      "constraints": "1 <= length(S) <= 10^4 | ASCII characters",
+      "examples": [
+        {
+          "input": "racecar",
+          "output": "YES",
+          "explanation": "\"racecar\" spelled backwards is \"racecar\".",
+          "_id": "6abac16ed5255b8b4b7da8bc"
+        },
+        {
+          "input": "hello",
+          "output": "NO",
+          "explanation": "\"hello\" spelled backwards is \"olleh\".",
+          "_id": "6abac16ed5255b8b4b7da8bd"
+        },
+        {
+          "input": "level",
+          "output": "YES",
+          "explanation": "\"level\" is symmetrical.",
+          "_id": "6abac16ed5255b8b4b7da8be"
+        }
+      ]
+    },
+    "guidedWorkflow": null,
+    "starterTemplates": {
+      "python": "def solve(s: str) -> str:\n    # Return \"YES\" if s is a palindrome, else \"NO\"\n    return \"\"\n",
+      "c": "const char* solve(char* s) {\n    // Return \"YES\" if s is a palindrome, else \"NO\"\n    return \"\";\n}\n",
+      "cpp": "class Solution {\npublic:\n    string solve(string s) {\n        // Return \"YES\" if s is a palindrome, else \"NO\"\n        return \"\";\n    }\n};\n",
+      "java": "class Solution {\n    public String solve(String s) {\n        // Return \"YES\" if s is a palindrome, else \"NO\"\n        return \"\";\n    }\n}\n",
+      "javascript": ""
+    },
+    "testCases": [
+      {
+        "input": "racecar",
+        "expectedOutput": "YES",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da8bf"
+      },
+      {
+        "input": "hello",
+        "expectedOutput": "NO",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da8c0"
+      },
+      {
+        "input": "level",
+        "expectedOutput": "YES",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da8c1"
+      },
+      {
+        "input": "a",
+        "expectedOutput": "YES",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da8c2"
+      },
+      {
+        "input": "codecraft",
+        "expectedOutput": "NO",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da8c3"
+      },
+      {
+        "input": "radar",
+        "expectedOutput": "YES",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da8c4"
+      },
+      {
+        "input": "noon",
+        "expectedOutput": "YES",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da8c5"
+      }
+    ],
+    "order": 7,
+    "__v": 0,
+    "createdAt": "2026-09-28T19:35:10.679Z",
+    "updatedAt": "2026-09-28T19:35:10.679Z"
+  },
+  {
+    "_id": "6abac16ed5255b8b4b7da8c6",
+    "learningMode": "level",
+    "level": 1,
+    "levelName": "Novice",
+    "tier": 1,
+    "difficulty": "Easy",
+    "title": "Discord Cooldown",
+    "slug": "discord-cooldown",
+    "technicalTopic": "Conditionals & Timers",
+    "xpReward": 50,
+    "coinReward": 10,
+    "dailyBonusXp": 25,
+    "storyLore": "Calculate message cooldown intervals for spam detection.",
+    "formalSpec": {
+      "inputFormat": "Two space-separated integers T and K.",
+      "outputFormat": "Print (T / K) + 1.",
+      "constraints": "1 <= T, K <= 10^9",
+      "examples": [
+        {
+          "input": "10 3",
+          "output": "4",
+          "explanation": "10/3 + 1 = 4",
+          "_id": "6abac16ed5255b8b4b7da8c7"
+        }
+      ]
+    },
+    "guidedWorkflow": null,
+    "starterTemplates": {
+      "python": "def solve(t, k): return (t // k) + 1\n",
+      "c": "int solve(long long t, long long k) { return (t / k) + 1; }\n",
+      "cpp": "class Solution { public: long long solve(long long t, long long k) { return (t / k) + 1; } };\n",
+      "java": "class Solution { public long solve(long t, long k) { return (t / k) + 1; } }\n",
+      "javascript": "const fs=require('fs');const [t,k]=fs.readFileSync(0,'utf-8').trim().split(/\\s+/).map(Number);console.log(Math.floor(t/k)+1);\n"
+    },
+    "testCases": [
+      {
+        "input": "10 3",
+        "expectedOutput": "4",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da8c8"
+      },
+      {
+        "input": "100 10",
+        "expectedOutput": "11",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da8c9"
+      }
+    ],
+    "order": 8,
+    "__v": 0,
+    "createdAt": "2026-09-28T19:35:10.679Z",
+    "updatedAt": "2026-09-28T19:35:10.679Z"
+  },
+  {
+    "_id": "6abac16ed5255b8b4b7da8ca",
+    "learningMode": "level",
+    "level": 2,
+    "levelName": "Apprentice",
+    "tier": 2,
+    "difficulty": "Medium",
+    "title": "Spotify Aux Rotation",
+    "slug": "spotify-aux-rotation",
+    "technicalTopic": "Arrays & Index Shifting",
+    "xpReward": 75,
+    "coinReward": 20,
+    "dailyBonusXp": 25,
+    "storyLore": "Rotate the DJ playlist queue by K tracks.",
+    "formalSpec": {
+      "inputFormat": "K followed by playlist tracks.",
+      "outputFormat": "Rotated playlist.",
+      "constraints": "1 <= N <= 10^5",
+      "examples": [
+        {
+          "input": "2 1 2 3 4 5",
+          "output": "4 5 1 2 3",
+          "explanation": "Rotated by 2",
+          "_id": "6abac16ed5255b8b4b7da8cb"
+        }
+      ]
+    },
+    "guidedWorkflow": null,
+    "starterTemplates": {
+      "python": "import sys\nraw=sys.stdin.read().split()\nk=int(raw[0])\narr=raw[1:]\nk%=len(arr)\nprint(*(arr[-k:]+arr[:-k]))\n",
+      "javascript": "const fs=require('fs');const [k,...arr]=fs.readFileSync(0,'utf-8').trim().split(/\\s+/);const rot=parseInt(k)%arr.length;console.log([...arr.slice(-rot),...arr.slice(0,-rot)].join(' '));\n",
+      "c": "",
+      "cpp": "",
+      "java": ""
+    },
+    "testCases": [
+      {
+        "input": "5 2 Alice Bob Charlie Dave Eve",
+        "expectedOutput": "Charlie",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da8cc"
+      },
+      {
+        "input": "3 5 Red Green Blue",
+        "expectedOutput": "Blue",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da8cd"
+      }
+    ],
+    "order": 9,
+    "__v": 0,
+    "createdAt": "2026-09-28T19:35:10.679Z",
+    "updatedAt": "2026-09-28T19:35:10.679Z"
+  },
+  {
+    "_id": "6abac16ed5255b8b4b7da8ce",
+    "learningMode": "level",
+    "level": 3,
+    "levelName": "Warrior",
+    "tier": 3,
+    "difficulty": "Hard",
+    "title": "The Unsend Disaster",
+    "slug": "the-unsend-disaster",
+    "technicalTopic": "Stacks & Undo Buffers",
+    "xpReward": 100,
+    "coinReward": 30,
+    "dailyBonusXp": 25,
+    "storyLore": "Simulate text typing and backspaces using a stack.",
+    "formalSpec": {
+      "inputFormat": "String with # as backspace.",
+      "outputFormat": "Final rendered string.",
+      "constraints": "1 <= N <= 10^5",
+      "examples": [
+        {
+          "input": "ab#c",
+          "output": "ac",
+          "explanation": "b deleted",
+          "_id": "6abac16ed5255b8b4b7da8cf"
+        }
+      ]
+    },
+    "guidedWorkflow": null,
+    "starterTemplates": {
+      "python": "import sys\ns=sys.stdin.read().strip()\nst=[]\nfor c in s:\n if c=='#':\n  if st: st.pop()\n else: st.append(c)\nprint(''.join(st) if st else \"EMPTY\")\n",
+      "javascript": "const fs=require('fs');const s=fs.readFileSync(0,'utf-8').trim();const st=[];for(const c of s){if(c==='#'){if(st.length>0)st.pop();}else{st.push(c);}}console.log(st.join('')||'EMPTY');\n",
+      "c": "",
+      "cpp": "",
+      "java": ""
+    },
+    "testCases": [
+      {
+        "input": "ab#c",
+        "expectedOutput": "ac",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da8d0"
+      },
+      {
+        "input": "a#b#c#",
+        "expectedOutput": "EMPTY",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da8d1"
+      },
+      {
+        "input": "code#craft",
+        "expectedOutput": "codcraft",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da8d2"
+      }
+    ],
+    "order": 10,
+    "__v": 0,
+    "createdAt": "2026-09-28T19:35:10.679Z",
+    "updatedAt": "2026-09-28T19:35:10.679Z"
+  },
+  {
+    "_id": "6abac16ed5255b8b4b7da8d3",
+    "learningMode": "level",
+    "level": 3,
+    "levelName": "Warrior",
+    "tier": 3,
+    "difficulty": "Hard",
+    "title": "Splitwise Bailout",
+    "slug": "splitwise-bailout",
+    "technicalTopic": "Hash Maps & Two Sum",
+    "xpReward": 100,
+    "coinReward": 30,
+    "dailyBonusXp": 25,
+    "storyLore": "Find two expenses that sum up to target balance.",
+    "formalSpec": {
+      "inputFormat": "Target T followed by numbers.",
+      "outputFormat": "Indices of two elements.",
+      "constraints": "2 <= N <= 10^5",
+      "examples": [
+        {
+          "input": "4 9 2 7 11 15",
+          "output": "0 1",
+          "explanation": "2+7=9 at indices 0,1",
+          "_id": "6abac16ed5255b8b4b7da8d4"
+        }
+      ]
+    },
+    "guidedWorkflow": null,
+    "starterTemplates": {
+      "python": "import sys\ntokens=sys.stdin.read().split()\nif tokens:\n n,target=int(tokens[0]),int(tokens[1])\n nums=[int(x) for x in tokens[2:n+2]]\n seen={}\n for i,num in enumerate(nums):\n  if target-num in seen:\n   print(f\"{seen[target-num]} {i}\")\n   break\n  seen[num]=i\n",
+      "javascript": "const fs=require('fs');const tokens=fs.readFileSync(0,'utf-8').trim().split(/\\s+/);if(tokens.length>=2){const n=parseInt(tokens[0],10);const target=parseInt(tokens[1],10);const nums=tokens.slice(2,n+2).map(Number);const seen={};for(let i=0;i<nums.length;i++){const diff=target-nums[i];if(seen[diff]!==undefined){console.log(`${seen[diff]} ${i}`);break;}seen[nums[i]]=i;}}\n",
+      "c": "",
+      "cpp": "",
+      "java": ""
+    },
+    "testCases": [
+      {
+        "input": "4 9 2 7 11 15",
+        "expectedOutput": "0 1",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da8d5"
+      },
+      {
+        "input": "3 6 3 2 4",
+        "expectedOutput": "1 2",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da8d6"
+      },
+      {
+        "input": "2 8 4 4",
+        "expectedOutput": "0 1",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da8d7"
+      }
+    ],
+    "order": 11,
+    "__v": 0,
+    "createdAt": "2026-09-28T19:35:10.679Z",
+    "updatedAt": "2026-09-28T19:35:10.679Z"
+  },
+  {
+    "_id": "6abac16ed5255b8b4b7da8d8",
+    "learningMode": "level",
+    "level": 4,
+    "levelName": "Archmage",
+    "tier": 4,
+    "difficulty": "Hard",
+    "title": "Dopamine Doomscroll Window",
+    "slug": "dopamine-doomscroll-window",
+    "technicalTopic": "Sliding Window",
+    "xpReward": 150,
+    "coinReward": 50,
+    "dailyBonusXp": 25,
+    "storyLore": "Calculate maximum likes in sliding window of size K.",
+    "formalSpec": {
+      "inputFormat": "A string S on standard input.",
+      "outputFormat": "Length of longest unique substring.",
+      "constraints": "0 <= N <= 10^5",
+      "examples": [
+        {
+          "input": "abcabcbb",
+          "output": "3",
+          "explanation": "Sliding window max",
+          "_id": "6abac16ed5255b8b4b7da8d9"
+        }
+      ]
+    },
+    "guidedWorkflow": null,
+    "starterTemplates": {
+      "python": "import sys\ns=sys.stdin.read().strip()\nm,l,res={},0,0\nfor r,c in enumerate(s):\n if c in m and m[c]>=l: l=m[c]+1\n m[c]=r\n res=max(res,r-l+1)\nprint(res)\n",
+      "javascript": "const fs=require('fs');const s=fs.readFileSync(0,'utf-8').trim();const m={};let l=0,res=0;for(let r=0;r<s.length;r++){const c=s[r];if(m[c]!==undefined&&m[c]>=l)l=m[c]+1;m[c]=r;res=Math.max(res,r-l+1);}console.log(res);\n",
+      "c": "",
+      "cpp": "",
+      "java": ""
+    },
+    "testCases": [
+      {
+        "input": "abcabcbb",
+        "expectedOutput": "3",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da8da"
+      },
+      {
+        "input": "bbbbb",
+        "expectedOutput": "1",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da8db"
+      },
+      {
+        "input": "pwwkew",
+        "expectedOutput": "3",
+        "isHidden": false,
+        "_id": "6abac16ed5255b8b4b7da8dc"
+      },
+      {
+        "input": "",
+        "expectedOutput": "0",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da8dd"
+      },
+      {
+        "input": "abcdef",
+        "expectedOutput": "6",
+        "isHidden": true,
+        "_id": "6abac16ed5255b8b4b7da8de"
+      }
+    ],
+    "order": 12,
+    "__v": 0,
+    "createdAt": "2026-09-28T19:35:10.680Z",
+    "updatedAt": "2026-09-28T19:35:10.680Z"
+  }
+]

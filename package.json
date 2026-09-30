@@ -1,0 +1,29 @@
+{
+  "name": "codecraft",
+  "version": "1.0.0",
+  "description": "A Gamified Programming Learning and Skill Development Platform",
+  "scripts": {
+    "install-all": "npm install && cd server && npm install && cd ../client && npm install",
+    "server": "cd server && npm run dev",
+    "client": "cd client && npm run dev",
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "seed": "cd server && npm run seed",
+    "test:server": "cd server && npm test"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "keywords": [
+    "education",
+    "gamification",
+    "coding",
+    "monaco",
+    "judge0",
+    "capstone"
+  ],
+  "author": "CodeCraft Team",
+  "license": "MIT",
+  "dependencies": {
+    "mongodb": "^7.7.0"
+  }
+}
