@@ -22,16 +22,13 @@ import {
   Swords,
 } from 'lucide-react';
 
-const SUPPORTED_LANGUAGES = ['Python', 'Java', 'C++', 'C'];
-
 export const Navbar = () => {
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
-  const [langDropdownOpen, setLangDropdownOpen] = useState(false);
-  const [currentLang, setCurrentLang] = useState(user?.currentLanguage || 'Python');
+  const [currentLang, setCurrentLang] = useState('Python');
   const [dsaUnlocked, setDsaUnlocked] = useState(user?.dsaUnlocked || false);
   const [totalPoints, setTotalPoints] = useState(user?.totalPoints || 0);
 
@@ -58,19 +55,6 @@ export const Navbar = () => {
     }
   }, [isAuthenticated, location.pathname]);
 
-  const handleLanguageSwitch = async (lang) => {
-    try {
-      setCurrentLang(lang);
-      setLangDropdownOpen(false);
-      await progressAPI.setLanguage(lang);
-      // Reload current page if on roadmap or practice to reflect language
-      if (location.pathname.startsWith('/roadmap') || location.pathname.startsWith('/dashboard')) {
-        window.location.reload();
-      }
-    } catch (err) {
-      console.error('Failed to switch language:', err);
-    }
-  };
 
   const handleLogout = () => {
     logout();
@@ -172,44 +156,13 @@ export const Navbar = () => {
         <div className="flex items-center gap-2 xl:gap-2.5 shrink-0">
           {isAuthenticated && (
             <>
-              {/* Language Switcher Dropdown */}
-              <div className="relative shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setLangDropdownOpen(!langDropdownOpen)}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-[#12141c] border border-neutral-200 dark:border-[#222634] hover:border-neutral-300 dark:hover:border-neutral-600 transition text-xs font-mono font-medium text-neutral-800 dark:text-neutral-200 cursor-pointer whitespace-nowrap"
-                  title="Active Programming Language"
-                >
-                  <Globe className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                  <span>{currentLang}</span>
-                  <ChevronDown className="w-3 h-3 text-neutral-400 shrink-0" />
-                </button>
-
-                {langDropdownOpen && (
-                  <div
-                    onMouseLeave={() => setLangDropdownOpen(false)}
-                    className="absolute right-0 mt-2 w-36 bg-white dark:bg-[#12141c] border border-neutral-200 dark:border-[#222634] rounded-xl shadow-lg py-1.5 z-50 animate-in fade-in"
-                  >
-                    <div className="px-3 py-1 text-[10px] uppercase tracking-wider text-neutral-400 font-mono font-semibold">
-                      Language
-                    </div>
-                    {SUPPORTED_LANGUAGES.map((lang) => (
-                      <button
-                        key={lang}
-                        type="button"
-                        onClick={() => handleLanguageSwitch(lang)}
-                        className={`w-full flex items-center justify-between px-3 py-1.5 text-xs text-left cursor-pointer transition ${
-                          currentLang === lang
-                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold'
-                            : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-[#1a1d28]'
-                        }`}
-                      >
-                        <span>{lang}</span>
-                        {currentLang === lang && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />}
-                      </button>
-                    ))}
-                  </div>
-                )}
+              {/* Active Track Badge */}
+              <div
+                className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-[#12141c] border border-neutral-200 dark:border-[#222634] text-xs font-mono font-medium text-neutral-800 dark:text-neutral-200 shrink-0"
+                title="Active Programming Track: Python 3"
+              >
+                <Globe className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                <span>Python 3</span>
               </div>
 
               {/* Level & XP Badge */}

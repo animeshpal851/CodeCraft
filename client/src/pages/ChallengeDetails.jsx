@@ -57,9 +57,9 @@ export const ChallengeDetails = () => {
         const chal = res.data.challenge;
         setChallenge(chal);
 
-        const defaultLang = chal.supportedLanguages?.[0] || 'python';
-        setSelectedLanguage(defaultLang);
-        setCode(chal.starterCode?.[defaultLang] || '');
+        const defaultLang = 'python';
+        setSelectedLanguage('python');
+        setCode(chal.starterCode?.python || chal.starterCode?.[defaultLang] || '');
       }
     } catch (err) {
       console.error('[Challenge Details] Error fetching challenge:', err);
@@ -353,9 +353,8 @@ export const ChallengeDetails = () => {
           <CodeEditor
             code={code}
             onChange={setCode}
-            language={selectedLanguage}
-            onLanguageChange={handleLanguageChange}
-            supportedLanguages={challenge.supportedLanguages}
+            language="python"
+            supportedLanguages={['python']}
             onSubmit={handleSubmitCode}
             isSubmitting={isSubmitting}
             height="460px"

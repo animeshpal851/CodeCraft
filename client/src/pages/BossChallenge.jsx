@@ -68,9 +68,9 @@ export const BossChallenge = () => {
             setMaxHp(mHp);
             setBossHp(mHp);
 
-            const defaultLang = chal.supportedLanguages?.[0] || 'python';
-            setSelectedLanguage(defaultLang);
-            setCode(chal.starterCode?.[defaultLang] || '');
+            const defaultLang = 'python';
+            setSelectedLanguage('python');
+            setCode(chal.starterCode?.python || chal.starterCode?.[defaultLang] || '');
           }
         }
       }
@@ -307,9 +307,8 @@ export const BossChallenge = () => {
           <CodeEditor
             code={code}
             onChange={setCode}
-            language={selectedLanguage}
-            onLanguageChange={handleLanguageChange}
-            supportedLanguages={selectedBoss.supportedLanguages}
+            language="python"
+            supportedLanguages={['python']}
             onSubmit={handleSubmitCode}
             isSubmitting={isSubmitting}
             height="460px"

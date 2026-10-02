@@ -22,7 +22,7 @@ export const CodeEditor = ({
   onChange,
   language = 'python',
   onLanguageChange,
-  supportedLanguages = ['python', 'c', 'csharp', 'java'],
+  supportedLanguages = ['python'],
   onResetCode,
   onSubmit,
   isSubmitting = false,
@@ -69,24 +69,11 @@ export const CodeEditor = ({
 
           <div className="h-4 w-[1px] bg-slate-300 dark:bg-slate-700 hidden sm:block" />
 
-          {/* Language Selector Pill */}
-          <select
-            value={normLang}
-            onChange={(e) => onLanguageChange && onLanguageChange(e.target.value)}
-            disabled={isSubmitting || isRunning}
-            className="bg-white dark:bg-[#131B2E] border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400 rounded-xl px-3 py-1 focus:outline-none focus:border-cyan-500 transition shadow-sm cursor-pointer"
-          >
-            {supportedLanguages
-              .filter((l) => LANGUAGE_LABELS[l === 'c#' ? 'csharp' : l.toLowerCase()])
-              .map((lang) => {
-                const key = lang === 'c#' ? 'csharp' : lang.toLowerCase();
-                return (
-                  <option key={key} value={key}>
-                    {LANGUAGE_LABELS[key]?.label || key.toUpperCase()}
-                  </option>
-                );
-              })}
-          </select>
+          {/* Language Indicator Badge (Locked to Python 3 for Phase 1) */}
+          <div className="flex items-center gap-1.5 bg-cyan-500/10 dark:bg-cyan-950/40 border border-cyan-500/30 text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400 rounded-xl px-3 py-1 shadow-sm">
+            <span className="w-1.5 h-1.5 rounded-full bg-cyan-500" />
+            <span>Python 3</span>
+          </div>
         </div>
 
         {/* Right: Status Indicator & Controls */}

@@ -68,6 +68,9 @@ exports.register = async (req, res, next) => {
       loginCount: 0,
       firstLoginAt: null,
       lastLoginAt: null,
+      currentLanguage: 'Python',
+      preferredLanguage: 'Python',
+      selectedLevel: 'Beginner',
       xp: 0,
       level: 1,
       coins: 0,
@@ -150,6 +153,8 @@ exports.login = async (req, res, next) => {
       user.lastLoginAt = now;
       user.isFirstLogin = false;
     }
+    if (!user.currentLanguage) user.currentLanguage = 'Python';
+    if (!user.preferredLanguage) user.preferredLanguage = 'Python';
     await user.save();
 
     const token = generateToken(user._id);
@@ -219,11 +224,13 @@ exports.getMe = async (req, res, next) => {
       });
     }
 
+    const userData = user.toJSON();
+    if (!userData.currentLanguage) userData.currentLanguage = 'Python';
+    if (!userData.preferredLanguage) userData.preferredLanguage = 'Python';
+
     res.status(200).json({
       success: true,
-      user: {
-        ...user.toJSON(),
-      },
+      user: userData,
     });
   } catch (error) {
     next(error);

@@ -44,7 +44,7 @@ export const HardChallenges = () => {
     { num: '01', name: 'Understand', desc: 'Break down problem mechanics & input constraints' },
     { num: '02', name: 'Analyze', desc: 'Trace invariants & step-by-step example states' },
     { num: '03', name: 'Plan', desc: 'Evaluate O(N) trade-offs & progressive hints' },
-    { num: '04', name: 'Code & Test', desc: 'Implement solution in Python, C++, Java, or JS' },
+    { num: '04', name: 'Code & Test', desc: 'Implement and verify solution in Python 3' },
     { num: '05', name: 'Complexity & Solve', desc: 'Verify Big-O runtime & performance limits' },
   ];
 

@@ -29,9 +29,7 @@ export const DailyBattle = () => {
   const [timerActive, setTimerActive] = useState(false);
   const [isExpired, setIsExpired] = useState(false);
 
-  // Editor State
-  const userLang = (user?.preferredLanguage || 'python').toLowerCase();
-  const [selectedLanguage, setSelectedLanguage] = useState(userLang === 'c#' ? 'csharp' : userLang);
+  const [selectedLanguage, setSelectedLanguage] = useState('python');
   const [code, setCode] = useState('');
   const [isRunning, setIsRunning] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -322,7 +320,7 @@ export const DailyBattle = () => {
               onChange={setCode}
               language={selectedLanguage}
               onLanguageChange={handleLanguageChange}
-              supportedLanguages={chal.supportedLanguages || ['python', 'c', 'csharp', 'java']}
+              supportedLanguages={['python']}
               onSubmit={handleSubmitChallenge}
               isSubmitting={isSubmitting}
               isRunning={isRunning}

@@ -44,8 +44,7 @@ export const Level1Adventure = () => {
   const [screen, setScreen] = useState('intro');
 
   // Terminal state
-  const initialUserLang = (user?.preferredLanguage || 'python').toLowerCase();
-  const [selectedLanguage, setSelectedLanguage] = useState(initialUserLang === 'c#' ? 'csharp' : initialUserLang);
+  const [selectedLanguage, setSelectedLanguage] = useState('python');
   const [code, setCode] = useState('');
   const [isRunning, setIsRunning] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -784,10 +783,9 @@ export const Level1Adventure = () => {
         <CodeEditor
           code={code}
           onChange={handleCodeChange}
-          language={selectedLanguage}
-          onLanguageChange={handleLanguageChange}
+          language="python"
           onResetCode={handleResetCode}
-          supportedLanguages={currentStage?.supportedLanguages}
+          supportedLanguages={['python']}
           onSubmit={handleExecuteMission}
           isSubmitting={isSubmitting}
           isRunning={isRunning}

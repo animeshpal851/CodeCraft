@@ -54,9 +54,6 @@ const UI_DIFFICULTY_MAP = {
 
 const LANGUAGE_OPTIONS = [
   { label: 'Python 3', value: 'python', judge0Id: 71, monaco: 'python' },
-  { label: 'Java (OpenJDK)', value: 'java', judge0Id: 62, monaco: 'java' },
-  { label: 'C++ (GCC)', value: 'cpp', judge0Id: 54, monaco: 'cpp' },
-  { label: 'C (GCC)', value: 'c', judge0Id: 50, monaco: 'c' },
 ];
 
 export const Challenges = () => {
@@ -699,18 +696,11 @@ export const Challenges = () => {
                   {/* Language Selector + Reset Button */}
                   <div className="flex items-center justify-between gap-3 flex-wrap">
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-mono text-neutral-400">Language:</span>
-                      <select
-                        value={selectedLang.value}
-                        onChange={(e) => handleLanguageChange(e.target.value)}
-                        className="text-xs font-mono py-1.5 px-3 rounded-xl bg-neutral-100 dark:bg-[#1a1d28] border border-neutral-200 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 focus:outline-none cursor-pointer"
-                      >
-                        {LANGUAGE_OPTIONS.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
+                      <span className="text-[11px] font-mono text-neutral-400">Track:</span>
+                      <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-mono font-bold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        <span>Python 3</span>
+                      </div>
                     </div>
 
                     <button

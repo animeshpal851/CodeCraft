@@ -110,15 +110,9 @@ export const WorldHub = () => {
                 <span className="text-xs font-mono font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-400">
                   // COMMAND CENTER ONLINE
                 </span>
-                <span className="text-[10px] font-mono font-black uppercase text-purple-600 dark:text-purple-300 bg-purple-500/10 px-2 py-0.5 rounded-md border border-purple-500/20">
-                  {currentLang} JOURNEY
+                <span className="text-[10px] font-mono font-black uppercase text-emerald-600 dark:text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
+                  PYTHON 3 JOURNEY
                 </span>
-                <Link
-                  to="/choose-language"
-                  className="text-[10px] font-mono font-bold text-slate-400 hover:text-cyan-500 underline"
-                >
-                  [ CHANGE ]
-                </Link>
               </div>
 
               <h1 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight">

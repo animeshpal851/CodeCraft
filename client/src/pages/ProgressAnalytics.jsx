@@ -185,54 +185,50 @@ export const ProgressAnalytics = () => {
         </div>
       </div>
 
-      {/* Multi-Language Mastery Breakdown */}
+      {/* Active Language Track Mastery */}
       <div className="p-6 rounded-2xl bg-white dark:bg-[#12141c] border border-neutral-200 dark:border-[#222634] shadow-sm space-y-4">
         <div>
           <h2 className="text-base font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
             <Globe className="w-5 h-5 text-emerald-500" />
-            <span>Independent Progress by Programming Language</span>
+            <span>Active Curriculum: Python 3</span>
           </h2>
           <p className="text-xs text-neutral-500 mt-0.5">
-            Each of the 4 supported programming languages maintains isolated progress, execution metrics, and point balances.
+            Phase 1 interactive curriculum track progress, problem completions, and point balances.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
-          {Object.entries(data?.languageBreakdown || {}).map(([langName, langData]) => (
-            <div
-              key={langName}
-              className={`p-4 rounded-xl border transition ${
-                langData.isActive
-                  ? 'bg-emerald-500/5 border-emerald-500/30'
-                  : 'bg-neutral-50 dark:bg-[#1a1d28] border-neutral-200 dark:border-neutral-700/60'
-              }`}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <span className="font-bold text-sm text-neutral-900 dark:text-neutral-100 font-mono">
-                  {langName}
-                </span>
-                {langData.isActive && (
-                  <span className="text-[10px] font-mono px-2 py-0.2 rounded-full bg-emerald-500/15 text-emerald-500 font-semibold">
-                    ACTIVE
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
+          {Object.entries(data?.languageBreakdown || {})
+            .filter(([langName]) => langName.toLowerCase() === 'python')
+            .map(([langName, langData]) => (
+              <div
+                key={langName}
+                className="p-4 rounded-xl border bg-emerald-500/5 border-emerald-500/30 transition"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="font-bold text-sm text-neutral-900 dark:text-neutral-100 font-mono">
+                    Python 3
                   </span>
-                )}
-              </div>
-              <div className="space-y-1 text-xs text-neutral-500">
-                <div className="flex justify-between">
-                  <span>Questions:</span>
-                  <span className="font-bold font-mono text-neutral-800 dark:text-neutral-200">
-                    {langData.questionsSolved} solved
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold">
+                    ACTIVE TRACK
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span>Score:</span>
-                  <span className="font-bold font-mono text-emerald-600 dark:text-emerald-400">
-                    {langData.totalPoints} pts
-                  </span>
+                <div className="space-y-1 text-xs text-neutral-500">
+                  <div className="flex justify-between">
+                    <span>Questions:</span>
+                    <span className="font-bold font-mono text-neutral-800 dark:text-neutral-200">
+                      {langData.questionsSolved} solved
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Score:</span>
+                    <span className="font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                      {langData.totalPoints} pts
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
         </div>
       </div>
 

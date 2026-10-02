@@ -28,9 +28,6 @@ import {
 } from 'lucide-react';
 
 const LANGUAGES = [
-  { id: 'c', label: 'C (GCC 11)', judge0Id: 50, defaultSnippet: 'int solve() {\n    return 0;\n}' },
-  { id: 'cpp', label: 'C++ 17', judge0Id: 54, defaultSnippet: 'int main() {\n    return 0;\n}' },
-  { id: 'java', label: 'Java 17', judge0Id: 62, defaultSnippet: 'public class Solution {\n    public static void main(String[] args) {}\n}' },
   { id: 'python', label: 'Python 3', judge0Id: 71, defaultSnippet: 'def solve():\n    pass' },
 ];
 
@@ -595,19 +592,9 @@ export const UnderstandThenSolveArena = () => {
               <div className="rounded-2xl bg-white dark:bg-[#151618] border border-neutral-200 dark:border-[#26272b] overflow-hidden flex flex-col shadow-subtle">
                 {/* Editor Header Bar */}
                 <div className="flex items-center justify-between px-4 py-2.5 border-b border-neutral-200 dark:border-[#26272b] bg-neutral-50 dark:bg-[#18191c]">
-                  <div className="flex items-center gap-2">
-                    <Code2 className="w-4 h-4 text-purple-500" />
-                    <select
-                      value={selectedLang.id}
-                      onChange={(e) => handleLanguageChange(e.target.value)}
-                      className="bg-white dark:bg-[#202226] border border-neutral-200 dark:border-[#26272b] text-xs font-mono rounded-lg px-2.5 py-1 text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-purple-500"
-                    >
-                      {LANGUAGES.map((l) => (
-                        <option key={l.id} value={l.id}>
-                          {l.label}
-                        </option>
-                      ))}
-                    </select>
+                  <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-purple-500/10 border border-purple-500/30 text-purple-600 dark:text-purple-400 text-xs font-mono font-bold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                    <span>Python 3</span>
                   </div>
 
                   {/* Actions */}
@@ -638,7 +625,7 @@ export const UnderstandThenSolveArena = () => {
                 <div className="h-[420px] w-full">
                   <Editor
                     height="100%"
-                    language={selectedLang.id === 'cpp' ? 'cpp' : selectedLang.id === 'c' ? 'c' : selectedLang.id === 'java' ? 'java' : 'python'}
+                    language="python"
                     theme={isDark ? 'vs-dark' : 'light'}
                     value={code}
                     onChange={(val) => setCode(val || '')}

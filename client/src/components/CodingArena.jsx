@@ -78,8 +78,8 @@ export const CodingArena = ({
   diagnostics = null,
   testResults = null,
 }) => {
-  const [selectedLanguage, setSelectedLanguage] = useState('java');
-  const [code, setCode] = useState(CLEAN_STARTER_TEMPLATES.java);
+  const [selectedLanguage, setSelectedLanguage] = useState('python');
+  const [code, setCode] = useState(CLEAN_STARTER_TEMPLATES.python);
   const [copiedSample, setCopiedSample] = useState(false);
 
   // Sync templates on language change
@@ -120,22 +120,16 @@ export const CodingArena = ({
           <div className="w-3 h-3 rounded-full bg-amber-500 shadow-sm" />
           <div className="w-3 h-3 rounded-full bg-emerald-500 shadow-sm" />
           <span className="ml-2 font-mono text-xs text-slate-500 dark:text-slate-400 font-medium">
-            Solution.{selectedLanguage === 'java' ? 'java' : selectedLanguage === 'python' ? 'py' : selectedLanguage === 'cpp' ? 'cpp' : 'c'}
+            Solution.py
           </span>
         </div>
 
         {/* Language Selector & Controls */}
         <div className="flex items-center gap-2 font-mono text-xs">
-          <select
-            value={selectedLanguage}
-            onChange={(e) => handleLanguageChange(e.target.value)}
-            className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#0c0d0e] border border-slate-200 dark:border-[#222634] text-slate-700 dark:text-slate-300 text-xs font-mono cursor-pointer"
-          >
-            <option value="c">C (GCC 11 / Judge0 50)</option>
-            <option value="cpp">C++ GCC 11 (Judge0 54)</option>
-            <option value="java">Java (OpenJDK 17 / Judge0 62)</option>
-            <option value="python">Python 3 (Judge0 71)</option>
-          </select>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-mono font-bold">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            <span>Python 3</span>
+          </div>
 
           <button
             type="button"
@@ -152,7 +146,7 @@ export const CodingArena = ({
       <div className="h-[360px] w-full bg-[#1e1e1e]">
         <Editor
           height="100%"
-          language={selectedLanguage === 'cpp' ? 'cpp' : selectedLanguage === 'c' ? 'c' : selectedLanguage === 'java' ? 'java' : 'python'}
+          language="python"
           theme={isDark ? 'vs-dark' : 'light'}
           value={code}
           onChange={(val) => setCode(val || '')}

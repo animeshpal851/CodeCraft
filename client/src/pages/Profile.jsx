@@ -17,14 +17,12 @@ import {
   Code2,
 } from 'lucide-react';
 
-const SUPPORTED_LANGUAGES = ['Python', 'Java', 'C++', 'C'];
-
 export const Profile = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [currentLang, setCurrentLang] = useState(user?.currentLanguage || 'Python');
+  const currentLang = 'Python';
   const [langUpdating, setLangUpdating] = useState(false);
 
   useEffect(() => {
@@ -123,39 +121,30 @@ export const Profile = () => {
           </button>
         </div>
 
-        {/* Primary Learning Language Preference */}
+        {/* Active Learning Track */}
         <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
-                <Globe className="w-4 h-4 text-emerald-500" />
-                <span>Primary Programming Language</span>
-              </h3>
-              <p className="text-xs text-neutral-500">
-                Determines default compiler harness, code editor templates, and active roadmap.
-              </p>
-            </div>
-            {langUpdating && <Loader2 className="w-4 h-4 text-emerald-500 animate-spin" />}
+          <div>
+            <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
+              <Globe className="w-4 h-4 text-emerald-500" />
+              <span>Active Programming Track</span>
+            </h3>
+            <p className="text-xs text-neutral-500">
+              Phase 1 interactive compiler harness, code editor templates, and active roadmap.
+            </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-            {SUPPORTED_LANGUAGES.map((lang) => (
-              <button
-                key={lang}
-                type="button"
-                onClick={() => handleLanguageChange(lang)}
-                className={`p-3.5 rounded-xl border text-center font-mono text-xs font-semibold transition cursor-pointer ${
-                  currentLang === lang
-                    ? 'bg-emerald-500/10 border-emerald-500 text-emerald-600 dark:text-emerald-400 shadow-sm'
-                    : 'bg-neutral-50 dark:bg-[#1a1d28] border-neutral-200 dark:border-neutral-700/60 text-neutral-700 dark:text-neutral-300 hover:border-neutral-300'
-                }`}
-              >
-                <div className="text-sm font-bold">{lang}</div>
-                <span className="text-[10px] text-neutral-500 font-normal">
-                  {analytics?.languageBreakdown?.[lang]?.questionsSolved || 0} solved
+          <div className="max-w-xs pt-1">
+            <div className="p-4 rounded-xl border bg-emerald-500/10 border-emerald-500 text-emerald-600 dark:text-emerald-400 font-mono shadow-sm flex items-center justify-between">
+              <div>
+                <div className="text-base font-bold">Python 3</div>
+                <span className="text-[11px] text-neutral-500 dark:text-neutral-400 font-normal">
+                  {analytics?.languageBreakdown?.['Python']?.questionsSolved || 0} questions solved
                 </span>
-              </button>
-            ))}
+              </div>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold uppercase">
+                Active Track
+              </span>
+            </div>
           </div>
         </div>
 

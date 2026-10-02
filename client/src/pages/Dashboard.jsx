@@ -28,15 +28,13 @@ import {
   Brain,
 } from 'lucide-react';
 
-const SUPPORTED_LANGUAGES = ['Python', 'Java', 'C++', 'C'];
-
 export const Dashboard = () => {
   const { user, completeFirstLogin } = useAuth();
   const [loading, setLoading] = useState(true);
   const [analytics, setAnalytics] = useState(null);
   const [roadmapData, setRoadmapData] = useState(null);
   const [questions, setQuestions] = useState([]);
-  const [selectedLanguage, setSelectedLanguage] = useState(user?.currentLanguage || 'Python');
+  const [selectedLanguage] = useState('Python');
   const [challengeStats, setChallengeStats] = useState(null);
   const [dailyChallenge, setDailyChallenge] = useState(null);
 
@@ -69,9 +67,6 @@ export const Dashboard = () => {
 
       if (analyticsRes.data) {
         setAnalytics(analyticsRes.data);
-        if (analyticsRes.data.currentLanguage) {
-          setSelectedLanguage(analyticsRes.data.currentLanguage);
-        }
       }
 
       if (roadmapRes.data) {
@@ -93,17 +88,6 @@ export const Dashboard = () => {
       console.error('Error fetching dashboard data:', err);
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleLanguageChange = async (newLang) => {
-    if (newLang === selectedLanguage) return;
-    try {
-      setSelectedLanguage(newLang);
-      await progressAPI.setLanguage(newLang);
-      loadDashboardData(newLang);
-    } catch (e) {
-      console.error(e);
     }
   };
 
@@ -181,31 +165,21 @@ export const Dashboard = () => {
 
           {/* 4 Orientation Cards introducing the platform */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
-            {/* Card 1: Selected Language */}
+            {/* Card 1: Active Track */}
             <div className="p-4 rounded-2xl bg-white/80 dark:bg-[#151722]/80 border border-neutral-200 dark:border-[#222634] space-y-2">
               <div className="flex items-center justify-between text-neutral-500 text-xs font-medium">
-                <span>Selected Language</span>
+                <span>Active Track</span>
                 <Globe className="w-4 h-4 text-emerald-500" />
               </div>
-              <div className="text-lg font-bold font-mono text-neutral-900 dark:text-neutral-100">
-                {selectedLanguage}
+              <div className="text-lg font-bold font-mono text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
+                <span>Python 3</span>
+                <span className="text-[10px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full font-mono font-semibold">
+                  Phase 1
+                </span>
               </div>
-              <div className="flex items-center gap-1 pt-1">
-                {SUPPORTED_LANGUAGES.map((lang) => (
-                  <button
-                    key={lang}
-                    type="button"
-                    onClick={() => handleLanguageChange(lang)}
-                    className={`text-[10px] font-mono px-2 py-0.5 rounded ${
-                      selectedLanguage === lang
-                        ? 'bg-emerald-500 text-white font-bold'
-                        : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
-                    }`}
-                  >
-                    {lang}
-                  </button>
-                ))}
-              </div>
+              <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                Core interactive Python curriculum
+              </p>
             </div>
 
             {/* Card 2: Programming Roadmap */}
@@ -273,26 +247,10 @@ export const Dashboard = () => {
             </div>
 
             <div className="flex items-center gap-3">
-              {/* Active Language Selector */}
-              <div className="flex items-center gap-1.5 p-1 bg-neutral-100 dark:bg-[#12141c] rounded-xl border border-neutral-200 dark:border-[#222634]">
-                <div className="px-2 py-1 flex items-center gap-1.5 text-xs font-medium text-neutral-500">
-                  <Globe className="w-3.5 h-3.5" />
-                  <span>Track:</span>
-                </div>
-                {SUPPORTED_LANGUAGES.map((lang) => (
-                  <button
-                    key={lang}
-                    type="button"
-                    onClick={() => handleLanguageChange(lang)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition cursor-pointer ${
-                      selectedLanguage === lang
-                        ? 'bg-white dark:bg-[#1a1d28] text-emerald-600 dark:text-emerald-400 shadow-sm border border-neutral-200 dark:border-neutral-700/60'
-                        : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
-                    }`}
-                  >
-                    {lang}
-                  </button>
-                ))}
+              {/* Active Track Badge */}
+              <div className="flex items-center gap-2 px-3 py-1.5 bg-neutral-100 dark:bg-[#12141c] rounded-xl border border-neutral-200 dark:border-[#222634] text-xs font-mono font-medium text-neutral-700 dark:text-neutral-300">
+                <Globe className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                <span>Track: <strong className="text-emerald-600 dark:text-emerald-400">Python 3</strong></span>
               </div>
 
               <Link

@@ -299,10 +299,9 @@ exports.saveOnboarding = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
-    if (language) {
-      user.currentLanguage = language;
-      user.preferredLanguage = language;
-    }
+    const selectedLang = language || 'Python';
+    user.currentLanguage = selectedLang;
+    user.preferredLanguage = selectedLang;
     if (level) {
       user.selectedLevel = level;
     }

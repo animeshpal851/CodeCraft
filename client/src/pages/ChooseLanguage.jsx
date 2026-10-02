@@ -2,46 +2,14 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { usersAPI } from '../services/api';
-import { LanguageCard } from '../components/LanguageCard';
-import { ArrowRight, Sparkles, Loader2, CheckCircle2, Award, Zap, Code2 } from 'lucide-react';
-
-const LANGUAGES = [
-  {
-    name: 'PYTHON',
-    monogram: 'PY',
-    description: 'Clean readable syntax, rapid problem solving, and zero boilerplate. 100% demo-ready interactive curriculum.',
-    accent: '#10B981',
-    isActive: true,
-  },
-  {
-    name: 'JAVA',
-    monogram: 'JAVA',
-    description: 'Class-name agnostic execution engine removes class mismatch compiler errors.',
-    accent: '#F59E0B',
-    isActive: false,
-  },
-  {
-    name: 'C++',
-    monogram: 'C++',
-    description: 'High-performance algorithms, automated header injection, and STL optimization.',
-    accent: '#3B82F6',
-    isActive: false,
-  },
-  {
-    name: 'C',
-    monogram: 'C',
-    description: 'Build strong low-level programming and memory fundamentals from scratch.',
-    accent: '#06B6D4',
-    isActive: false,
-  },
-];
+import { ArrowRight, Sparkles, Loader2, CheckCircle2, Award, Zap, Code2, Globe } from 'lucide-react';
 
 const LEVELS = [
   {
     id: 'Beginner',
     name: 'Beginner',
     tag: 'Recommended',
-    description: 'New to coding or want clean, zero-boilerplate fundamentals from scratch.',
+    description: 'New to coding or want clean, zero-boilerplate Python fundamentals from scratch.',
     badgeColor: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
     icon: Sparkles,
   },
@@ -49,7 +17,7 @@ const LEVELS = [
     id: 'Intermediate',
     name: 'Intermediate',
     tag: 'Logic & Loops',
-    description: 'Familiar with basic syntax; ready to practice loops, conditions, and modular functions.',
+    description: 'Familiar with basic syntax; ready to practice Python loops, conditions, and modular functions.',
     badgeColor: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30',
     icon: Zap,
   },
@@ -57,7 +25,7 @@ const LEVELS = [
     id: 'Advanced',
     name: 'Advanced',
     tag: 'Algorithms & DSA',
-    description: 'Experienced developer ready for time complexity analysis and algorithmic problems.',
+    description: 'Experienced developer ready for Python algorithmic problem solving and DSA.',
     badgeColor: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30',
     icon: Award,
   },
@@ -67,21 +35,14 @@ export const ChooseLanguage = () => {
   const { user, refreshUser } = useAuth();
   const navigate = useNavigate();
 
-  const [selectedLang, setSelectedLang] = useState('PYTHON');
   const [selectedLevel, setSelectedLevel] = useState('Beginner');
   const [saving, setSaving] = useState(false);
 
   const handleContinue = async () => {
     setSaving(true);
     try {
-      let normalizedLang = 'Python';
-      if (selectedLang === 'C') normalizedLang = 'C';
-      if (selectedLang === 'C++') normalizedLang = 'C++';
-      if (selectedLang === 'JAVA') normalizedLang = 'Java';
-      if (selectedLang === 'PYTHON') normalizedLang = 'Python';
-
       await usersAPI.saveOnboarding({
-        language: normalizedLang,
+        language: 'Python',
         level: selectedLevel,
       });
 
@@ -104,7 +65,7 @@ export const ChooseLanguage = () => {
         <div className="text-center space-y-2">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] font-mono font-bold uppercase tracking-widest bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Step-by-Step Onboarding</span>
+            <span>Python Onboarding Setup</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black text-neutral-900 dark:text-white tracking-tight font-mono">
@@ -112,53 +73,39 @@ export const ChooseLanguage = () => {
           </h1>
 
           <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 max-w-lg mx-auto leading-relaxed">
-            Choose your starting language and skill level. Your curriculum, starter code, and challenge sandbox will be tuned for you.
+            Select your starting experience level to calibrate your Python curriculum, starter code, and challenge hint ladder.
           </p>
         </div>
 
-        {/* Step 1: Language Selection */}
+        {/* Active Track Confirmation Card */}
+        <div className="p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/25 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+              <Globe className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-sm font-bold text-neutral-900 dark:text-neutral-100 font-mono">
+                Active Learning Track: Python 3
+              </div>
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                Phase-1 interactive curriculum with zero boilerplate and live sandbox runner
+              </p>
+            </div>
+          </div>
+          <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono text-[10px] font-bold uppercase">
+            Active Track
+          </span>
+        </div>
+
+        {/* Coding Level Selection */}
         <div className="space-y-4">
           <div className="flex items-center justify-between border-b border-neutral-200 dark:border-[#222634] pb-2">
             <h2 className="text-sm font-bold uppercase tracking-wider text-neutral-800 dark:text-neutral-200 flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs">1</span>
-              <span>Choose Starting Language</span>
-            </h2>
-            <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
-              Python Track — Active & Recommended
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {LANGUAGES.map((lang) => (
-              <div key={lang.name} className="relative">
-                {lang.isActive && (
-                  <div className="absolute -top-2.5 right-3 z-10 px-2 py-0.5 rounded-full bg-emerald-500 text-white font-mono text-[9px] font-bold uppercase tracking-wider shadow-sm flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                    <span>Active Track</span>
-                  </div>
-                )}
-                <LanguageCard
-                  name={lang.name}
-                  monogram={lang.monogram}
-                  description={lang.description}
-                  accentColor={lang.accent}
-                  isSelected={selectedLang === lang.name}
-                  onSelect={() => setSelectedLang(lang.name)}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Step 2: Coding Level Selection */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between border-b border-neutral-200 dark:border-[#222634] pb-2">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-neutral-800 dark:text-neutral-200 flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs">2</span>
-              <span>Select Your Coding Level</span>
+              <span>Select Your Coding Experience Level</span>
             </h2>
             <span className="text-[11px] font-mono text-neutral-500">
-              Adapts starting points & hint suggestions
+              Calibrates starting points & hint suggestions
             </span>
           </div>
 
@@ -219,11 +166,11 @@ export const ChooseLanguage = () => {
             {saving ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>SAVING JOURNEY...</span>
+                <span>SAVING SETUP...</span>
               </>
             ) : (
               <>
-                <span>Launch My Programming Journey</span>
+                <span>Launch My Python Journey</span>
                 <ArrowRight className="w-4 h-4" />
               </>
             )}
@@ -233,3 +180,5 @@ export const ChooseLanguage = () => {
     </div>
   );
 };
+
+export default ChooseLanguage;

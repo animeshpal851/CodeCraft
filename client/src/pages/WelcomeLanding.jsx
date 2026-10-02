@@ -100,10 +100,10 @@ export const WelcomeLanding = () => {
               Learning Journey
             </button>
             <button
-              onClick={() => scrollToSection('languages')}
+              onClick={() => scrollToSection('engine')}
               className="hover:text-neutral-900 dark:hover:text-white transition cursor-pointer"
             >
-              Languages
+              Engine
             </button>
             <button
               onClick={() => scrollToSection('features')}
@@ -165,10 +165,10 @@ export const WelcomeLanding = () => {
               Learning Journey
             </button>
             <button
-              onClick={() => scrollToSection('languages')}
+              onClick={() => scrollToSection('engine')}
               className="block w-full text-left py-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-400"
             >
-              Languages
+              Engine
             </button>
             <button
               onClick={() => scrollToSection('features')}
@@ -254,21 +254,10 @@ export const WelcomeLanding = () => {
                 </span>
               </div>
 
-              {/* Language Chips */}
-              <div className="flex items-center gap-1 font-mono text-[11px]">
-                {['python', 'java', 'cpp', 'c'].map((lang) => (
-                  <button
-                    key={lang}
-                    onClick={() => setSelectedPreviewLang(lang)}
-                    className={`px-2 py-0.5 rounded-md uppercase font-bold transition cursor-pointer ${
-                      selectedPreviewLang === lang
-                        ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                        : 'text-neutral-400 hover:text-neutral-200'
-                    }`}
-                  >
-                    {lang === 'cpp' ? 'C++' : lang}
-                  </button>
-                ))}
+              {/* Active Engine Badge */}
+              <div className="flex items-center gap-1.5 font-mono text-[11px] px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-bold uppercase">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <span>Python 3 Engine</span>
               </div>
             </div>
 
@@ -368,7 +357,7 @@ export const WelcomeLanding = () => {
                 <li>• Zero-boilerplate function execution: write logic immediately.</li>
                 <li>• Strict progression from Fundamentals → OOP → DSA with clear locks.</li>
                 <li>• 3-tier progressive hints that deduct points (100 → 75 → 50 → 25) to incentivize autonomy.</li>
-                <li>• Separate progress tracking and evaluation for Python, Java, C++, and C.</li>
+                <li>• Comprehensive Python 3 learning track with persistent progress tracking and live sandbox.</li>
               </ul>
             </div>
           </div>
@@ -489,50 +478,49 @@ export const WelcomeLanding = () => {
       </section>
 
       {/* ========================================================================= */}
-      {/* 5. SUPPORTED LANGUAGES SECTION */}
+      {/* 5. PYTHON EXECUTION ENGINE SECTION */}
       {/* ========================================================================= */}
-      <section id="languages" className="py-20 px-4 lg:px-8 border-t border-neutral-200 dark:border-[#222634] bg-white dark:bg-[#0f1015]">
+      <section id="engine" className="py-20 px-4 lg:px-8 border-t border-neutral-200 dark:border-[#222634] bg-white dark:bg-[#0f1015]">
         <div className="max-w-5xl mx-auto space-y-12">
           <div className="text-center space-y-3">
             <span className="text-xs font-mono font-medium text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-              Multi-Language Compiler Engine
+              Python 3 Execution Engine
             </span>
             <h2 className="text-3xl sm:text-4xl font-bold text-neutral-900 dark:text-neutral-100">
-              Supported Programming Languages
+              Interactive Python Sandbox
             </h2>
             <p className="text-sm text-neutral-600 dark:text-neutral-400 max-w-2xl mx-auto">
-              CodeCraft strictly supports 4 foundational languages with isolated roadmaps, separate point metrics, and zero-boilerplate compilation harnesses.
+              CodeCraft features a live in-browser Python 3 execution sandbox with automated test case evaluation, progressive hints, and zero boilerplate.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
               {
-                name: 'Python',
-                tag: 'Python 3.10+ • Active Track',
-                isActive: true,
-                desc: '100% demo-ready interactive curriculum. Zero boilerplate, interactive Monaco editor, test runner, and gamified challenges.',
-                syntax: 'def solve(a, b):\n    return a + b',
+                name: 'Zero Boilerplate',
+                tag: 'Instant Coding',
+                desc: 'Write Python functions directly without wrapper classes or boilerplate setup. Focus 100% on logic.',
+                syntax: 'def solve(numbers):\n    return sum(numbers)',
               },
               {
-                name: 'Java',
-                tag: 'OpenJDK 17',
-                desc: 'Class-name agnostic execution engine removes class mismatch compiler errors.',
-                syntax: 'class Solution {\n    int solve(int a, int b) {\n        return a + b;\n    }\n}',
+                name: 'Live Test Runner',
+                tag: 'Judge0 Sandbox',
+                desc: 'Instant automated test execution against public and hidden test cases with millisecond diagnostics.',
+                syntax: '# Automated Tests\nassert solve([1, 2]) == 3\nprint("All tests passed")',
               },
               {
-                name: 'C++',
-                tag: 'GCC 11 (C++17)',
-                desc: 'Automated header injection (`<iostream>`, `<vector>`, `<string>`) and STL optimization.',
-                syntax: 'int solve(int a, int b) {\n    return a + b;\n}',
+                name: '3-Tier Hint Ladder',
+                tag: 'Autonomy Index',
+                desc: 'Progressive hints deduct points transparently (100 → 75 → 50 → 25) to preserve momentum without spoiling answers.',
+                syntax: '# Hint 1: Concept (-25)\n# Hint 2: Logic   (-50)\n# Hint 3: Solution (-75)',
               },
               {
-                name: 'C',
-                tag: 'GCC 11 (C99)',
-                desc: 'Low-level execution, pointer tracking, memory buffers, and bare-metal runtime analysis.',
-                syntax: 'int solve(int a, int b) {\n    return a + b;\n}',
+                name: 'Gated Progression',
+                tag: '7 Stages',
+                desc: 'Master fundamentals before unlocking loops, functions, OOP, and Data Structures & Algorithms.',
+                syntax: 'Stage 01: Fundamentals\nStage 02: Control Flow\nStage 06: DSA Unlocked',
               },
-            ].map((lang, i) => (
+            ].map((feature, i) => (
               <div
                 key={i}
                 className="p-5 rounded-2xl bg-neutral-50 dark:bg-[#12141c] border border-neutral-200 dark:border-[#222634] space-y-3 hover:border-emerald-500/40 transition flex flex-col justify-between"
@@ -540,19 +528,19 @@ export const WelcomeLanding = () => {
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-base font-bold font-mono text-neutral-900 dark:text-neutral-100">
-                      {lang.name}
+                      {feature.name}
                     </span>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold">
-                      {lang.tag}
+                      {feature.tag}
                     </span>
                   </div>
                   <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed mb-3">
-                    {lang.desc}
+                    {feature.desc}
                   </p>
                 </div>
 
                 <div className="p-3 rounded-xl bg-neutral-900 text-emerald-400 font-mono text-[11px] overflow-x-auto">
-                  <pre className="whitespace-pre">{lang.syntax}</pre>
+                  <pre className="whitespace-pre">{feature.syntax}</pre>
                 </div>
               </div>
             ))}
@@ -672,7 +660,7 @@ export const WelcomeLanding = () => {
           </div>
 
           <p className="text-[11px] font-mono text-neutral-400 pt-2">
-            Free forever for students • Python • Java • C++ • C • Persistent MongoDB progress
+            Free forever for students • Python 3 Interactive Track • Persistent MongoDB progress
           </p>
         </div>
       </section>

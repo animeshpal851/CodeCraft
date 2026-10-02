@@ -29,9 +29,6 @@ import {
 
 const LANGUAGE_OPTIONS = [
   { label: 'Python 3', value: 'python', judge0Id: 71, monaco: 'python' },
-  { label: 'Java (OpenJDK)', value: 'java', judge0Id: 62, monaco: 'java' },
-  { label: 'C++ (GCC)', value: 'cpp', judge0Id: 54, monaco: 'cpp' },
-  { label: 'C (GCC)', value: 'c', judge0Id: 50, monaco: 'c' },
 ];
 
 export const QuestArena = () => {
@@ -636,19 +633,12 @@ export const QuestArena = () => {
         <div className="flex flex-col bg-white dark:bg-[#0c0d0e] overflow-hidden">
           {/* Editor Header: Language selector, Reset, Run, Submit */}
           <div className="shrink-0 p-2.5 bg-neutral-100 dark:bg-[#12141c] border-b border-neutral-200 dark:border-[#222634] flex items-center justify-between gap-3">
-            {/* Language Selector */}
             <div className="flex items-center gap-2">
-              <select
-                value={selectedLanguage.value}
-                onChange={(e) => handleLanguageChange(e.target.value)}
-                className="text-xs font-mono font-medium py-1.5 px-3 rounded-xl bg-white dark:bg-[#1a1d28] border border-neutral-200 dark:border-neutral-700 text-neutral-900 dark:text-neutral-100 focus:outline-none cursor-pointer"
-              >
-                {LANGUAGE_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+              {/* Language Indicator Badge (Locked to Python 3) */}
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-mono font-bold">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <span>Python 3</span>
+              </div>
 
               <button
                 type="button"

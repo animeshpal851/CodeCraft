@@ -19,19 +19,17 @@ import {
   Globe,
 } from 'lucide-react';
 
-const SUPPORTED_LANGUAGES = ['Python', 'Java', 'C++', 'C'];
-
 export const Roadmap = () => {
   const { user } = useAuth();
-  const [selectedLanguage, setSelectedLanguage] = useState(user?.currentLanguage || 'Python');
+  const selectedLanguage = 'Python';
   const [roadmap, setRoadmap] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    loadRoadmap(selectedLanguage);
-  }, [selectedLanguage]);
+    loadRoadmap('Python');
+  }, []);
 
-  const loadRoadmap = async (lang) => {
+  const loadRoadmap = async (lang = 'Python') => {
     setLoading(true);
     try {
       const res = await roadmapAPI.get(lang);
@@ -42,17 +40,6 @@ export const Roadmap = () => {
       console.error('Failed to load roadmap:', err);
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleLanguageSwitch = async (lang) => {
-    if (lang === selectedLanguage) return;
-    try {
-      setSelectedLanguage(lang);
-      await progressAPI.setLanguage(lang);
-      loadRoadmap(lang);
-    } catch (err) {
-      console.error(err);
     }
   };
 
@@ -80,28 +67,17 @@ export const Roadmap = () => {
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2.5">
             <GitFork className="w-6 h-6 text-emerald-500" />
-            <span>{selectedLanguage} Learning Roadmap</span>
+            <span>Python Learning Roadmap</span>
           </h1>
           <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1 max-w-2xl">
             Progress through fundamentals, control flow, modular functions, object-oriented concepts, and unlock Data Structures & Algorithms.
           </p>
         </div>
 
-        {/* Language Tabs */}
-        <div className="flex items-center gap-1 p-1 bg-neutral-100 dark:bg-[#12141c] rounded-xl border border-neutral-200 dark:border-[#222634] self-start md:self-auto">
-          {SUPPORTED_LANGUAGES.map((lang) => (
-            <button
-              key={lang}
-              onClick={() => handleLanguageSwitch(lang)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition cursor-pointer ${
-                selectedLanguage === lang
-                  ? 'bg-white dark:bg-[#1a1d28] text-emerald-600 dark:text-emerald-400 shadow-sm border border-neutral-200 dark:border-neutral-700/60'
-                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
-              }`}
-            >
-              {lang}
-            </button>
-          ))}
+        {/* Active Track Badge */}
+        <div className="flex items-center gap-2 px-3.5 py-2 bg-neutral-100 dark:bg-[#12141c] rounded-xl border border-neutral-200 dark:border-[#222634] text-xs font-mono font-medium text-neutral-700 dark:text-neutral-300 self-start md:self-auto">
+          <Globe className="w-4 h-4 text-emerald-500 shrink-0" />
+          <span>Active Track: <strong className="text-emerald-600 dark:text-emerald-400">Python 3</strong></span>
         </div>
       </div>
 
@@ -110,7 +86,7 @@ export const Roadmap = () => {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold text-neutral-900 dark:text-neutral-100">
-              {selectedLanguage} Track Completion
+              Python Track Completion
             </span>
             <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-bold">
               {progressPct}%
