@@ -824,17 +824,36 @@ exports.getTopicDetails = async (req, res, next) => {
       }
     }
 
+    const sanitizeTestCases = (tcs = []) =>
+      tcs.map((tc) => ({
+        _id: tc._id,
+        input: tc.isHidden ? '[Hidden]' : tc.input,
+        expectedOutput: tc.isHidden ? '[Hidden]' : tc.expectedOutput,
+        isHidden: Boolean(tc.isHidden),
+        explanation: tc.explanation || '',
+      }));
+
     const grouped = { Easy: [], Medium: [], Hard: [] };
     questions.forEach((q) => {
       const item = q.toObject();
       item.isSolved = completedIds.has(q._id.toString());
+      if (item.testCases) {
+        item.testCases = sanitizeTestCases(item.testCases);
+      }
       if (grouped[q.difficulty]) grouped[q.difficulty].push(item);
       else grouped.Easy.push(item);
     });
 
+    // Sanitize topic to avoid leaking quickCheck solution before completion
+    const sanitizedTopic = JSON.parse(JSON.stringify(foundTopic));
+    if (!isQuickCheckCompleted && sanitizedTopic.quickCheck) {
+      delete sanitizedTopic.quickCheck.correctAnswer;
+      delete sanitizedTopic.quickCheck.explanation;
+    }
+
     res.status(200).json({
       success: true,
-      topic: foundTopic,
+      topic: sanitizedTopic,
       stage: parentStage,
       isUnlocked,
       isQuickCheckCompleted,

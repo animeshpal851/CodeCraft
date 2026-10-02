@@ -94,10 +94,11 @@ async function runTests() {
     }
     console.log('  ✅ [PASS] Incorrect prediction returned: ' + wrongRes.data.gamifiedMessage);
 
-    // Submit correct prediction
+    // Submit correct prediction (answer revealed after first attempt or known expected)
+    const expectedAnswer = wrongRes.data?.correctAnswer || '3';
     const correctRes = await client.post(
       `/api/challenges/${outputChal._id}/submit`,
-      { predictedOutput: outputChal.correctAnswer },
+      { predictedOutput: expectedAnswer },
       { headers }
     );
     if (correctRes.data.success !== true || !correctRes.data.gamifiedMessage.includes('Correct prediction')) {

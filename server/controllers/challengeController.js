@@ -76,6 +76,10 @@ exports.getChallenges = async (req, res, next) => {
     let formattedChallenges = challenges.map((c) => {
       const doc = c.toObject();
       doc.isSolved = solvedIds.has(c._id.toString());
+      if (doc.challengeType === 'output_prediction' && !doc.isSolved) {
+        delete doc.correctAnswer;
+        delete doc.explanation;
+      }
       return doc;
     });
 
@@ -119,7 +123,7 @@ exports.getChallenge = async (req, res, next) => {
     const doc = challenge.toObject();
 
     // Mask hidden test case outputs for security
-    doc.testCases = doc.testCases.map((tc, idx) => ({
+    doc.testCases = (doc.testCases || []).map((tc, idx) => ({
       index: idx + 1,
       input: tc.isHidden ? '[Hidden]' : tc.input,
       output: tc.isHidden ? '[Hidden]' : tc.output,
@@ -135,6 +139,12 @@ exports.getChallenge = async (req, res, next) => {
       doc.isSolved = Boolean(isSolved);
     } else {
       doc.isSolved = false;
+    }
+
+    // For output prediction challenges, hide answer and explanation before solving
+    if (doc.challengeType === 'output_prediction' && !doc.isSolved) {
+      delete doc.correctAnswer;
+      delete doc.explanation;
     }
 
     res.status(200).json({

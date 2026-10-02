@@ -48,10 +48,26 @@ exports.getQuestions = async (req, res, next) => {
       }
     }
 
-    const enhancedQuestions = questions.map((q) => ({
-      ...q.toObject(),
-      isSolved: completedQuestionIds.has(q._id.toString()),
-    }));
+function sanitizeTestCases(testCases = []) {
+  return testCases.map((tc) => ({
+    _id: tc._id,
+    input: tc.isHidden ? '[Hidden]' : tc.input,
+    expectedOutput: tc.isHidden ? '[Hidden]' : tc.expectedOutput,
+    isHidden: Boolean(tc.isHidden),
+    explanation: tc.explanation || '',
+  }));
+}
+
+    const enhancedQuestions = questions.map((q) => {
+      const doc = q.toObject();
+      if (doc.testCases) {
+        doc.testCases = sanitizeTestCases(doc.testCases);
+      }
+      return {
+        ...doc,
+        isSolved: completedQuestionIds.has(q._id.toString()),
+      };
+    });
 
     res.status(200).json({
       success: true,
@@ -103,10 +119,15 @@ exports.getQuestionById = async (req, res, next) => {
       }
     }
 
+    const questionDoc = question.toObject();
+    if (questionDoc.testCases) {
+      questionDoc.testCases = sanitizeTestCases(questionDoc.testCases);
+    }
+
     res.status(200).json({
       success: true,
       question: {
-        ...question.toObject(),
+        ...questionDoc,
         isSolved,
       },
     });
@@ -146,6 +167,9 @@ exports.getQuestionsByTopic = async (req, res, next) => {
 
     questions.forEach((q) => {
       const obj = q.toObject();
+      if (obj.testCases) {
+        obj.testCases = sanitizeTestCases(obj.testCases);
+      }
       obj.isSolved = completedSet.has(q._id.toString());
       if (grouped[q.difficulty]) {
         grouped[q.difficulty].push(obj);

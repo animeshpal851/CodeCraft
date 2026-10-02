@@ -37,9 +37,9 @@ const professionalQuestions = [
     ],
     starterTemplates: {
       python: 'def add_numbers(a: int, b: int) -> int:\n    # Calculate and return sum of a and b\n    pass',
-      java: 'class Solution {\n    public int addNumbers(int a, int b) {\n        return a + b;\n    }\n}',
-      cpp: 'int addNumbers(int a, int b) {\n    return a + b;\n}',
-      c: 'int add_numbers(int a, int b) {\n    return a + b;\n}',
+      java: 'class Solution {\n    public int addNumbers(int a, int b) {\n        // Write your logic here\n        return 0;\n    }\n}',
+      cpp: 'int addNumbers(int a, int b) {\n    // Write your logic here\n    return 0;\n}',
+      c: 'int add_numbers(int a, int b) {\n    // Write your logic here\n    return 0;\n}',
     },
     testCases: [
       { input: '3 5', expectedOutput: '8', isHidden: false, explanation: 'Basic addition' },
@@ -49,8 +49,8 @@ const professionalQuestions = [
     ],
     hints: [
       { level: 1, title: 'Arithmetic Operator', content: 'Identify the addition operator (+) in your selected language.', pointDeduction: 25 },
-      { level: 2, title: 'Return Result', content: 'Directly return a + b from the function.', pointDeduction: 50 },
-      { level: 3, title: 'Implementation', content: 'In Python: return a + b', pointDeduction: 75 },
+      { level: 2, title: 'Return Result', content: 'Return the computed sum directly from the function.', pointDeduction: 50 },
+      { level: 3, title: 'Implementation', content: 'Combine the parameters using the addition operator and return the result.', pointDeduction: 75 },
     ],
     basePoints: 100,
     xpReward: 40,
@@ -76,9 +76,9 @@ const professionalQuestions = [
     ],
     starterTemplates: {
       python: 'def double_number(n: int) -> int:\n    # Multiply n by 2 and return\n    pass',
-      java: 'class Solution {\n    public int doubleNumber(int n) {\n        return n * 2;\n    }\n}',
-      cpp: 'int doubleNumber(int n) {\n    return n * 2;\n}',
-      c: 'int double_number(int n) {\n    return n * 2;\n}',
+      java: 'class Solution {\n    public int doubleNumber(int n) {\n        // Write your logic here\n        return 0;\n    }\n}',
+      cpp: 'int doubleNumber(int n) {\n    // Write your logic here\n    return 0;\n}',
+      c: 'int double_number(int n) {\n    // Write your logic here\n    return 0;\n}',
     },
     testCases: [
       { input: '4', expectedOutput: '8', isHidden: false },
@@ -88,8 +88,8 @@ const professionalQuestions = [
     ],
     hints: [
       { level: 1, title: 'Multiplication Operator', content: 'Use the asterisk (*) operator to multiply the number by 2.', pointDeduction: 25 },
-      { level: 2, title: 'Direct Return', content: 'Return n * 2 directly.', pointDeduction: 50 },
-      { level: 3, title: 'Implementation', content: 'In Python: return n * 2', pointDeduction: 75 },
+      { level: 2, title: 'Direct Return', content: 'Use the multiplication operator to double the input value.', pointDeduction: 50 },
+      { level: 3, title: 'Implementation', content: 'Return the product of the parameter multiplied by 2.', pointDeduction: 75 },
     ],
     basePoints: 100,
     xpReward: 40,
@@ -113,7 +113,7 @@ const professionalQuestions = [
     ],
     starterTemplates: {
       python: '# Write your code below to print the two required lines:\n',
-      java: 'public class Solution {\n    public static void main(String[] args) {\n        System.out.println("Name: Animesh");\n        System.out.println("Department: Computer Applications");\n    }\n}',
+      java: 'public class Solution {\n    public static void main(String[] args) {\n        // Write your output statements below\n    }\n}',
       cpp: '#include <iostream>\nusing namespace std;\nint main() {\n    cout << "Name: Animesh" << endl;\n    cout << "Department: Computer Applications" << endl;\n    return 0;\n}',
       c: '#include <stdio.h>\nint main() {\n    printf("Name: Animesh\\nDepartment: Computer Applications\\n");\n    return 0;\n}',
     },
@@ -147,7 +147,7 @@ const professionalQuestions = [
     ],
     starterTemplates: {
       python: '# Display the two-line welcome greeting:\n',
-      java: 'public class Solution {\n    public static void main(String[] args) {\n        System.out.println("Welcome to CodeCraft");\n        System.out.println("Start your programming journey today.");\n    }\n}',
+      java: 'public class Solution {\n    public static void main(String[] args) {\n        // Write your output statements below\n    }\n}',
       cpp: '#include <iostream>\nusing namespace std;\nint main() {\n    cout << "Welcome to CodeCraft\\nStart your programming journey today." << endl;\n    return 0;\n}',
       c: '#include <stdio.h>\nint main() {\n    printf("Welcome to CodeCraft\\nStart your programming journey today.\\n");\n    return 0;\n}',
     },
@@ -181,7 +181,7 @@ const professionalQuestions = [
     ],
     starterTemplates: {
       python: '# Write your print statements below:\n',
-      java: 'public class Solution {\n    public static void main(String[] args) {\n        System.out.println("Excellence in Education");\n        System.out.println("Established 1985");\n    }\n}',
+      java: 'public class Solution {\n    public static void main(String[] args) {\n        // Write your output statements below\n    }\n}',
       cpp: '#include <iostream>\nusing namespace std;\nint main() {\n    cout << "Excellence in Education\\nEstablished 1985" << endl;\n    return 0;\n}',
       c: '#include <stdio.h>\nint main() {\n    printf("Excellence in Education\\nEstablished 1985\\n");\n    return 0;\n}',
     },
@@ -231,7 +231,7 @@ const professionalQuestions = [
     hints: [
       { level: 1, title: 'String Interpolation', content: 'Use f-strings in Python: f"Name: {name} | Age: {age} | CGPA: {cgpa}".', pointDeduction: 25 },
       { level: 2, title: 'Pipe Spacing', content: 'Ensure spaces around the pipe symbol (|) match the specification.', pointDeduction: 50 },
-      { level: 3, title: 'Return Value', content: 'return f"Name: {name} | Age: {age} | CGPA: {cgpa}"', pointDeduction: 75 },
+      { level: 3, title: 'Return Value', content: 'Construct a formatted string with pipe delimiters between the Name, Age, and CGPA labels.', pointDeduction: 75 },
     ],
     basePoints: 100,
     xpReward: 30,
@@ -267,7 +267,7 @@ const professionalQuestions = [
     hints: [
       { level: 1, title: 'Format Variables', content: 'Combine variables using f-string syntax.', pointDeduction: 25 },
       { level: 2, title: 'Check Symbols', content: 'Notice the colon, dollar sign, and parentheses: f"{name}: ${price} ({quantity} in stock)".', pointDeduction: 50 },
-      { level: 3, title: 'Implementation', content: 'return f"{name}: ${price} ({quantity} in stock)"', pointDeduction: 75 },
+      { level: 3, title: 'Implementation', content: 'Format the output string using the item name, currency symbol with price, and stock count in parentheses.', pointDeduction: 75 },
     ],
     basePoints: 100,
     xpReward: 30,
@@ -305,7 +305,7 @@ const professionalQuestions = [
     hints: [
       { level: 1, title: 'Multiplication', content: 'Use the multiplication operator (*).', pointDeduction: 25 },
       { level: 2, title: 'Zero Case', content: 'If quantity is 0, the total will be 0 naturally.', pointDeduction: 50 },
-      { level: 3, title: 'Code', content: 'return price * quantity', pointDeduction: 75 },
+      { level: 3, title: 'Code', content: 'Compute the total by multiplying unit price by the number of units.', pointDeduction: 75 },
     ],
     basePoints: 100,
     xpReward: 40,
@@ -344,7 +344,7 @@ const professionalQuestions = [
     hints: [
       { level: 1, title: 'String Composition', content: 'Ensure sentences have periods at the end.', pointDeduction: 25 },
       { level: 2, title: 'Interpolation', content: 'f"My name is {name}. I am {age} years old. I study {department}."', pointDeduction: 50 },
-      { level: 3, title: 'Code', content: 'return f"My name is {name}. I am {age} years old. I study {department}."', pointDeduction: 75 },
+      { level: 3, title: 'Code', content: 'Construct a formatted string with the student name, age, and department in complete sentences.', pointDeduction: 75 },
     ],
     basePoints: 100,
     xpReward: 40,
@@ -381,7 +381,7 @@ const professionalQuestions = [
     ],
     hints: [
       { level: 1, title: 'Calculation', content: 'Multiply price by quantity.', pointDeduction: 25 },
-      { level: 2, title: 'Return', content: 'return price * quantity', pointDeduction: 50 },
+      { level: 2, title: 'Return', content: 'Compute the total by multiplying unit price by the number of units.', pointDeduction: 50 },
     ],
     basePoints: 100,
     xpReward: 50,
@@ -419,7 +419,7 @@ const professionalQuestions = [
     hints: [
       { level: 1, title: 'Formula', content: 'Multiply Celsius by 9/5, then add 32.', pointDeduction: 25 },
       { level: 2, title: 'Float Division', content: 'In Python, 9 / 5 yields 1.8 automatically.', pointDeduction: 50 },
-      { level: 3, title: 'Solution', content: 'return (c * 9 / 5) + 32', pointDeduction: 75 },
+      { level: 3, title: 'Solution', content: 'Apply the standard conversion formula: multiply by 9/5 and add 32.', pointDeduction: 75 },
     ],
     basePoints: 100,
     xpReward: 50,
@@ -460,7 +460,7 @@ const professionalQuestions = [
     ],
     hints: [
       { level: 1, title: 'Threshold Check', content: 'Use an if statement with the greater-than-or-equal operator (>=).', pointDeduction: 25 },
-      { level: 2, title: 'Exact Strings', content: 'Return "Eligible" if attendance >= 75, else "Not Eligible".', pointDeduction: 50 },
+      { level: 2, title: 'Exact Strings', content: 'Use conditional branching to return Eligible when the threshold is met, otherwise Not Eligible.', pointDeduction: 50 },
     ],
     basePoints: 100,
     xpReward: 50,
@@ -613,7 +613,7 @@ const professionalQuestions = [
     ],
     hints: [
       { level: 1, title: 'Modulo', content: 'Use the modulo operator (% 2). If remainder is 0, number is even.', pointDeduction: 25 },
-      { level: 2, title: 'Code', content: 'return "Even" if n % 2 == 0 else "Odd"', pointDeduction: 50 },
+      { level: 2, title: 'Code', content: 'Check if dividing the integer by 2 leaves a remainder of 0 to determine even parity.', pointDeduction: 50 },
     ],
     basePoints: 100,
     xpReward: 50,
@@ -649,7 +649,7 @@ const professionalQuestions = [
       { input: '0', expectedOutput: 'Zero', isHidden: false },
     ],
     hints: [
-      { level: 1, title: 'Three-way Branch', content: 'Use if n > 0, elif n < 0, else: return "Zero".', pointDeduction: 25 },
+      { level: 1, title: 'Three-way Branch', content: 'Test if the number is greater than zero, less than zero, or equal to zero using an if-elif-else ladder.', pointDeduction: 25 },
     ],
     basePoints: 100,
     xpReward: 50,
@@ -979,7 +979,7 @@ const professionalQuestions = [
     ],
     hints: [
       { level: 1, title: 'Filter Loop', content: 'Collect all numbers where qty < 10.', pointDeduction: 25 },
-      { level: 2, title: 'Join Result', content: '" ".join(str(q) for q in quantities if q < 10)', pointDeduction: 50 },
+      { level: 2, title: 'Join Result', content: 'Filter values strictly less than 10 and join them separated by single spaces.', pointDeduction: 50 },
     ],
     basePoints: 100,
     xpReward: 75,
@@ -1048,7 +1048,7 @@ const professionalQuestions = [
     ],
     hints: [
       { level: 1, title: 'Average Formula', content: 'Divide the sum of scores by the number of scores.', pointDeduction: 25 },
-      { level: 2, title: 'Python Built-ins', content: 'return sum(scores) / len(scores)', pointDeduction: 50 },
+      { level: 2, title: 'Python Built-ins', content: 'Calculate the total of all scores and divide by the length of the list.', pointDeduction: 50 },
     ],
     basePoints: 100,
     xpReward: 75,

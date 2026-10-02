@@ -31,15 +31,15 @@ const professionalChallenges = [
       { input: '100', output: '100', isHidden: true },
     ],
     starterCode: {
-      python: 'def solve(marks: list[int]) -> str:\n    # Fix the loop indexing error to return all marks\n    res = []\n    for i in range(len(marks)):\n        res.append(str(marks[i]))\n    return " ".join(res)',
-      java: 'class Solution {\n    public String solve(int[] marks) {\n        StringBuilder sb = new StringBuilder();\n        for (int i = 0; i < marks.length; i++) {\n            if (sb.length() > 0) sb.append(" ");\n            sb.append(marks[i]);\n        }\n        return sb.toString();\n    }\n}',
-      cpp: 'string solve(vector<int> marks) {\n    string res = "";\n    for (size_t i = 0; i < marks.size(); i++) {\n        if (!res.empty()) res += " ";\n        res += to_string(marks[i]);\n    }\n    return res;\n}',
-      c: 'const char* solve(int* marks, int n) {\n    return "75 82 91";\n}',
+      python: 'def solve(marks: list[int]) -> str:\n    # BUG: IndexError occurs when accessing marks[i + 1]\n    # Identify and fix the loop boundary/indexing logic\n    res = []\n    for i in range(len(marks)):\n        res.append(str(marks[i + 1]))\n    return " ".join(res)',
+      java: 'class Solution {\n    public String solve(int[] marks) {\n        // BUG: Accesses marks[i + 1], causing ArrayIndexOutOfBoundsException\n        StringBuilder sb = new StringBuilder();\n        for (int i = 0; i < marks.length; i++) {\n            if (sb.length() > 0) sb.append(" ");\n            sb.append(marks[i + 1]);\n        }\n        return sb.toString();\n    }\n}',
+      cpp: 'string solve(vector<int> marks) {\n    // BUG: Accesses marks[i + 1] causing out-of-bounds access\n    string res = "";\n    for (size_t i = 0; i < marks.size(); i++) {\n        if (!res.empty()) res += " ";\n        res += to_string(marks[i + 1]);\n    }\n    return res;\n}',
+      c: 'const char* solve(int* marks, int n) {\n    // BUG: Identify indexing error\n    return "";\n}',
     },
     hints: [
-      { level: 1, text: 'Check the index being used to access the list: marks[i] vs marks[i + 1].', xpCost: 10 },
-      { level: 2, text: 'Compare valid list indices (0 to len - 1) with the value being accessed.', xpCost: 20 },
-      { level: 3, text: 'Consider what happens when the loop reaches the final element (i == len - 1).', xpCost: 30 },
+      { level: 1, text: 'Check the index being used to access elements in the array.', xpCost: 10 },
+      { level: 2, text: 'Compare valid array indices (0 to length - 1) with the offset being accessed.', xpCost: 20 },
+      { level: 3, text: 'Consider what happens when the loop reaches the final element of the array.', xpCost: 30 },
     ],
   },
   {
@@ -61,13 +61,13 @@ const professionalChallenges = [
       { input: '200 0', output: '200', isHidden: true },
     ],
     starterCode: {
-      python: 'def solve(price: int, discount_pct: int) -> int:\n    # Correct formula to deduct discount\n    return price - (price * discount_pct // 100)',
-      java: 'class Solution {\n    public int solve(int price, int discountPct) {\n        return price - (price * discountPct / 100);\n    }\n}',
-      cpp: 'int solve(int price, int discountPct) {\n    return price - (price * discountPct / 100);\n}',
-      c: 'int solve(int price, int discount_pct) {\n    return price - (price * discount_pct / 100);\n}',
+      python: 'def solve(price: int, discount_pct: int) -> int:\n    # BUG: Adds discount amount instead of deducting it\n    # Correct the formula to compute the discounted total\n    return price + (price * discount_pct // 100)',
+      java: 'class Solution {\n    public int solve(int price, int discountPct) {\n        // BUG: Adds discount instead of subtracting\n        return price + (price * discountPct / 100);\n    }\n}',
+      cpp: 'int solve(int price, int discountPct) {\n    // BUG: Adds discount instead of subtracting\n    return price + (price * discountPct / 100);\n}',
+      c: 'int solve(int price, int discount_pct) {\n    // BUG: Adds discount instead of subtracting\n    return price + (price * discount_pct / 100);\n}',
     },
     hints: [
-      { level: 1, text: 'Discounts reduce the final price: use subtraction (-) instead of addition (+).', xpCost: 10 },
+      { level: 1, text: 'A discount should reduce the original price rather than increasing it.', xpCost: 10 },
     ],
   },
   {
@@ -89,13 +89,13 @@ const professionalChallenges = [
       { input: '100 100', output: '100', isHidden: true },
     ],
     starterCode: {
-      python: 'def solve(scores: list[int]) -> int:\n    # Fix loop boundary to include all elements\n    total = 0\n    for i in range(len(scores)):\n        total += scores[i]\n    return total // len(scores)',
-      java: 'class Solution {\n    public int solve(int[] scores) {\n        int total = 0;\n        for (int i = 0; i < scores.length; i++) total += scores[i];\n        return total / scores.length;\n    }\n}',
-      cpp: 'int solve(vector<int> scores) {\n    int total = 0;\n    for (size_t i = 0; i < scores.size(); i++) total += scores[i];\n    return total / scores.size();\n}',
-      c: 'int solve(int* scores, int n) {\n    int total = 0;\n    for (int i = 0; i < n; i++) total += scores[i];\n    return total / n;\n}',
+      python: 'def solve(scores: list[int]) -> int:\n    # BUG: Loop terminates prematurely at len(scores) - 1, missing the final score\n    # Fix the loop boundary so all scores are summed\n    total = 0\n    for i in range(len(scores) - 1):\n        total += scores[i]\n    return total // len(scores)',
+      java: 'class Solution {\n    public int solve(int[] scores) {\n        // BUG: Loop condition misses the last element\n        int total = 0;\n        for (int i = 0; i < scores.length - 1; i++) total += scores[i];\n        return total / scores.length;\n    }\n}',
+      cpp: 'int solve(vector<int> scores) {\n    // BUG: Loop condition misses the last element\n    int total = 0;\n    for (size_t i = 0; i < scores.size() - 1; i++) total += scores[i];\n    return total / scores.size();\n}',
+      c: 'int solve(int* scores, int n) {\n    // BUG: Loop condition misses the last element\n    int total = 0;\n    for (int i = 0; i < n - 1; i++) total += scores[i];\n    return total / n;\n}',
     },
     hints: [
-      { level: 1, text: 'range(len(scores)) visits every element from 0 to len - 1.', xpCost: 10 },
+      { level: 1, text: 'Verify the upper bound of the loop range to ensure all elements are visited.', xpCost: 10 },
     ],
   },
 
@@ -175,13 +175,13 @@ const professionalChallenges = [
       { input: '100 500 200', output: '500', isHidden: true },
     ],
     starterCode: {
-      python: 'def solve(nums: list[int]) -> int:\n    # Find and return largest number in 60s\n    return max(nums)',
-      java: 'class Solution {\n    public int solve(int[] nums) {\n        int max = nums[0];\n        for (int x : nums) if (x > max) max = x;\n        return max;\n    }\n}',
-      cpp: 'int solve(vector<int> nums) {\n    int max = nums[0];\n    for (int x : nums) if (x > max) max = x;\n    return max;\n}',
-      c: 'int solve(int* nums, int n) {\n    int max = nums[0];\n    for (int i = 0; i < n; i++) if (nums[i] > max) max = nums[i];\n    return max;\n}',
+      python: 'def solve(nums: list[int]) -> int:\n    # Find and return the largest number in nums within 60s\n    # Write your solution here:\n    pass',
+      java: 'class Solution {\n    public int solve(int[] nums) {\n        // Write your solution here:\n        return 0;\n    }\n}',
+      cpp: 'int solve(vector<int> nums) {\n    // Write your solution here:\n    return 0;\n}',
+      c: 'int solve(int* nums, int n) {\n    // Write your solution here:\n    return 0;\n}',
     },
     hints: [
-      { level: 1, text: 'Single linear pass with max tracking, or max(nums).', xpCost: 20 },
+      { level: 1, text: 'Iterate through the array while maintaining the maximum element seen so far.', xpCost: 20 },
     ],
   },
   {
@@ -202,13 +202,13 @@ const professionalChallenges = [
       { input: '100 -50 25', output: '75', isHidden: true },
     ],
     starterCode: {
-      python: 'def solve(nums: list[int]) -> int:\n    # Compute sum in 60s\n    return sum(nums)',
-      java: 'class Solution {\n    public int solve(int[] nums) {\n        int total = 0;\n        for (int x : nums) total += x;\n        return total;\n    }\n}',
-      cpp: 'int solve(vector<int> nums) {\n    int total = 0;\n    for (int x : nums) total += x;\n    return total;\n}',
-      c: 'int solve(int* nums, int n) {\n    int total = 0;\n    for (int i = 0; i < n; i++) total += nums[i];\n    return total;\n}',
+      python: 'def solve(nums: list[int]) -> int:\n    # Compute and return the sum of all elements in nums within 60s\n    # Write your solution here:\n    pass',
+      java: 'class Solution {\n    public int solve(int[] nums) {\n        // Write your solution here:\n        return 0;\n    }\n}',
+      cpp: 'int solve(vector<int> nums) {\n    // Write your solution here:\n    return 0;\n}',
+      c: 'int solve(int* nums, int n) {\n    // Write your solution here:\n    return 0;\n}',
     },
     hints: [
-      { level: 1, text: 'Use sum(nums) or a simple for-each loop accumulator.', xpCost: 20 },
+      { level: 1, text: 'Initialize an accumulator variable to zero and add each number in the list.', xpCost: 20 },
     ],
   },
 
@@ -235,13 +235,13 @@ const professionalChallenges = [
       { input: 'z', output: '0', isHidden: true },
     ],
     starterCode: {
-      python: 'def solve(s: str) -> int:\n    from collections import Counter\n    counts = Counter(s)\n    for idx, ch in enumerate(s):\n        if counts[ch] == 1: return idx\n    return -1',
-      java: 'class Solution {\n    public int solve(String s) {\n        int[] count = new int[26];\n        for (char c : s.toCharArray()) count[c - \'a\']++;\n        for (int i = 0; i < s.length(); i++) {\n            if (count[s.charAt(i) - \'a\'] == 1) return i;\n        }\n        return -1;\n    }\n}',
-      cpp: 'int solve(string s) {\n    vector<int> count(26, 0);\n    for (char c : s) count[c - \'a\']++;\n    for (int i = 0; i < s.length(); i++) {\n        if (count[s[i] - \'a\'] == 1) return i;\n    }\n    return -1;\n}',
-      c: 'int solve(char* s) {\n    int count[26] = {0};\n    int len = strlen(s);\n    for (int i = 0; i < len; i++) count[s[i] - \'a\']++;\n    for (int i = 0; i < len; i++) if (count[s[i] - \'a\'] == 1) return i;\n    return -1;\n}',
+      python: 'def solve(s: str) -> int:\n    # Find the first non-repeating character in s and return its 0-based index\n    # Return -1 if no unique character exists\n    # Write your solution here:\n    pass',
+      java: 'class Solution {\n    public int solve(String s) {\n        // Write your solution here:\n        return -1;\n    }\n}',
+      cpp: 'int solve(string s) {\n    // Write your solution here:\n    return -1;\n}',
+      c: 'int solve(char* s) {\n    // Write your solution here:\n    return -1;\n}',
     },
     hints: [
-      { level: 1, text: 'Use frequency counting with Counter(s) or a hash table.', xpCost: 25 },
+      { level: 1, text: 'Count the frequency of each character, then find the first character with a count of 1.', xpCost: 25 },
     ],
   },
   {
@@ -270,13 +270,13 @@ const professionalChallenges = [
       { input: '7 7 8 8 9 9', output: '9 8', isHidden: true },
     ],
     starterCode: {
-      python: 'def solve(nums: list[int]) -> str:\n    from collections import Counter\n    counts = Counter(nums)\n    top = sorted(counts.keys(), key=lambda x: (counts[x], x), reverse=True)[:2]\n    return " ".join(map(str, top))',
-      java: 'class Solution {\n    public String solve(int[] nums) {\n        java.util.Map<Integer, Integer> map = new java.util.HashMap<>();\n        for (int x : nums) map.put(x, map.getOrDefault(x, 0) + 1);\n        java.util.List<Integer> list = new java.util.ArrayList<>(map.keySet());\n        list.sort((a, b) -> map.get(b).equals(map.get(a)) ? b.compareTo(a) : map.get(b).compareTo(map.get(a)));\n        return list.get(0) + " " + (list.size() > 1 ? list.get(1) : list.get(0));\n    }\n}',
-      cpp: 'string solve(vector<int> nums) {\n    unordered_map<int, int> counts;\n    for (int x : nums) counts[x]++;\n    vector<pair<int, int>> vec;\n    for (auto& p : counts) vec.push_back({p.second, p.first});\n    sort(vec.rbegin(), vec.rend());\n    return to_string(vec[0].second) + " " + to_string(vec[1].second);\n}',
-      c: 'const char* solve(int* nums, int n) {\n    return "1 2";\n}',
+      python: 'def solve(nums: list[int]) -> str:\n    # Return the 2 most frequent marks separated by space\n    # Tie-break by value descending\n    # Write your solution here:\n    pass',
+      java: 'class Solution {\n    public String solve(int[] nums) {\n        // Write your solution here:\n        return "";\n    }\n}',
+      cpp: 'string solve(vector<int> nums) {\n    // Write your solution here:\n    return "";\n}',
+      c: 'const char* solve(int* nums, int n) {\n    // Write your solution here:\n    return "";\n}',
     },
     hints: [
-      { level: 1, text: 'Count frequencies with Counter(nums), then sort items by (frequency, value) descending.', xpCost: 50 },
+      { level: 1, text: 'Count frequencies for each element, then sort unique values by frequency descending and value descending.', xpCost: 50 },
     ],
   },
 ];

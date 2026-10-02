@@ -3,34 +3,83 @@ import { authAPI } from '../services/api';
 
 const AuthContext = createContext(null);
 
+const isTokenExpired = (tok) => {
+  if (!tok || typeof tok !== 'string') return true;
+  try {
+    const parts = tok.split('.');
+    if (parts.length !== 3) return true;
+    const base64Url = parts[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    );
+    const decoded = JSON.parse(jsonPayload);
+    if (!decoded.exp) return false;
+    // Expired if current time (in ms) is past expiration (in sec * 1000)
+    return Date.now() >= decoded.exp * 1000;
+  } catch (e) {
+    return true;
+  }
+};
+
 export const AuthProvider = ({ children }) => {
+  const [token, setToken] = useState(() => {
+    const saved = localStorage.getItem('codecraft_token');
+    if (!saved || isTokenExpired(saved)) {
+      localStorage.removeItem('codecraft_token');
+      localStorage.removeItem('codecraft_user');
+      return null;
+    }
+    return saved;
+  });
+
   const [user, setUser] = useState(() => {
+    const savedToken = localStorage.getItem('codecraft_token');
+    if (!savedToken || isTokenExpired(savedToken)) {
+      return null;
+    }
     const saved = localStorage.getItem('codecraft_user');
     return saved ? JSON.parse(saved) : null;
   });
-  const [token, setToken] = useState(() => localStorage.getItem('codecraft_token') || null);
+
   const [loading, setLoading] = useState(true);
 
   // Sync user state on startup
   useEffect(() => {
     const verifyAuth = async () => {
       const savedToken = localStorage.getItem('codecraft_token');
-      if (savedToken) {
+      if (savedToken && !isTokenExpired(savedToken)) {
         try {
           const res = await authAPI.getMe();
           if (res.data.success && res.data.user) {
             setUser(res.data.user);
             localStorage.setItem('codecraft_user', JSON.stringify(res.data.user));
+          } else {
+            logout();
           }
         } catch (err) {
           console.warn('[Auth] Session expired or invalid, logging out.');
           logout();
         }
+      } else {
+        logout();
       }
       setLoading(false);
     };
 
     verifyAuth();
+  }, []);
+
+  // Listen for global 401 unauthorized events to instantly sync client auth state
+  useEffect(() => {
+    const handleAuthExpired = () => {
+      logout();
+    };
+    window.addEventListener('codecraft_auth_expired', handleAuthExpired);
+    return () => window.removeEventListener('codecraft_auth_expired', handleAuthExpired);
   }, []);
 
   const login = async (identifier, password) => {

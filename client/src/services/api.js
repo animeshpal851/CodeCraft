@@ -1,7 +1,16 @@
 import axios from 'axios';
 
+const getApiBaseUrl = () => {
+  const envUrl = import.meta.env.VITE_API_URL;
+  if (envUrl) {
+    const cleanUrl = envUrl.replace(/\/+$/, '');
+    return cleanUrl.endsWith('/api') ? cleanUrl : `${cleanUrl}/api`;
+  }
+  return 'http://localhost:5000/api';
+};
+
 const API = axios.create({
-  baseURL: `${import.meta.env.VITE_API_URL}/api`,
+  baseURL: getApiBaseUrl(),
   headers: {
     'Content-Type': 'application/json',
   },
@@ -25,6 +34,9 @@ API.interceptors.response.use(
       if (localStorage.getItem('codecraft_token')) {
         localStorage.removeItem('codecraft_token');
         localStorage.removeItem('codecraft_user');
+      }
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('codecraft_auth_expired'));
       }
     }
     return Promise.reject(error);
