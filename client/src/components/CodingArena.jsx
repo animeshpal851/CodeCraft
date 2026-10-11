@@ -79,25 +79,16 @@ export const CodingArena = ({
   testResults = null,
 }) => {
   const [selectedLanguage, setSelectedLanguage] = useState('python');
-  const [code, setCode] = useState(CLEAN_STARTER_TEMPLATES.python);
+  const [code, setCode] = useState('');
   const [copiedSample, setCopiedSample] = useState(false);
 
   // Sync templates on language change
   const handleLanguageChange = (newLang) => {
     setSelectedLanguage(newLang);
-    const template =
-      quest?.starterTemplates?.[newLang] ||
-      CLEAN_STARTER_TEMPLATES[newLang] ||
-      CLEAN_STARTER_TEMPLATES.java;
-    setCode(template);
   };
 
   const handleReset = () => {
-    const template =
-      quest?.starterTemplates?.[selectedLanguage] ||
-      CLEAN_STARTER_TEMPLATES[selectedLanguage] ||
-      CLEAN_STARTER_TEMPLATES.java;
-    setCode(template);
+    setCode('');
   };
 
   const handleCopyInput = (inputVal) => {
@@ -254,8 +245,26 @@ export const CodingArena = ({
               </span>
             </div>
 
-            {/* Path Sanitized Compiler/Runtime Error Message */}
-            {sanitizedError && (
+            {/* Guided Syntax Error Feedback */}
+            {diagnostics?.guidedSyntaxHelp ? (
+              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 space-y-1">
+                <div className="font-bold flex items-center justify-between text-xs text-amber-300">
+                  <div className="flex items-center gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5" />
+                    <span>Guided Syntax Assistance</span>
+                  </div>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold font-mono">
+                    Attempt {diagnostics.syntaxAttemptsCount || 1} of {diagnostics.allowedSyntaxAttempts || 1}
+                  </span>
+                </div>
+                <p className="font-mono text-xs text-amber-100 font-semibold">
+                  {diagnostics.error || sanitizedError}
+                </p>
+                <p className="text-[11px] text-amber-300/80">
+                  Check line structure or indentation. Fixing syntax within allowed attempts preserves full rewards.
+                </p>
+              </div>
+            ) : sanitizedError && (
               <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 space-y-1">
                 <div className="font-bold flex items-center gap-1.5 text-xs text-rose-300">
                   <AlertTriangle className="w-3.5 h-3.5" />

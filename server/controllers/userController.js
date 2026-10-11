@@ -30,6 +30,7 @@ exports.getProfile = async (req, res, next) => {
       success: true,
       user: {
         ...user.toJSON(),
+        autonomyIndex: user.autonomyIndex || 100,
         title: levelInfo.title,
         levelInfo,
         improvementStats: {
@@ -183,6 +184,7 @@ exports.getProgress = async (req, res, next) => {
         levelInfo,
         coins: user.coins,
         streak: user.streak,
+        autonomyIndex: user.autonomyIndex || 100,
         preferredLanguage: user.preferredLanguage || 'Python',
         consecutiveSolves: user.consecutiveSolves || 0,
         achievementsCount: (user.achievements || []).length,

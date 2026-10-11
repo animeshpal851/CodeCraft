@@ -281,4 +281,8 @@ const professionalChallenges = [
   },
 ];
 
-module.exports = { professionalChallenges };
+const { dsaChallenges } = require('./dsaChallenges');
+const allProfessionalChallenges = [...professionalChallenges, ...dsaChallenges];
+
+module.exports = { professionalChallenges: allProfessionalChallenges };
+

@@ -75,13 +75,9 @@ export const TopicView = () => {
       const res = await roadmapAPI.getTopic(topicId, language);
       if (res.data) {
         setTopicData(res.data);
-        const t = res.data.topic;
-        if (t?.tryItYourself?.starterCode) {
-          setTryItCode(t.tryItYourself.starterCode);
-        }
-        if (t?.challenge?.starterCode) {
-          setChallengeCode(t.challenge.starterCode);
-        }
+        // Code editor starts completely empty: students write code from scratch
+        setTryItCode('');
+        setChallengeCode('');
       }
     } catch (err) {
       console.error('Failed to load topic:', err);
@@ -684,11 +680,12 @@ export const TopicView = () => {
               <div className="flex items-center justify-between text-xs font-mono text-neutral-500">
                 <span>Write Python Solution:</span>
                 <button
-                  onClick={() => setChallengeCode(topic?.challenge?.starterCode || '')}
+                  onClick={() => setChallengeCode('')}
                   className="flex items-center gap-1 text-[11px] hover:text-neutral-800 dark:hover:text-neutral-200 transition cursor-pointer"
+                  title="Clear Editor"
                 >
                   <RotateCcw className="w-3 h-3" />
-                  <span>Reset Starter Code</span>
+                  <span>Reset / Clear Editor</span>
                 </button>
               </div>
 

@@ -17,7 +17,8 @@ export const Login = () => {
   const [successMsg, setSuccessMsg] = useState(location.state?.message || '');
   const [loading, setLoading] = useState(false);
 
-  const from = location.state?.from?.pathname || '/dashboard';
+  const explicitRedirect = location.state?.from?.pathname;
+  const destination = explicitRedirect && explicitRedirect !== '/dashboard' ? explicitRedirect : '/welcome';
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -33,7 +34,7 @@ export const Login = () => {
     try {
       const res = await login(formData.email, formData.password);
       if (res.success) {
-        navigate(from, { replace: true });
+        navigate(destination, { replace: true });
       } else {
         setError(res.message || 'Invalid credentials');
       }

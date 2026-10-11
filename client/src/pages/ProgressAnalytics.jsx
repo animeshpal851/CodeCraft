@@ -62,7 +62,9 @@ export const ProgressAnalytics = () => {
   const independentCount = data?.solvedIndependently || 0;
   const hintedCount = data?.solvedWithHints || 0;
   const totalSolved = independentCount + hintedCount;
-  const independentPct = totalSolved > 0 ? Math.round((independentCount / totalSolved) * 100) : 100;
+  const autonomyScore = data?.autonomyIndex !== undefined
+    ? data.autonomyIndex
+    : (totalSolved > 0 ? Math.round((independentCount / totalSolved) * 100) : 100);
   const hintedPct = totalSolved > 0 ? Math.round((hintedCount / totalSolved) * 100) : 0;
 
   return (
@@ -113,8 +115,14 @@ export const ProgressAnalytics = () => {
           <span className="text-xs font-medium text-neutral-500 uppercase tracking-wider block mb-1">
             Autonomy Index
           </span>
-          <div className="text-3xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
-            {independentPct}%
+          <div className={`text-3xl font-bold font-mono ${
+            autonomyScore >= 80
+              ? 'text-emerald-600 dark:text-emerald-400'
+              : autonomyScore >= 50
+              ? 'text-amber-500'
+              : 'text-rose-500'
+          }`}>
+            {autonomyScore}%
           </div>
           <span className="text-xs text-neutral-500 mt-1 block">
             {independentCount} solved independently
@@ -143,10 +151,10 @@ export const ProgressAnalytics = () => {
         <div>
           <h2 className="text-base font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
             <TrendingUp className="w-5 h-5 text-emerald-500" />
-            <span>Problem-Solving Autonomy (Hint Deduction Analytics)</span>
+            <span>Problem-Solving Autonomy (Hint & Retry Analytics)</span>
           </h2>
           <p className="text-xs text-neutral-500 mt-0.5">
-            The platform encourages independent problem solving. Using hints deducts points transparently (100 → 75 → 50 → 25) while preserving full learning momentum.
+            The platform measures independent problem-solving performance dynamically (1% - 100%). Autonomous first-attempt solutions score highest; progressive hints (100 → 75 → 50 → 25) and repeated retries lower your index while keeping you moving forward.
           </p>
         </div>
 
@@ -154,32 +162,36 @@ export const ProgressAnalytics = () => {
           {/* Progress Bar comparison */}
           <div className="w-full bg-neutral-100 dark:bg-neutral-800 rounded-full h-4 overflow-hidden flex">
             <div
-              className="bg-emerald-500 h-4 transition-all duration-500"
-              style={{ width: `${Math.max(5, independentPct)}%` }}
-              title={`Solved Independently: ${independentCount} (${independentPct}%)`}
+              className={`h-4 transition-all duration-500 ${
+                autonomyScore >= 80 ? 'bg-emerald-500' : autonomyScore >= 50 ? 'bg-amber-500' : 'bg-rose-500'
+              }`}
+              style={{ width: `${Math.max(5, autonomyScore)}%` }}
+              title={`Autonomy Score: ${autonomyScore}%`}
             />
             <div
-              className="bg-amber-500 h-4 transition-all duration-500"
-              style={{ width: `${hintedPct}%` }}
-              title={`Solved with Hints: ${hintedCount} (${hintedPct}%)`}
+              className="bg-neutral-300 dark:bg-neutral-700 h-4 transition-all duration-500"
+              style={{ width: `${Math.max(0, 100 - autonomyScore)}%` }}
+              title={`Assisted / Retries: ${100 - autonomyScore}%`}
             />
           </div>
 
-          <div className="flex items-center justify-between text-xs font-mono">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono">
             <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-emerald-500" />
+              <span className={`w-3 h-3 rounded-full ${
+                autonomyScore >= 80 ? 'bg-emerald-500' : autonomyScore >= 50 ? 'bg-amber-500' : 'bg-rose-500'
+              }`} />
               <span className="font-semibold text-neutral-900 dark:text-neutral-100">
-                Independent: {independentCount} ({independentPct}%)
+                Autonomy Score: {autonomyScore}%
               </span>
-              <span className="text-neutral-400">• Full 100 points awarded</span>
+              <span className="text-neutral-400">• {independentCount} / {totalSolved || 1} independent</span>
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-amber-500" />
+              <span className="w-3 h-3 rounded-full bg-neutral-400 dark:bg-neutral-600" />
               <span className="font-semibold text-neutral-900 dark:text-neutral-100">
-                With Hints: {hintedCount} ({hintedPct}%)
+                Assisted / Retries: {100 - autonomyScore}%
               </span>
-              <span className="text-neutral-400">• Scaled 25-75 points awarded</span>
+              <span className="text-neutral-400">• {hintedCount} hinted</span>
             </div>
           </div>
         </div>

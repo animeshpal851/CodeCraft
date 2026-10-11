@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { progressAPI, questionsAPI } from '../services/api';
+import { progressAPI, challengesAPI, questionsAPI } from '../services/api';
 import {
   Binary,
   Lock,
@@ -15,11 +15,14 @@ import {
   Sparkles,
   GitFork,
   BookOpen,
+  AlertTriangle,
+  RefreshCw,
 } from 'lucide-react';
 
 export const DSAPage = () => {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [analytics, setAnalytics] = useState(null);
   const [dsaQuestions, setDsaQuestions] = useState([]);
 
@@ -29,20 +32,37 @@ export const DSAPage = () => {
 
   const loadDSAData = async () => {
     setLoading(true);
+    setError(null);
     try {
-      const [progRes, questRes] = await Promise.all([
-        progressAPI.getAnalytics().catch(() => ({ data: null })),
-        questionsAPI.getAll({ isDSA: true }).catch(() => ({ data: { questions: [] } })),
-      ]);
-
-      if (progRes.data) {
+      // 1. Fetch user progression & analytics
+      const progRes = await progressAPI.getAnalytics().catch(() => ({ data: null }));
+      if (progRes?.data) {
         setAnalytics(progRes.data);
       }
-      if (questRes.data?.questions) {
-        setDsaQuestions(questRes.data.questions);
+
+      // 2. Fetch DSA challenges reusing existing challengesAPI (GET /api/challenges?isDSA=true)
+      let challenges = [];
+      try {
+        const chalRes = await challengesAPI.getAll({ isDSA: true });
+        if (chalRes.data?.challenges && chalRes.data.challenges.length > 0) {
+          challenges = chalRes.data.challenges;
+        }
+      } catch (chalErr) {
+        console.warn('[DSAPage] challengesAPI.getAll notice, checking fallback:', chalErr.message);
       }
+
+      // 3. Fallback to questionsAPI if challenges was empty
+      if (challenges.length === 0) {
+        const questRes = await questionsAPI.getAll({ isDSA: true });
+        if (questRes.data?.questions) {
+          challenges = questRes.data.questions;
+        }
+      }
+
+      setDsaQuestions(challenges);
     } catch (err) {
-      console.error('Failed to load DSA page:', err);
+      console.error('[DSAPage] Failed to load DSA challenges:', err);
+      setError(err.response?.data?.message || err.message || 'Failed to load DSA challenges. Please check your connection.');
     } finally {
       setLoading(false);
     }
@@ -228,57 +248,136 @@ export const DSAPage = () => {
             </div>
           </div>
 
-          {/* DSA Practice Problems List */}
+          {/* DSA Challenges Section */}
           <div className="p-6 rounded-2xl bg-white dark:bg-[#12141c] border border-neutral-200 dark:border-[#222634] shadow-sm space-y-4">
-            <h2 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
-              DSA Challenges
-            </h2>
-            <div className="divide-y divide-neutral-100 dark:divide-[#1a1d28]">
-              {dsaQuestions.map((q) => (
-                <div
-                  key={q._id}
-                  className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-neutral-50/50 dark:hover:bg-[#151722]/50 p-2 rounded-xl transition"
-                >
-                  <div className="flex items-center gap-3">
-                    {q.isSolved ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    ) : (
-                      <div className="w-4 h-4 rounded-full border-2 border-neutral-300 dark:border-neutral-700 shrink-0" />
-                    )}
-                    <div>
-                      <Link
-                        to={`/quest/${q._id}`}
-                        className="text-sm font-bold text-neutral-900 dark:text-neutral-100 hover:text-emerald-500 transition"
-                      >
-                        {q.title}
-                      </Link>
-                      <p className="text-xs text-neutral-500 mt-0.5">{q.problemStatement}</p>
-                    </div>
-                  </div>
+            <div className="flex items-center justify-between pb-2 border-b border-neutral-100 dark:border-[#1a1d28]">
+              <div>
+                <h2 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
+                  DSA Challenges
+                </h2>
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  Real algorithmic challenges to master data structures, search algorithms, and dynamic programming.
+                </p>
+              </div>
+              <span className="text-xs font-mono font-medium px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400">
+                {dsaQuestions.length} Problem{dsaQuestions.length === 1 ? '' : 's'} Available
+              </span>
+            </div>
 
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span
-                      className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
-                        q.difficulty === 'Easy'
-                          ? 'bg-emerald-500/10 text-emerald-500'
-                          : q.difficulty === 'Medium'
-                          ? 'bg-amber-500/10 text-amber-500'
-                          : 'bg-rose-500/10 text-rose-500'
-                      }`}
-                    >
-                      {q.difficulty}
-                    </span>
-                    <Link
-                      to={`/quest/${q._id}`}
-                      className="px-4 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1"
-                    >
-                      <span>{q.difficulty === 'Hard' ? 'Cognitive Mode' : 'Solve'}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
+            {/* Error State */}
+            {error && (
+              <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <AlertTriangle className="w-5 h-5 text-rose-500 shrink-0" />
+                  <div>
+                    <h4 className="text-xs font-bold text-rose-700 dark:text-rose-400">
+                      Error Loading DSA Challenges
+                    </h4>
+                    <p className="text-[11px] text-rose-600/80 dark:text-rose-300/80">
+                      {error}
+                    </p>
                   </div>
                 </div>
-              ))}
-            </div>
+                <button
+                  type="button"
+                  onClick={loadDSAData}
+                  className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs transition flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Retry</span>
+                </button>
+              </div>
+            )}
+
+            {/* Empty State */}
+            {!error && dsaQuestions.length === 0 && (
+              <div className="py-12 text-center space-y-3">
+                <div className="w-12 h-12 rounded-2xl bg-neutral-100 dark:bg-[#1a1d28] border border-neutral-200 dark:border-[#222634] flex items-center justify-center mx-auto text-neutral-400">
+                  <BookOpen className="w-6 h-6" />
+                </div>
+                <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                  No DSA Challenges Found
+                </h3>
+                <p className="text-xs text-neutral-500 max-w-sm mx-auto">
+                  Algorithmic problems are currently being calibrated. Please reload or check back soon.
+                </p>
+                <button
+                  type="button"
+                  onClick={loadDSAData}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Refresh Challenge Bank</span>
+                </button>
+              </div>
+            )}
+
+            {/* Challenge List */}
+            {dsaQuestions.length > 0 && (
+              <div className="divide-y divide-neutral-100 dark:divide-[#1a1d28]">
+                {dsaQuestions.map((q) => {
+                  const targetUrl = q.difficulty === 'Hard'
+                    ? `/understand-solve/${q._id}`
+                    : `/quest/${q._id}`;
+                  const topicName = q.category || q.topic || 'DSA';
+                  const descriptionText = q.description || q.problemStatement || q.storyLore || '';
+
+                  return (
+                    <div
+                      key={q._id}
+                      className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-neutral-50/50 dark:hover:bg-[#151722]/50 p-2.5 rounded-xl transition"
+                    >
+                      <div className="flex items-start sm:items-center gap-3 min-w-0">
+                        {q.isSolved ? (
+                          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5 sm:mt-0" />
+                        ) : (
+                          <div className="w-4 h-4 rounded-full border-2 border-neutral-300 dark:border-neutral-700 shrink-0 mt-0.5 sm:mt-0" />
+                        )}
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Link
+                              to={targetUrl}
+                              className="text-sm font-bold text-neutral-900 dark:text-neutral-100 hover:text-emerald-500 transition truncate"
+                            >
+                              {q.title}
+                            </Link>
+                            <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-400 font-medium">
+                              {topicName}
+                            </span>
+                          </div>
+                          {descriptionText && (
+                            <p className="text-xs text-neutral-500 mt-1 line-clamp-2">
+                              {descriptionText}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
+                        <span
+                          className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
+                            q.difficulty === 'Easy'
+                              ? 'bg-emerald-500/10 text-emerald-500'
+                              : q.difficulty === 'Medium'
+                              ? 'bg-amber-500/10 text-amber-500'
+                              : 'bg-rose-500/10 text-rose-500'
+                          }`}
+                        >
+                          {q.difficulty}
+                        </span>
+                        <Link
+                          to={targetUrl}
+                          className="px-4 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1 shadow-sm"
+                        >
+                          <span>{q.difficulty === 'Hard' ? 'Cognitive Mode' : 'Solve'}</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       )}

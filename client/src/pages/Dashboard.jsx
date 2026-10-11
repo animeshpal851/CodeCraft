@@ -360,12 +360,16 @@ export const Dashboard = () => {
                     / {questions.length} total
                   </span>
                 </div>
-                <div className="flex items-center gap-2 text-xs text-neutral-500 mt-1">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500 mt-1">
                   <span className="text-emerald-600 dark:text-emerald-400 font-medium">
                     {analytics?.solvedIndependently || 0} independent
                   </span>
                   <span>•</span>
                   <span>{analytics?.solvedWithHints || 0} with hints</span>
+                  <span>•</span>
+                  <span className="font-semibold text-purple-600 dark:text-purple-400 font-mono">
+                    Autonomy: {analytics?.autonomyIndex !== undefined ? analytics.autonomyIndex : 100}%
+                  </span>
                 </div>
               </div>
             </div>

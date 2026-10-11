@@ -89,6 +89,20 @@ exports.getUserProgress = async (req, res, next) => {
       };
     }
 
+    // Calculate dynamic Problem-Solving Autonomy Index
+    let autonomyIndex = 100;
+    try {
+      const { calculateUserAutonomy } = require('../services/autonomyService');
+      autonomyIndex = await calculateUserAutonomy(user._id, user);
+      if (user.autonomyIndex !== autonomyIndex) {
+        user.autonomyIndex = autonomyIndex;
+        await user.save();
+      }
+    } catch (autonomyErr) {
+      console.error('[ProgressController] Error calculating autonomy index:', autonomyErr);
+      autonomyIndex = user.autonomyIndex || 100;
+    }
+
     res.status(200).json({
       success: true,
       currentLanguage: user.currentLanguage || 'Python',
@@ -99,6 +113,7 @@ exports.getUserProgress = async (req, res, next) => {
       solvedIndependently: independentSolves,
       solvedWithHints: hintedSolves,
       hintsUsedCount: user.hintsUsedCount || 0,
+      autonomyIndex,
       fundamentalsSolved,
       fundamentalsTotal: fundamentalsQuestions.length,
       fundamentalsPercentage,

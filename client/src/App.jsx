@@ -15,6 +15,7 @@ import { Register } from './pages/Register';
 
 // Core Educational Platform Pages
 import { Dashboard } from './pages/Dashboard';
+import { Welcome } from './pages/Welcome';
 import { Roadmap } from './pages/Roadmap';
 import { TopicView } from './pages/TopicView';
 import { Practice } from './pages/Practice';
@@ -68,6 +69,16 @@ export function App() {
                 <Route path="/classic-landing" element={<Landing />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
+
+                {/* Post-Login Welcome Experience */}
+                <Route
+                  path="/welcome"
+                  element={
+                    <ProtectedRoute>
+                      <Welcome />
+                    </ProtectedRoute>
+                  }
+                />
 
                 {/* 1. Core Educational Platform Navigation */}
                 <Route

@@ -10,6 +10,8 @@ const { seedGamifiedAndChallenges } = require('./seedGamifiedAndChallenges');
 
 dotenv.config();
 
+const { dsaChallenges } = require('./data/dsaChallenges');
+
 const questionsData = professionalQuestions;
 
 async function seedComprehensive() {
@@ -32,8 +34,37 @@ async function seedComprehensive() {
   // 2. Seed Questions
   console.log('[Seed] Seeding Questions collection...');
   await Question.deleteMany({});
-  const insertedQuestions = await Question.insertMany(questionsData);
-  console.log(`[Seed] Inserted ${insertedQuestions.length} professional curriculum questions.`);
+  const dsaQuestionsToInsert = dsaChallenges.map((c, idx) => ({
+    title: c.title,
+    slug: c.slug,
+    problemStatement: c.description,
+    stage: c.category === 'Linked Lists' || c.category === 'Stacks & Queues' || c.category === 'Binary Trees & BST' || c.category === 'Hash Tables & Sets' ? 'Data Structures' : 'Algorithms',
+    topic: c.category,
+    difficulty: c.difficulty,
+    order: 100 + idx,
+    inputDescription: c.inputFormat,
+    outputDescription: c.outputFormat,
+    constraints: c.constraints,
+    examples: c.examples,
+    starterTemplates: c.starterCode,
+    testCases: c.testCases.map((tc) => ({
+      input: tc.input,
+      expectedOutput: tc.output,
+      isHidden: tc.isHidden,
+    })),
+    hints: c.hints.map((h) => ({
+      level: h.level,
+      title: `Hint ${h.level}`,
+      content: h.text,
+      pointDeduction: h.level * 25,
+    })),
+    basePoints: 100,
+    isDSA: true,
+    xpReward: c.xpReward || 100,
+  }));
+  const allQuestionsData = [...questionsData, ...dsaQuestionsToInsert];
+  const insertedQuestions = await Question.insertMany(allQuestionsData);
+  console.log(`[Seed] Inserted ${insertedQuestions.length} professional curriculum questions (including ${dsaQuestionsToInsert.length} DSA questions).`);
 
   // 3. Mirror into Quests collection for complete backward compatibility
   console.log('[Seed] Mirroring into Quests collection...');

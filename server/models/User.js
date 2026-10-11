@@ -107,6 +107,12 @@ const userSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    autonomyIndex: {
+      type: Number,
+      default: 100,
+      min: 1,
+      max: 100,
+    },
     dsaUnlocked: {
       type: Boolean,
       default: false,

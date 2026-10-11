@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import Editor from '@monaco-editor/react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { questionsAPI, questsAPI, submissionsAPI } from '../services/api';
+import { questionsAPI, challengesAPI, questsAPI, submissionsAPI } from '../services/api';
 import {
   Play,
   Send,
@@ -55,6 +55,10 @@ export const QuestArena = () => {
   // 3: Hint 3 revealed (25 pts)
   const [currentHintLevel, setCurrentHintLevel] = useState(0);
 
+  // Guided Syntax Error Handling state (separate from hints)
+  const [syntaxAttemptsCount, setSyntaxAttemptsCount] = useState(0);
+  const [syntaxGuidanceExhausted, setSyntaxGuidanceExhausted] = useState(false);
+
   useEffect(() => {
     loadQuestion();
   }, [id]);
@@ -63,12 +67,50 @@ export const QuestArena = () => {
     setLoading(true);
     setExecutionResult(null);
     setCurrentHintLevel(0);
+    setSyntaxAttemptsCount(0);
+    setSyntaxGuidanceExhausted(false);
     try {
       let q = null;
       try {
         const res = await questionsAPI.getOne(id);
         if (res.data?.question) q = res.data.question;
       } catch (e) {}
+
+      if (!q) {
+        try {
+          const cRes = await challengesAPI.getOne(id);
+          if (cRes.data?.challenge) {
+            const c = cRes.data.challenge;
+            q = {
+              _id: c._id,
+              title: c.title,
+              problemStatement: c.description || c.story || c.title,
+              stage: 'Data Structures & Algorithms',
+              topic: c.category || c.topic || 'DSA',
+              difficulty: c.difficulty || 'Easy',
+              inputDescription: c.inputDescription || '',
+              outputDescription: c.outputDescription || '',
+              constraints: c.constraints || '',
+              examples: c.examples || [],
+              starterTemplates: c.starterTemplates || (c.starterCode ? { python: c.starterCode } : {}),
+              testCases: (c.testCases || []).map((tc) => ({
+                input: tc.input,
+                expectedOutput: tc.output || tc.expectedOutput,
+                isHidden: Boolean(tc.isHidden),
+              })),
+              hints: (c.hints || []).map((h, i) => ({
+                level: h.level || i + 1,
+                title: h.title || `Hint ${h.level || i + 1}`,
+                content: h.text || h.content || '',
+                pointDeduction: (h.level || i + 1) * 25,
+              })),
+              basePoints: c.points || 100,
+              isDSA: true,
+              xpReward: c.xpReward || 100,
+            };
+          }
+        } catch (e) {}
+      }
 
       if (!q) {
         const questRes = await questsAPI.getOne(id);
@@ -106,8 +148,8 @@ export const QuestArena = () => {
         const matched = LANGUAGE_OPTIONS.find((l) => l.value === preferredLangName) || LANGUAGE_OPTIONS[0];
         setSelectedLanguage(matched);
 
-        const initialCode = q.starterTemplates?.[matched.value] || '';
-        setCode(initialCode);
+        // Code editor starts completely empty: students construct solutions from scratch
+        setCode('');
       }
     } catch (err) {
       console.error('Failed to load question:', err);
@@ -119,15 +161,11 @@ export const QuestArena = () => {
   const handleLanguageChange = (langValue) => {
     const opt = LANGUAGE_OPTIONS.find((o) => o.value === langValue) || LANGUAGE_OPTIONS[0];
     setSelectedLanguage(opt);
-    if (question?.starterTemplates?.[opt.value]) {
-      setCode(question.starterTemplates[opt.value]);
-    }
   };
 
+  // Reset clears editor to empty state
   const handleResetCode = () => {
-    if (question?.starterTemplates?.[selectedLanguage.value]) {
-      setCode(question.starterTemplates[selectedLanguage.value]);
-    }
+    setCode('');
   };
 
   // Run visible test cases without saving official submission
@@ -143,9 +181,17 @@ export const QuestArena = () => {
         sourceCode: code,
         language: selectedLanguage.label,
         languageId: selectedLanguage.judge0Id,
+        syntaxAttemptsCount,
+        syntaxGuidanceExhausted,
         isRunOnly: true,
       });
       setExecutionResult(res.data);
+      if (res.data?.syntaxAttemptsCount !== undefined) {
+        setSyntaxAttemptsCount(res.data.syntaxAttemptsCount);
+      }
+      if (res.data?.syntaxGuidanceExhausted !== undefined) {
+        setSyntaxGuidanceExhausted(res.data.syntaxGuidanceExhausted);
+      }
     } catch (err) {
       setExecutionResult({
         success: false,
@@ -171,9 +217,17 @@ export const QuestArena = () => {
         language: selectedLanguage.label,
         languageId: selectedLanguage.judge0Id,
         hintLevelUsed: currentHintLevel,
+        syntaxAttemptsCount,
+        syntaxGuidanceExhausted,
         isRunOnly: false,
       });
       setExecutionResult(res.data);
+      if (res.data?.syntaxAttemptsCount !== undefined) {
+        setSyntaxAttemptsCount(res.data.syntaxAttemptsCount);
+      }
+      if (res.data?.syntaxGuidanceExhausted !== undefined) {
+        setSyntaxGuidanceExhausted(res.data.syntaxGuidanceExhausted);
+      }
     } catch (err) {
       setExecutionResult({
         success: false,
@@ -562,16 +616,55 @@ export const QuestArena = () => {
                         <span className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400">
                           +{executionResult.pointsAwarded} pts
                         </span>
+                        {executionResult.autonomyIndex !== undefined && (
+                          <span className="text-[11px] font-mono text-purple-600 dark:text-purple-400 block font-semibold">
+                            Autonomy: {executionResult.autonomyIndex}%
+                          </span>
+                        )}
                       </div>
                     )}
                   </div>
 
-                  {/* Error display if compilation or runtime error */}
-                  {executionResult.error && (
+                  {/* Guided Syntax Error or Standard Error display */}
+                  {executionResult.guidedSyntaxHelp ? (
+                    <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/40 text-amber-200 font-mono text-xs space-y-2">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 text-amber-400 font-bold">
+                          <AlertTriangle className="w-4 h-4 shrink-0" />
+                          <span>Guided Syntax Assistance</span>
+                        </div>
+                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold">
+                          Attempt {executionResult.syntaxAttemptsCount} of {executionResult.allowedSyntaxAttempts}
+                        </span>
+                      </div>
+                      <p className="text-amber-100 font-semibold">{executionResult.error}</p>
+                      <p className="text-[11px] text-amber-300/80">
+                        Check your line structure, colons, parentheses, or indentation. Syntax guidance does not reduce your score if fixed within allowed attempts.
+                      </p>
+                    </div>
+                  ) : executionResult.syntaxGuidanceExhausted && executionResult.isSyntaxError ? (
+                    <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/40 text-rose-200 font-mono text-xs space-y-2">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 text-rose-400 font-bold">
+                          <XCircle className="w-4 h-4 shrink-0" />
+                          <span>Syntax Guidance Exhausted ({executionResult.syntaxAttemptsCount}/{executionResult.allowedSyntaxAttempts} attempts)</span>
+                        </div>
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300">
+                          Traceback Revealed
+                        </span>
+                      </div>
+                      <div className="p-2.5 rounded-lg bg-neutral-900 border border-neutral-800 text-rose-300 whitespace-pre-wrap">
+                        {executionResult.error}
+                      </div>
+                      <p className="text-[11px] text-rose-300/70">
+                        Full standard traceback revealed. If solved now, a slight reward reduction will apply.
+                      </p>
+                    </div>
+                  ) : executionResult.error ? (
                     <div className="p-3.5 rounded-xl bg-neutral-900 border border-rose-500/40 text-rose-300 font-mono text-xs whitespace-pre-wrap">
                       {executionResult.error}
                     </div>
-                  )}
+                  ) : null}
 
                   {/* Test Cases Details */}
                   {executionResult.testResults && (

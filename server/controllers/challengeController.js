@@ -406,6 +406,31 @@ exports.submitChallenge = async (req, res, next) => {
       const isCorrect = userPrediction.toLowerCase() === expectedAnswer.toLowerCase();
 
       if (!isCorrect) {
+        try {
+          await Submission.create({
+            userId: user._id,
+            challengeId: challenge._id,
+            questionTitle: challenge.title,
+            language: 'Python',
+            languageId: 71,
+            code: userPrediction || '[No prediction provided]',
+            status: 'WRONG_ANSWER',
+            score: 0,
+            isFirstSolve: false,
+          });
+        } catch (subErr) {
+          console.error('[Submission] Error saving failed prediction:', subErr);
+        }
+
+        let updatedAutonomy = user.autonomyIndex || 100;
+        try {
+          const { updateUserAutonomy } = require('../services/autonomyService');
+          updatedAutonomy = await updateUserAutonomy(user._id);
+          user.autonomyIndex = updatedAutonomy;
+        } catch (autonomyErr) {
+          console.error('[Autonomy] Error updating autonomy:', autonomyErr);
+        }
+
         return res.status(200).json({
           success: false,
           isCorrect: false,
@@ -414,6 +439,7 @@ exports.submitChallenge = async (req, res, next) => {
           correctAnswer: expectedAnswer,
           explanation: challenge.explanation || 'Check iteration values and operator evaluation order.',
           xpEarned: 0,
+          autonomyIndex: updatedAutonomy,
         });
       }
 
@@ -445,6 +471,33 @@ exports.submitChallenge = async (req, res, next) => {
         await user.save();
       }
 
+      // Record accepted submission
+      try {
+        await Submission.create({
+          userId: user._id,
+          challengeId: challenge._id,
+          questionTitle: challenge.title,
+          language: 'Python',
+          languageId: 71,
+          code: userPrediction,
+          status: 'ACCEPTED',
+          score: 100,
+          xpEarned: xpAwarded,
+          isFirstSolve: !alreadySolved,
+        });
+      } catch (subErr) {
+        console.error('[Submission] Error saving prediction submission:', subErr);
+      }
+
+      let updatedAutonomy = user.autonomyIndex || 100;
+      try {
+        const { updateUserAutonomy } = require('../services/autonomyService');
+        updatedAutonomy = await updateUserAutonomy(user._id);
+        user.autonomyIndex = updatedAutonomy;
+      } catch (autonomyErr) {
+        console.error('[Autonomy] Error updating autonomy:', autonomyErr);
+      }
+
       return res.status(200).json({
         success: true,
         isCorrect: true,
@@ -454,6 +507,7 @@ exports.submitChallenge = async (req, res, next) => {
         explanation: challenge.explanation,
         xpAwarded,
         alreadySolved,
+        autonomyIndex: updatedAutonomy,
       });
     }
 
@@ -476,6 +530,37 @@ exports.submitChallenge = async (req, res, next) => {
       if (challenge.challengeType === 'debugging') {
         failMessage = 'The bug persists. Verify your loop boundaries and indexing.';
       }
+
+      // Record failed submission
+      try {
+        await Submission.create({
+          userId: user._id,
+          challengeId: challenge._id,
+          questionTitle: challenge.title,
+          language: typeof language === 'string' ? language : 'Python',
+          languageId: numLanguageId,
+          code: finalCode,
+          status: harnessResult.status || 'WRONG_ANSWER',
+          score: 0,
+          passedTests: harnessResult.passedTests || 0,
+          totalTests: testCasesToRun.length,
+          hintLevelUsed: Number(req.body.hintLevelUsed) || 0,
+          hintsUsed: Boolean(req.body.hintLevelUsed && Number(req.body.hintLevelUsed) > 0),
+          isFirstSolve: false,
+        });
+      } catch (subErr) {
+        console.error('[Submission] Error saving failed challenge submission:', subErr);
+      }
+
+      let updatedAutonomy = user.autonomyIndex || 100;
+      try {
+        const { updateUserAutonomy } = require('../services/autonomyService');
+        updatedAutonomy = await updateUserAutonomy(user._id);
+        user.autonomyIndex = updatedAutonomy;
+      } catch (autonomyErr) {
+        console.error('[Autonomy] Error updating autonomy:', autonomyErr);
+      }
+
       return res.status(200).json({
         success: false,
         status: harnessResult.status || 'WRONG_ANSWER',
@@ -485,6 +570,7 @@ exports.submitChallenge = async (req, res, next) => {
         passedTests: harnessResult.passedTests || 0,
         totalTests: testCasesToRun.length,
         xpEarned: 0,
+        autonomyIndex: updatedAutonomy,
       });
     }
 
@@ -498,9 +584,12 @@ exports.submitChallenge = async (req, res, next) => {
       winMessage = 'Timed challenge completed on schedule! All test cases passed.';
     } else if (challenge.challengeType === 'daily') {
       winMessage = 'Daily challenge completed successfully!';
+    } else if (challenge.isDSA || challenge.challengeType === 'dsa') {
+      winMessage = 'DSA challenge completed successfully! All test cases passed.';
     }
 
     const isDaily = challenge.isDaily || challenge.challengeType === 'daily';
+    const isDSAChallenge = challenge.isDSA || challenge.challengeType === 'dsa';
     const alreadyCompletedToday = isDaily && user.lastDailyChallengeDate === todayStr;
 
     const alreadySolved = (user.solvedChallenges || []).some(
@@ -533,6 +622,9 @@ exports.submitChallenge = async (req, res, next) => {
       if (user.challengeStats[typeKey] !== undefined) {
         user.challengeStats[typeKey] = (user.challengeStats[typeKey] || 0) + 1;
       }
+      if (isDSAChallenge && challenge.challengeType !== 'dsa') {
+        user.challengeStats.dsaCount = (user.challengeStats.dsaCount || 0) + 1;
+      }
 
       if (!alreadySolved) {
         user.solvedChallenges.push({
@@ -541,6 +633,9 @@ exports.submitChallenge = async (req, res, next) => {
           score: 100,
           xpEarned: xpAwarded,
         });
+        if (isDSAChallenge) {
+          user.questionsSolved = (user.questionsSolved || 0) + 1;
+        }
       }
 
       // Update streak
@@ -570,12 +665,23 @@ exports.submitChallenge = async (req, res, next) => {
         score: 100,
         passedTests: testCasesToRun.length,
         totalTests: testCasesToRun.length,
+        hintLevelUsed: Number(req.body.hintLevelUsed) || 0,
+        hintsUsed: Boolean(req.body.hintLevelUsed && Number(req.body.hintLevelUsed) > 0),
         xpEarned: xpAwarded,
         coinsEarned: coinsAwarded,
         isFirstSolve: !alreadySolved,
       });
     } catch (subErr) {
       console.error('[Submission] Error saving challenge submission:', subErr);
+    }
+
+    let updatedAutonomy = user.autonomyIndex || 100;
+    try {
+      const { updateUserAutonomy } = require('../services/autonomyService');
+      updatedAutonomy = await updateUserAutonomy(user._id);
+      user.autonomyIndex = updatedAutonomy;
+    } catch (autonomyErr) {
+      console.error('[Autonomy] Error updating autonomy:', autonomyErr);
     }
 
     return res.status(200).json({
@@ -589,6 +695,7 @@ exports.submitChallenge = async (req, res, next) => {
       coinsAwarded,
       streak: user.streak?.count || 1,
       alreadySolved,
+      autonomyIndex: user.autonomyIndex || updatedAutonomy,
     });
   } catch (error) {
     next(error);

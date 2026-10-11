@@ -25,10 +25,12 @@ import {
   Code2,
   BookOpen,
   HelpCircle,
+  RotateCcw,
+  XCircle,
 } from 'lucide-react';
 
 const LANGUAGES = [
-  { id: 'python', label: 'Python 3', judge0Id: 71, defaultSnippet: 'def solve():\n    pass' },
+  { id: 'python', label: 'Python 3', judge0Id: 71, defaultSnippet: '' },
 ];
 
 export const UnderstandThenSolveArena = () => {
@@ -41,13 +43,17 @@ export const UnderstandThenSolveArena = () => {
   const [loading, setLoading] = useState(true);
   const [currentStep, setCurrentStep] = useState(1); // 1 to 5
 
-  // Coding state
+  // Coding state - code editor starts completely empty
   const [selectedLang, setSelectedLang] = useState(LANGUAGES[0]);
   const [code, setCode] = useState('');
   const [running, setRunning] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [executionResult, setExecutionResult] = useState(null);
   const [consoleOpen, setConsoleOpen] = useState(false);
+
+  // Guided Syntax Error state
+  const [syntaxAttemptsCount, setSyntaxAttemptsCount] = useState(0);
+  const [syntaxGuidanceExhausted, setSyntaxGuidanceExhausted] = useState(false);
 
   // Progressive hints state
   const [revealedHints, setRevealedHints] = useState([1]); // Hint 1 revealed by default
@@ -63,16 +69,16 @@ export const UnderstandThenSolveArena = () => {
 
   const fetchQuest = async () => {
     setLoading(true);
+    setSyntaxAttemptsCount(0);
+    setSyntaxGuidanceExhausted(false);
     try {
       const res = await questsAPI.getOne(id);
       if (res.data.success) {
         const q = res.data.quest;
         setQuest(q);
 
-        // Set starter template for default language
-        if (q.starterTemplates && q.starterTemplates[selectedLang.id]) {
-          setCode(q.starterTemplates[selectedLang.id]);
-        }
+        // Code editor starts completely blank - students write from scratch
+        setCode('');
       }
     } catch (err) {
       console.error('[UnderstandThenSolveArena] Error loading quest:', err);
@@ -84,9 +90,6 @@ export const UnderstandThenSolveArena = () => {
   const handleLanguageChange = (langId) => {
     const nextLang = LANGUAGES.find((l) => l.id === langId) || LANGUAGES[0];
     setSelectedLang(nextLang);
-    if (quest?.starterTemplates && quest.starterTemplates[nextLang.id]) {
-      setCode(quest.starterTemplates[nextLang.id]);
-    }
   };
 
   const handleRevealNextHint = () => {
@@ -110,9 +113,17 @@ export const UnderstandThenSolveArena = () => {
         code,
         sourceCode: code,
         languageId: selectedLang.judge0Id,
+        syntaxAttemptsCount,
+        syntaxGuidanceExhausted,
         isRunOnly: true,
       });
       setExecutionResult(res.data);
+      if (res.data?.syntaxAttemptsCount !== undefined) {
+        setSyntaxAttemptsCount(res.data.syntaxAttemptsCount);
+      }
+      if (res.data?.syntaxGuidanceExhausted !== undefined) {
+        setSyntaxGuidanceExhausted(res.data.syntaxGuidanceExhausted);
+      }
     } catch (err) {
       setExecutionResult({
         success: false,
@@ -134,10 +145,18 @@ export const UnderstandThenSolveArena = () => {
         code,
         sourceCode: code,
         languageId: selectedLang.judge0Id,
+        syntaxAttemptsCount,
+        syntaxGuidanceExhausted,
         isRunOnly: false,
       });
 
       setExecutionResult(res.data);
+      if (res.data?.syntaxAttemptsCount !== undefined) {
+        setSyntaxAttemptsCount(res.data.syntaxAttemptsCount);
+      }
+      if (res.data?.syntaxGuidanceExhausted !== undefined) {
+        setSyntaxGuidanceExhausted(res.data.syntaxGuidanceExhausted);
+      }
 
       if (res.data.success) {
         setRewardData({
@@ -592,9 +611,19 @@ export const UnderstandThenSolveArena = () => {
               <div className="rounded-2xl bg-white dark:bg-[#151618] border border-neutral-200 dark:border-[#26272b] overflow-hidden flex flex-col shadow-subtle">
                 {/* Editor Header Bar */}
                 <div className="flex items-center justify-between px-4 py-2.5 border-b border-neutral-200 dark:border-[#26272b] bg-neutral-50 dark:bg-[#18191c]">
-                  <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-purple-500/10 border border-purple-500/30 text-purple-600 dark:text-purple-400 text-xs font-mono font-bold">
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
-                    <span>Python 3</span>
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-purple-500/10 border border-purple-500/30 text-purple-600 dark:text-purple-400 text-xs font-mono font-bold">
+                      <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                      <span>Python 3</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setCode('')}
+                      className="p-1 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition"
+                      title="Clear / Reset Editor"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                    </button>
                   </div>
 
                   {/* Actions */}
@@ -687,6 +716,47 @@ export const UnderstandThenSolveArena = () => {
                             </span>
                           )}
                         </div>
+
+                        {/* Guided Syntax Help or Standard Error Display */}
+                        {executionResult.guidedSyntaxHelp ? (
+                          <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/40 text-amber-200 font-mono text-xs space-y-1.5">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2 text-amber-400 font-bold">
+                                <AlertTriangle className="w-4 h-4 shrink-0" />
+                                <span>Guided Syntax Assistance</span>
+                              </div>
+                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold">
+                                Attempt {executionResult.syntaxAttemptsCount} of {executionResult.allowedSyntaxAttempts}
+                              </span>
+                            </div>
+                            <p className="text-amber-100 font-semibold">{executionResult.error}</p>
+                            <p className="text-[10.5px] text-amber-300/80">
+                              Check line indentation, colons, or parentheses. Syntax guidance does not penalize your score if fixed within allowed attempts.
+                            </p>
+                          </div>
+                        ) : executionResult.syntaxGuidanceExhausted && executionResult.isSyntaxError ? (
+                          <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/40 text-rose-200 font-mono text-xs space-y-1.5">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2 text-rose-400 font-bold">
+                                <XCircle className="w-4 h-4 shrink-0" />
+                                <span>Syntax Guidance Exhausted ({executionResult.syntaxAttemptsCount}/{executionResult.allowedSyntaxAttempts} attempts)</span>
+                              </div>
+                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300">
+                                Traceback Revealed
+                              </span>
+                            </div>
+                            <div className="p-2 rounded bg-neutral-950 border border-neutral-800 text-rose-300 whitespace-pre-wrap">
+                              {executionResult.error}
+                            </div>
+                            <p className="text-[10.5px] text-rose-300/70">
+                              Full standard traceback revealed. If solved now, a slight reward reduction will apply.
+                            </p>
+                          </div>
+                        ) : executionResult.error ? (
+                          <div className="p-3 rounded-xl bg-neutral-950 border border-rose-500/40 text-rose-300 font-mono text-xs whitespace-pre-wrap">
+                            {executionResult.error}
+                          </div>
+                        ) : null}
 
                         {/* Test details */}
                         <div className="max-h-56 overflow-y-auto space-y-2 text-[11px] pr-1">

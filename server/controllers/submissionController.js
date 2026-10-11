@@ -92,10 +92,19 @@ exports.submitSolution = async (req, res, next) => {
 
     let problem = null;
     let isQuestionModel = false;
+    let isChallengeModel = false;
     try {
       problem = await Question.findById(targetId);
       if (problem) isQuestionModel = true;
     } catch (e) {}
+
+    if (!problem) {
+      try {
+        const Challenge = require('../models/Challenge');
+        problem = await Challenge.findById(targetId);
+        if (problem) isChallengeModel = true;
+      } catch (e) {}
+    }
 
     if (!problem) {
       problem = await Quest.findById(targetId);
@@ -115,6 +124,24 @@ exports.submitSolution = async (req, res, next) => {
         message: 'User not found',
       });
     }
+
+    // Determine allowed guided syntax-error attempts based on challenge difficulty:
+    // Beginner: 1 guided attempt
+    // Intermediate: 2 guided attempts
+    // Advanced: 3 guided attempts
+    const rawDiff = String(problem.difficulty || problem.uiDifficultyLabel || 'Beginner').toLowerCase();
+    let allowedSyntaxAttempts = 1;
+    if (rawDiff.includes('medium') || rawDiff.includes('intermediate') || problem.level === 2) {
+      allowedSyntaxAttempts = 2;
+    } else if (rawDiff.includes('hard') || rawDiff.includes('advanced') || rawDiff.includes('expert') || problem.level >= 3) {
+      allowedSyntaxAttempts = 3;
+    }
+
+    let syntaxAttemptsCount = Number(req.body.syntaxAttemptsCount) || 0;
+    let syntaxGuidanceExhausted = Boolean(req.body.syntaxGuidanceExhausted) || (syntaxAttemptsCount >= allowedSyntaxAttempts);
+    let isSyntaxError = false;
+    let guidedSyntaxHelp = false;
+    let displayError = null;
 
     // Determine test cases to run
     const testCasesToRun = isRunOnly
@@ -144,7 +171,48 @@ exports.submitSolution = async (req, res, next) => {
         coinsAwarded: 0,
         alreadyCompleted: false,
         isFirstSolve: false,
+        isSyntaxError: false,
+        guidedSyntaxHelp: false,
+        syntaxAttemptsCount,
+        allowedSyntaxAttempts,
+        syntaxGuidanceExhausted,
       });
+    }
+
+    // Process syntax-error guidance when execution fails
+    if (!harnessResult.success) {
+      const failedTc = (harnessResult.testResults || []).find((tc) => !tc.passed) || (harnessResult.testResults || [])[0];
+      const rawError = (failedTc?.error || harnessResult.error || '').trim();
+
+      isSyntaxError = /SyntaxError|IndentationError/i.test(rawError);
+
+      if (isSyntaxError) {
+        syntaxAttemptsCount += 1;
+
+        // Extract line number if present in error message
+        const lineMatch = rawError.match(/Line\s*(\d+)/i) || rawError.match(/line\s*(\d+)/i);
+        const errorLine = lineMatch ? lineMatch[1] : null;
+
+        if (syntaxAttemptsCount <= allowedSyntaxAttempts) {
+          // Guided attempt: point student to line without revealing exact correction
+          guidedSyntaxHelp = true;
+          syntaxGuidanceExhausted = false;
+          displayError = errorLine
+            ? `Check line ${errorLine}. There may be a syntax mistake on this line.`
+            : 'Check your code syntax. There may be a syntax mistake in your code.';
+        } else {
+          // Guided attempts exhausted: reveal full syntax error trace
+          guidedSyntaxHelp = false;
+          syntaxGuidanceExhausted = true;
+          displayError = rawError;
+        }
+
+        if (failedTc) {
+          failedTc.error = displayError;
+        }
+      } else {
+        displayError = rawError;
+      }
     }
 
     // Check if user already solved this question previously
@@ -170,6 +238,11 @@ exports.submitSolution = async (req, res, next) => {
       else if (parsedHintLevel === 2) pointsAwarded = Math.round(basePoints * 0.50);
       else if (parsedHintLevel === 3) pointsAwarded = Math.round(basePoints * 0.25);
       else pointsAwarded = basePoints;
+
+      // Integrate syntax guidance: if fixed ONLY after exhausting allowed attempts, apply 20% reward reduction
+      if (syntaxGuidanceExhausted) {
+        pointsAwarded = Math.round(pointsAwarded * 0.8);
+      }
     }
 
     if (harnessResult.success && !isRunOnly) {
@@ -239,6 +312,8 @@ exports.submitSolution = async (req, res, next) => {
 
     // Save Submission record to DB for audit trail and history
     let submission = null;
+    let updatedAutonomy = user.autonomyIndex || 100;
+
     if (!isRunOnly) {
       const resolvedLangName = (typeof languageId === 'string' && isNaN(languageId))
         ? languageId
@@ -247,7 +322,8 @@ exports.submitSolution = async (req, res, next) => {
       submission = await Submission.create({
         userId: user._id,
         questionId: isQuestionModel ? problem._id : null,
-        questId: !isQuestionModel ? problem._id : null,
+        challengeId: isChallengeModel ? problem._id : null,
+        questId: (!isQuestionModel && !isChallengeModel) ? problem._id : null,
         questionTitle: problem.title,
         language: resolvedLangName,
         code: finalCode,
@@ -257,6 +333,8 @@ exports.submitSolution = async (req, res, next) => {
         basePoints,
         hintLevelUsed: parsedHintLevel,
         hintsUsed: parsedHintLevel > 0,
+        syntaxAttemptsCount,
+        syntaxGuidanceExhausted,
         executionTime: harnessResult.executionTime,
         testResults: harnessResult.testResults,
         passedTests: harnessResult.passedTests,
@@ -266,6 +344,15 @@ exports.submitSolution = async (req, res, next) => {
         isFirstSolve,
         alreadyCompleted,
       });
+
+      // Update and persist user's Autonomy Index dynamically
+      try {
+        const { updateUserAutonomy } = require('../services/autonomyService');
+        updatedAutonomy = await updateUserAutonomy(user._id);
+        user.autonomyIndex = updatedAutonomy;
+      } catch (autonomyErr) {
+        console.error('[Autonomy] Error updating autonomy index:', autonomyErr);
+      }
     }
 
     res.status(200).json({
@@ -275,12 +362,19 @@ exports.submitSolution = async (req, res, next) => {
       passedTests: harnessResult.passedTests,
       totalTests: testCasesToRun.length,
       executionTime: harnessResult.executionTime,
+      error: displayError,
+      isSyntaxError,
+      guidedSyntaxHelp,
+      syntaxAttemptsCount,
+      allowedSyntaxAttempts,
+      syntaxGuidanceExhausted,
       pointsAwarded,
       score: pointsAwarded,
       hintLevelUsed: parsedHintLevel,
       hintsUsed: parsedHintLevel > 0,
       totalPoints: user.totalPoints || 0,
       questionsSolved: user.questionsSolved || 0,
+      autonomyIndex: user.autonomyIndex || updatedAutonomy,
       dsaUnlocked: user.dsaUnlocked || false,
       xpAwarded,
       coinsAwarded,

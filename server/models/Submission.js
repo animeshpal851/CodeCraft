@@ -70,6 +70,14 @@ const submissionSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    syntaxAttemptsCount: {
+      type: Number,
+      default: 0,
+    },
+    syntaxGuidanceExhausted: {
+      type: Boolean,
+      default: false,
+    },
     executionTime: {
       type: String,
       default: '0.05s',
