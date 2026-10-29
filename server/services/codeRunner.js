@@ -1,5 +1,25 @@
-const LANGUAGE_MAP = { python: 71, java: 62, cpp: 54, 'c++': 54, c: 50, javascript: 63, js: 63 };
-const ID_TO_LANGUAGE = { 71: 'python', 62: 'java', 54: 'cpp', 50: 'c', 63: 'javascript', 93: 'javascript' };
+const LANGUAGE_MAP = {
+  python: 71,
+  java: 62,
+  cpp: 54,
+  'c++': 54,
+  c: 50,
+  csharp: 51,
+  'c#': 51,
+  cs: 51,
+  javascript: 63,
+  js: 63,
+};
+
+const ID_TO_LANGUAGE = {
+  71: 'python',
+  62: 'java',
+  54: 'cpp',
+  50: 'c',
+  51: 'csharp',
+  63: 'javascript',
+  93: 'javascript',
+};
 
 function getLanguageId(language) {
   if (typeof language === 'number') return language;
@@ -13,7 +33,7 @@ function normalizeLanguage(language) {
 function sanitizeErrorPaths(error) {
   if (!error || typeof error !== 'string') return '';
   return error
-    .replace(/(?:[A-Za-z]:\\[^:\n]+[\\\/]|\/(?:[^:\n/]+[\\\/])+)*(?:codecraft_[^:\n/\\\s]+|Solution|Main|CodeCraftDriver)\.(?:java|cpp|c|py):([0-9]+):?/gi, 'Line $1:')
+    .replace(/(?:[A-Za-z]:\\[^:\n]+[\\\/]|\/(?:[^:\n/]+[\\\/])+)*(?:codecraft_[^:\n/\\\s]+|Solution|Main|CodeCraftDriver)\.(?:java|cpp|c|cs|py):([0-9]+):?/gi, 'Line $1:')
     .replace(/File "[^"\n]+", line ([0-9]+)/gi, 'Line $1')
     .replace(/(?:[A-Za-z]:\\[^\s:\n]+\\AppData\\Local\\Temp\\[^\s:\n]+|\/tmp\/[^\s:\n]+)/gi, '[compiler]')
     .trim();
@@ -39,6 +59,14 @@ function javaParser(type, name) {
   return `String ${name} = tokens[index++];`;
 }
 
+function csharpParser(type, name) {
+  if (/^(int|int32)$/i.test(type)) return `int ${name} = int.Parse(tokens[index++]);`;
+  if (/^(long|int64)$/i.test(type)) return `long ${name} = long.Parse(tokens[index++]);`;
+  if (/^(double)$/i.test(type)) return `double ${name} = double.Parse(tokens[index++]);`;
+  if (/^(bool|boolean)$/i.test(type)) return `bool ${name} = bool.Parse(tokens[index++]);`;
+  return `string ${name} = tokens[index++];`;
+}
+
 function sanitizeAndWrapCode(sourceCode, language, testCases = []) {
   const normLang = normalizeLanguage(language);
   const raw = String(sourceCode || '').trim();
@@ -48,6 +76,29 @@ function sanitizeAndWrapCode(sourceCode, language, testCases = []) {
     return { wrappedCode: raw, entryClass: 'js_main', isWrapped: false, language: normLang, mode: 'freeform' };
   }
 
+  // C# (.NET / Mono)
+  if (normLang === 'csharp') {
+    const hasMain = /(?:public\s+)?(?:static\s+)?(?:void|int)\s+Main\s*\(/.test(raw);
+    const standardUsings = 'using System;\nusing System.Collections.Generic;\nusing System.Linq;\n';
+    if (hasMain) {
+      const wrapped = raw.includes('using System;') ? raw : `${standardUsings}${raw}`;
+      return { wrappedCode: wrapped, entryClass: 'Program', isWrapped: false, language: normLang, mode: 'freeform' };
+    }
+    const body = new RegExp('class\\s+[A-Za-z_$][\\w$]*').test(raw) ? raw : `public class Solution {\n${raw}\n}`;
+    const className = body.match(/class\s+([A-Za-z_$][\w$]*)/)?.[1] || 'Solution';
+    const method = body.match(/(?:public|private|protected)?\s*(?:static\s+)?([\w<>\[\]]+)\s+([\w$]+)\s*\(([^)]*)\)/);
+    const returnType = method?.[1] || 'int';
+    const methodName = method?.[2] || 'Solve';
+    const params = parseParameters(method?.[3] != null && method[3].trim() ? method[3] : '');
+    const parsers = params.map((param) => csharpParser(param.type, param.name)).join('\n        ');
+    const args = params.map((param) => param.name).join(', ');
+    const invocation = `new ${className}().${methodName}(${args})`;
+    const output = returnType === 'void' ? `${invocation};` : `Console.WriteLine(${invocation});`;
+    const driver = `\npublic class CodeCraftDriver {\n    public static void Main(string[] args) {\n        string input = Console.In.ReadToEnd().Trim();\n        if (string.IsNullOrWhiteSpace(input)) return;\n        string[] tokens = input.Split(new char[] { ' ', '\\n', '\\r', '\\t' }, StringSplitOptions.RemoveEmptyEntries);\n        int index = 0;\n        ${parsers}\n        ${output}\n    }\n}\n`;
+    return { wrappedCode: `${standardUsings}${body}${driver}`, entryClass: 'CodeCraftDriver', isWrapped: true, language: normLang, mode: 'function' };
+  }
+
+  // Java
   if (normLang === 'java') {
     const sanitized = raw.replace(/public\s+class\s+/g, 'class ');
     if (/(?:public\s+)?static\s+void\s+main\s*\(/.test(sanitized)) {
@@ -68,6 +119,7 @@ function sanitizeAndWrapCode(sourceCode, language, testCases = []) {
     return { wrappedCode: `import java.util.*;\nimport java.io.*;\n${body}${driver}`, entryClass: 'CodeCraftDriver', isWrapped: true, language: normLang, mode: 'function' };
   }
 
+  // Python
   if (normLang === 'python') {
     const hasDef = /def\s+([\w]+)\s*\(/.test(raw);
     if (!hasDef || /if\s+__name__\s*==|sys\.stdin|input\s*\(/.test(raw)) {
@@ -93,6 +145,7 @@ function sanitizeAndWrapCode(sourceCode, language, testCases = []) {
     return { wrappedCode: `${raw}\n${harness}`, entryClass: 'python_main', isWrapped: true, language: normLang, mode: 'function' };
   }
 
+  // C++ and C
   const isCpp = normLang === 'cpp';
   const includes = isCpp ? '#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n' : '#include <stdio.h>\n#include <string.h>\n#include <stdbool.h>\n';
   const prefix = isCpp ? (raw.includes('#include') && raw.includes('using namespace std;') ? '' : includes) : (raw.includes('#include <stdio.h>') ? '' : includes);
@@ -121,4 +174,11 @@ function sanitizeAndWrapCode(sourceCode, language, testCases = []) {
   return { wrappedCode: `${prefix}${raw}${driver}`, entryClass: 'main', isWrapped: true, language: normLang, mode: 'function' };
 }
 
-module.exports = { LANGUAGE_MAP, ID_TO_LANGUAGE, getLanguageId, normalizeLanguage, sanitizeAndWrapCode, sanitizeErrorPaths };
+module.exports = {
+  LANGUAGE_MAP,
+  ID_TO_LANGUAGE,
+  getLanguageId,
+  normalizeLanguage,
+  sanitizeAndWrapCode,
+  sanitizeErrorPaths,
+};

@@ -13,8 +13,7 @@ import {
   EyeOff,
   Check,
   X,
-  GraduationCap,
-  Info,
+  Sparkles,
 } from 'lucide-react';
 import { Logo } from '../components/Logo';
 
@@ -77,7 +76,7 @@ export const Register = () => {
     }
 
     if (!formData.agreedToTerms) {
-      return setError('You must accept the CodeCraft Academic Honor Code and Terms to register.');
+      return setError('You must accept the CodeCraft Platform Terms to register.');
     }
 
     setLoading(true);
@@ -99,12 +98,11 @@ export const Register = () => {
         if (res.verificationRequired) {
           setShowVerifyModal(true);
         } else {
-          // Direct login redirect
-          navigate('/welcome', {
+          navigate('/dashboard', {
             state: {
               registered: true,
               email: formData.email,
-              message: 'Welcome to CodeCraft! Your student profile has been created.',
+              message: 'Welcome to CodeCraft! Your developer profile is ready.',
             },
           });
         }
@@ -126,7 +124,7 @@ export const Register = () => {
     try {
       await verifyEmail(registeredEmail, verificationOtp);
       setShowVerifyModal(false);
-      navigate('/welcome', {
+      navigate('/dashboard', {
         state: {
           registered: true,
           email: registeredEmail,
@@ -146,24 +144,13 @@ export const Register = () => {
         {/* Header */}
         <div className="flex flex-col items-center text-center space-y-2">
           <Logo />
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 font-mono text-[11px] border border-emerald-200 dark:border-emerald-500/20">
-            <GraduationCap className="w-3.5 h-3.5" />
-            <span>Student Academic Enrollment</span>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-medium border border-emerald-500/20">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Developer Registration</span>
           </div>
           <p className="text-xs font-mono text-neutral-500">
-            Sign up to access your university courses, coding quests, and labs.
+            Create your account to solve coding challenges, track skill mastery, and learn with an AI Mentor.
           </p>
-        </div>
-
-        {/* Faculty Notice */}
-        <div className="p-3 rounded-xl bg-neutral-50 dark:bg-[#1c1d20] border border-neutral-200 dark:border-[#2b2c31] text-[11px] font-mono text-neutral-500 flex items-start gap-2">
-          <Info className="w-3.5 h-3.5 text-neutral-400 shrink-0 mt-0.5" />
-          <span>
-            Are you a teacher or faculty member? Faculty accounts are provisioned by university administrators.{' '}
-            <Link to="/login" state={{ portal: 'teacher' }} className="text-indigo-600 dark:text-indigo-400 hover:underline">
-              Switch to Faculty Portal
-            </Link>
-          </span>
         </div>
 
         {/* Error notification */}
@@ -179,7 +166,7 @@ export const Register = () => {
           {/* Full Name */}
           <div>
             <label className="block text-[11px] font-mono font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-              Full Name (Official Academic Roster)
+              Full Name
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-neutral-400">
@@ -191,7 +178,7 @@ export const Register = () => {
                 required
                 value={formData.fullName}
                 onChange={handleChange}
-                placeholder="Jane Doe"
+                placeholder="Alex Developer"
                 className="w-full bg-neutral-50 dark:bg-[#1c1d20] border border-neutral-200 dark:border-[#26272b] rounded-xl pl-9 pr-3.5 py-2 text-xs font-mono text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:border-emerald-500 transition"
               />
             </div>
@@ -212,16 +199,16 @@ export const Register = () => {
                 required
                 value={formData.username}
                 onChange={handleChange}
-                placeholder="janedoe_coder"
+                placeholder="alex_coder"
                 className="w-full bg-neutral-50 dark:bg-[#1c1d20] border border-neutral-200 dark:border-[#26272b] rounded-xl pl-9 pr-3.5 py-2 text-xs font-mono text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:border-emerald-500 transition"
               />
             </div>
           </div>
 
-          {/* Email Address */}
+          {/* Email */}
           <div>
             <label className="block text-[11px] font-mono font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-              Student Email Address
+              Email Address
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-neutral-400">
@@ -233,7 +220,7 @@ export const Register = () => {
                 required
                 value={formData.email}
                 onChange={handleChange}
-                placeholder="student@university.edu"
+                placeholder="alex@example.com"
                 className="w-full bg-neutral-50 dark:bg-[#1c1d20] border border-neutral-200 dark:border-[#26272b] rounded-xl pl-9 pr-3.5 py-2 text-xs font-mono text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:border-emerald-500 transition"
               />
             </div>
@@ -260,34 +247,31 @@ export const Register = () => {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 cursor-pointer"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               </button>
             </div>
-          </div>
 
-          {/* Password Strength Checklist */}
-          {formData.password.length > 0 && (
-            <div className="p-2.5 rounded-xl bg-neutral-50 dark:bg-[#1c1d20] border border-neutral-200 dark:border-[#26272b] space-y-1">
-              <p className="text-[10px] font-mono font-semibold text-neutral-500 uppercase tracking-wider mb-1">
-                Security Requirements
-              </p>
-              <div className="grid grid-cols-1 gap-1 text-[11px] font-mono">
+            {/* Password Validation Checklist */}
+            {formData.password && (
+              <div className="mt-2 p-2.5 bg-neutral-50 dark:bg-[#191a1d] rounded-xl border border-neutral-200 dark:border-[#26272b] space-y-1">
                 {passwordRules.map((rule, idx) => (
-                  <div
-                    key={idx}
-                    className={`flex items-center gap-1.5 transition-colors ${
-                      rule.met ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-400'
-                    }`}
-                  >
-                    {rule.met ? <Check className="w-3 h-3 shrink-0" /> : <span className="w-3 h-3 flex items-center justify-center">•</span>}
-                    <span>{rule.label}</span>
+                  <div key={idx} className="flex items-center gap-1.5 text-[10px] font-mono">
+                    {rule.met ? (
+                      <Check className="w-3 h-3 text-emerald-500 shrink-0" />
+                    ) : (
+                      <X className="w-3 h-3 text-neutral-400 shrink-0" />
+                    )}
+                    <span className={rule.met ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-500'}>
+                      {rule.label}
+                    </span>
                   </div>
                 ))}
               </div>
-            </div>
-          )}
+            )}
+          </div>
 
           {/* Confirm Password */}
           <div>
@@ -310,14 +294,15 @@ export const Register = () => {
               <button
                 type="button"
                 onClick={() => setShowConfirm(!showConfirm)}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 cursor-pointer"
+                aria-label={showConfirm ? 'Hide password' : 'Show password'}
               >
                 {showConfirm ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               </button>
             </div>
           </div>
 
-          {/* Academic Terms Notice */}
+          {/* Terms Agreement */}
           <div className="flex items-start gap-2 pt-1">
             <input
               type="checkbox"
@@ -325,27 +310,27 @@ export const Register = () => {
               name="agreedToTerms"
               checked={formData.agreedToTerms}
               onChange={handleChange}
-              className="mt-0.5 w-3.5 h-3.5 text-emerald-600 rounded border-neutral-300 dark:border-neutral-700 focus:ring-emerald-500 cursor-pointer"
+              className="w-3.5 h-3.5 mt-0.5 text-emerald-600 rounded border-neutral-300 dark:border-neutral-700 focus:ring-emerald-500 cursor-pointer"
             />
-            <label htmlFor="agreedToTerms" className="text-[11px] font-mono text-neutral-500 leading-tight cursor-pointer">
-              I agree to the CodeCraft Academic Honor Code, Privacy Policy, and Student Terms of Service.
+            <label htmlFor="agreedToTerms" className="text-[11px] font-mono text-neutral-500 leading-tight select-none">
+              I agree to the CodeCraft Terms of Service, Privacy Policy, and Community Code of Conduct.
             </label>
           </div>
 
           {/* Submit Button */}
           <button
             type="submit"
-            disabled={loading || !allRulesMet}
-            className="w-full py-2.5 rounded-xl font-mono font-semibold text-xs bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 btn-press"
+            disabled={loading}
+            className="w-full py-2.5 rounded-xl font-mono font-semibold text-xs text-white bg-emerald-600 hover:bg-emerald-500 shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 btn-press mt-2"
           >
             {loading ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Creating Student Account...</span>
+                <span>Creating Developer Account...</span>
               </>
             ) : (
               <>
-                <span>Complete Student Registration</span>
+                <span>Create Account</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </>
             )}
@@ -361,7 +346,7 @@ export const Register = () => {
         </div>
       </div>
 
-      {/* Verification OTP Modal */}
+      {/* Verification Modal */}
       {showVerifyModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-sm bg-white dark:bg-[#151618] border border-neutral-200 dark:border-[#26272b] rounded-2xl p-6 shadow-2xl space-y-4">
@@ -369,13 +354,20 @@ export const Register = () => {
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                 <h3 className="text-sm font-mono font-bold text-neutral-900 dark:text-white">
-                  Email Verification
+                  Verify Your Email
                 </h3>
               </div>
+              <button
+                type="button"
+                onClick={() => setShowVerifyModal(false)}
+                className="text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
             <p className="text-xs font-mono text-neutral-500">
-              A 6-digit verification code has been sent to <strong>{registeredEmail}</strong>. Please enter it below to confirm your account.
+              We sent a 6-digit confirmation code to <strong>{registeredEmail}</strong>.
             </p>
 
             {verifyError && (
@@ -389,6 +381,7 @@ export const Register = () => {
               <input
                 type="text"
                 required
+                maxLength={6}
                 value={verificationOtp}
                 onChange={(e) => setVerificationOtp(e.target.value)}
                 placeholder="123456"
@@ -397,9 +390,9 @@ export const Register = () => {
               <button
                 type="submit"
                 disabled={verifyLoading}
-                className="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5"
+                className="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                {verifyLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <span>Verify & Enter CodeCraft</span>}
+                {verifyLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <span>Verify & Start Learning</span>}
               </button>
             </form>
           </div>

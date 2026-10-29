@@ -12,6 +12,9 @@ const LANGUAGE_MAP = {
   'c++': 54,
   c: 50,
   java: 62,
+  csharp: 51,
+  'c#': 51,
+  cs: 51,
   javascript: 63,
   js: 63,
 };
@@ -26,6 +29,7 @@ const ID_TO_LANGUAGE = {
   62: 'java',
   91: 'java',
   50: 'c',
+  51: 'csharp',
   63: 'javascript',
   93: 'javascript',
 };
@@ -44,6 +48,7 @@ function normalizeLanguage(lang) {
   if (l === 'c') return 'c';
   if (l === 'cpp' || l === 'c++') return 'cpp';
   if (l === 'java') return 'java';
+  if (l === 'csharp' || l === 'c#' || l === 'cs') return 'csharp';
   if (l === 'javascript' || l === 'js') return 'javascript';
   return 'python';
 }
@@ -248,6 +253,63 @@ async function executeWithLocalSandbox(sourceCode, rawLang, input, expectedOutpu
         }
         cmd = 'java';
         args = ['-cp', javaDir, entryClass];
+      } else if (language === 'csharp') {
+        let csharpCompiler = null;
+        try {
+          const { execSync } = require('child_process');
+          try {
+            execSync('which mcs', { stdio: 'pipe' });
+            csharpCompiler = 'mcs';
+          } catch (e) {
+            try {
+              execSync('which dotnet', { stdio: 'pipe' });
+              csharpCompiler = 'dotnet';
+            } catch (e2) {}
+          }
+        } catch (e) {}
+
+        if (csharpCompiler === 'mcs') {
+          const srcPath = path.join(tempDir, `${uniqueId}.cs`);
+          const exePath = path.join(tempDir, `${uniqueId}.exe`);
+          fs.writeFileSync(srcPath, wrappedCode, 'utf8');
+          cleanupFiles.push(srcPath, exePath);
+
+          try {
+            const { execSync } = require('child_process');
+            execSync(`mcs -out:"${exePath}" "${srcPath}"`, { timeout: 8000, stdio: 'pipe' });
+          } catch (compileErr) {
+            const rawErr = compileErr.stderr ? compileErr.stderr.toString() : compileErr.message;
+            const errOutput = sanitizeErrorPaths(rawErr);
+            cleanupFiles.forEach((f) => { try { if (fs.existsSync(f)) fs.unlinkSync(f); } catch (e) {} });
+            return resolve({
+              passed: false,
+              input,
+              expectedOutput: cleanExpected,
+              actualOutput: '(No output produced. Ensure your code prints to Console.WriteLine)',
+              rawActualOutput: '',
+              error: errOutput || 'C# Compilation Failed',
+              executionTime: '0.00s',
+              memory: '0 KB',
+              status: 'COMPILATION_ERROR',
+            });
+          }
+          cmd = 'mono';
+          args = [exePath];
+        } else {
+          return resolve({
+            passed: false,
+            input,
+            expectedOutput: cleanExpected,
+            actualOutput: '(C# Runtime Not Installed)',
+            rawActualOutput: '',
+            error: 'C# execution requires .NET SDK (`dotnet`) or Mono (`mcs`) for local execution, or configure JUDGE0_API_KEY for cloud sandboxing.',
+            executionTime: '0.00s',
+            memory: '0 KB',
+            status: 'RUNTIME_ERROR',
+            verdict: 'RUNTIME_ERROR',
+            message: 'C# execution environment not found on local host. Please configure Judge0 or install .NET SDK / Mono.',
+          });
+        }
       } else {
         return resolve({
           passed: false,

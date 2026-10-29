@@ -70,13 +70,13 @@ exports.register = async (req, res, next) => {
 
     const requireEmailVerification = process.env.REQUIRE_EMAIL_VERIFICATION === 'true';
 
-    // Strictly enforce role as 'student' — students cannot select or grant themselves teacher/admin privileges!
+    // Strictly enforce role as 'user' for self-paced independent learning
     const user = await User.create({
       fullName: finalFullName,
       username: finalUsername,
       email: cleanEmail,
       password,
-      role: 'student', // HARDCODED STUDENT ROLE
+      role: 'user',
       isActive: true,
       isVerified: !requireEmailVerification, // verified if not strictly enforced
       emailVerificationToken: verificationHash,
@@ -162,7 +162,7 @@ exports.login = async (req, res, next) => {
     if (user.isActive === false) {
       return res.status(403).json({
         success: false,
-        message: 'Your account has been deactivated. Please contact your university administrator.',
+        message: 'Your account has been deactivated. Please contact support or administrator.',
       });
     }
 
@@ -172,14 +172,6 @@ exports.login = async (req, res, next) => {
       return res.status(401).json({
         success: false,
         message: genericErrorMessage,
-      });
-    }
-
-    // Teacher authorization check: teacher accounts must be approved
-    if (user.role === 'teacher' && user.isApproved === false) {
-      return res.status(403).json({
-        success: false,
-        message: 'Your teacher account is pending university administrator approval. You will receive access once approved.',
       });
     }
 
@@ -505,9 +497,7 @@ exports.completeFirstLogin = async (req, res, next) => {
 exports.getMe = async (req, res, next) => {
   try {
     const user = await User.findById(req.user.id)
-      .populate('completedQuests')
-      .populate('assignedSections')
-      .populate('enrolledSections');
+      .populate('completedQuests');
 
     if (!user) {
       return res.status(404).json({

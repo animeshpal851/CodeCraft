@@ -57,20 +57,11 @@ export const authAPI = {
   completeFirstLogin: () => API.post('/auth/complete-first-login'),
 };
 
-export const teacherAPI = {
-  getDashboard: () => API.get('/teacher/dashboard'),
-  getSections: () => API.get('/teacher/sections'),
-  getSection: (id) => API.get(`/teacher/sections/${id}`),
-  createAssignment: (data) => API.post('/teacher/assignments', data),
-  getAssignments: () => API.get('/teacher/assignments'),
-  getAssignmentSubmissions: (id) => API.get(`/teacher/assignments/${id}/submissions`),
-  gradeSubmission: (id, data) => API.put(`/teacher/submissions/${id}/grade`, data),
-};
-
-export const studentAPI = {
-  getSections: () => API.get('/student/sections'),
-  getAssignments: () => API.get('/student/assignments'),
-  submitAssignment: (id, data) => API.post(`/student/assignments/${id}/submit`, data),
+export const mentorAPI = {
+  chat: (data) => API.post('/mentor/chat', data),
+  getHint: (data) => API.post('/mentor/hint', data),
+  explainError: (data) => API.post('/mentor/explain-error', data),
+  analyzeComplexity: (data) => API.post('/mentor/complexity', data),
 };
 
 export const challengesAPI = {
@@ -149,15 +140,6 @@ export const adminAPI = {
   getUsers: () => API.get('/admin/users'),
   toggleStatus: (id) => API.put(`/admin/users/${id}/status`),
   toggleRole: (id, role) => API.put(`/admin/users/${id}/role`, { role }),
-  getTeachers: () => API.get('/admin/teachers'),
-  provisionTeacher: (data) => API.post('/admin/teachers/provision', data),
-  approveTeacher: (id) => API.put(`/admin/teachers/${id}/approve`),
-  getCourses: () => API.get('/admin/courses'),
-  createCourse: (data) => API.post('/admin/courses', data),
-  getSections: () => API.get('/admin/sections'),
-  createSection: (data) => API.post('/admin/sections', data),
-  assignTeacher: (sectionId, teacherId) => API.post(`/admin/sections/${sectionId}/assign-teacher`, { teacherId }),
-  enrollStudents: (sectionId, studentIds) => API.post(`/admin/sections/${sectionId}/enroll`, { studentIds }),
   getSubmissions: (params) => API.get('/admin/submissions', { params }),
   createQuest: (data) => API.post('/admin/quests', data),
   deleteQuest: (id) => API.delete(`/admin/quests/${id}`),

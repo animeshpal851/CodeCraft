@@ -26,26 +26,7 @@ export const ProtectedRoute = ({ children }) => {
 };
 
 export const TeacherRoute = ({ children }) => {
-  const { isAuthenticated, isTeacher, isAdmin, loading } = useAuth();
-  const location = useLocation();
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#0B0F17] transition-colors duration-300">
-        <Loader2 className="w-10 h-10 text-indigo-500 animate-spin" />
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
-  }
-
-  if (!isTeacher && !isAdmin) {
-    return <Navigate to="/dashboard" replace />;
-  }
-
-  return children;
+  return <Navigate to="/dashboard" replace />;
 };
 
 export const AdminRoute = ({ children }) => {

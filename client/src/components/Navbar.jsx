@@ -159,10 +159,10 @@ export const Navbar = () => {
               {/* Active Track Badge */}
               <div
                 className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-[#12141c] border border-neutral-200 dark:border-[#222634] text-xs font-mono font-medium text-neutral-800 dark:text-neutral-200 shrink-0"
-                title="Active Programming Track: Python 3"
+                title={`Active Programming Track: ${user?.currentLanguage || currentLang || 'Python'}`}
               >
                 <Globe className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>Python 3</span>
+                <span>{user?.currentLanguage || currentLang || 'Python'}</span>
               </div>
 
               {/* Level & XP Badge */}
@@ -215,16 +215,6 @@ export const Navbar = () => {
                       {user.email}
                     </span>
                   </div>
-
-                  {(user.role === 'teacher' || user.role === 'admin') && (
-                    <Link
-                      to="/teacher"
-                      onClick={() => setUserDropdownOpen(false)}
-                      className="flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:bg-neutral-50 dark:hover:bg-[#1a1d28] transition"
-                    >
-                      <span>Faculty Portal</span>
-                    </Link>
-                  )}
 
                   {user.role === 'admin' && (
                     <Link

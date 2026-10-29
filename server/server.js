@@ -49,7 +49,7 @@ app.get('/', (req, res) => {
     status: 'online',
     product: 'CodeCraft',
     tagline: 'Master Code. Complete Quests.',
-    supportedLanguages: ['C', 'C++', 'Java', 'Python'],
+    supportedLanguages: ['C', 'C++', 'Java', 'Python', 'C#'],
     version: '2.0.0',
     timestamp: new Date(),
   });
@@ -68,8 +68,7 @@ app.use('/api/daily-challenge', require('./routes/dailyChallengeRoutes'));
 app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/missions', require('./routes/missionRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
-app.use('/api/teacher', require('./routes/teacherRoutes'));
-app.use('/api/student', require('./routes/studentRoutes'));
+app.use('/api/mentor', require('./routes/mentorRoutes'));
 
 // 404 Route handler
 app.use('*', (req, res) => {

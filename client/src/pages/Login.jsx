@@ -10,11 +10,10 @@ import {
   ArrowRight,
   Eye,
   EyeOff,
-  GraduationCap,
-  ShieldCheck,
   KeyRound,
   X,
-  BookOpen,
+  Code2,
+  Sparkles,
 } from 'lucide-react';
 import { Logo } from '../components/Logo';
 
@@ -22,9 +21,6 @@ export const Login = () => {
   const { login, verifyEmail, forgotPassword, resetPassword } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-
-  // Selected portal tab: 'student' or 'teacher'
-  const [portal, setPortal] = useState(location.state?.portal || 'student');
 
   const [formData, setFormData] = useState({
     email: location.state?.email || '',
@@ -76,13 +72,10 @@ export const Login = () => {
     try {
       const res = await login(formData.email, formData.password, formData.rememberMe);
       if (res.success) {
-        // Redirect based on actual authenticated role
-        if (res.role === 'teacher') {
-          navigate('/teacher', { replace: true });
-        } else if (res.role === 'admin') {
+        if (res.role === 'admin') {
           navigate('/admin', { replace: true });
         } else {
-          const destination = explicitRedirect && explicitRedirect !== '/dashboard' ? explicitRedirect : '/welcome';
+          const destination = explicitRedirect && explicitRedirect !== '/dashboard' ? explicitRedirect : '/dashboard';
           navigate(destination, { replace: true });
         }
       } else {
@@ -177,55 +170,14 @@ export const Login = () => {
         {/* Header */}
         <div className="flex flex-col items-center text-center space-y-2">
           <Logo />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-medium border border-emerald-500/20">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Independent Developer Platform</span>
+          </div>
           <p className="text-xs font-mono text-neutral-500 pt-1">
-            Enterprise academic authentication and gamified skill progression.
+            Sign in to practice coding, complete quest challenges, and level up with your AI Mentor.
           </p>
         </div>
-
-        {/* Portal Selection Tabs */}
-        <div className="grid grid-cols-2 p-1 bg-neutral-100 dark:bg-[#1c1d20] rounded-xl border border-neutral-200 dark:border-[#2b2c31] text-xs font-mono">
-          <button
-            type="button"
-            onClick={() => {
-              setPortal('student');
-              setError('');
-            }}
-            className={`flex items-center justify-center gap-2 py-2 rounded-lg font-semibold transition ${
-              portal === 'student'
-                ? 'bg-emerald-600 text-white shadow-sm'
-                : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
-            }`}
-          >
-            <GraduationCap className="w-4 h-4" />
-            <span>Student Portal</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setPortal('teacher');
-              setError('');
-            }}
-            className={`flex items-center justify-center gap-2 py-2 rounded-lg font-semibold transition ${
-              portal === 'teacher'
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
-            }`}
-          >
-            <ShieldCheck className="w-4 h-4" />
-            <span>Faculty Portal</span>
-          </button>
-        </div>
-
-        {/* Faculty Guidance Banner (when on Teacher Portal) */}
-        {portal === 'teacher' && (
-          <div className="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-500/30 text-xs font-mono text-indigo-700 dark:text-indigo-300 flex items-start gap-2">
-            <BookOpen className="w-4 h-4 shrink-0 mt-0.5 text-indigo-500" />
-            <span>
-              <strong>University Faculty Login:</strong> Teacher accounts are provisioned and authorized by university administrators.
-            </span>
-          </div>
-        )}
 
         {/* Success notification */}
         {successMsg && (
@@ -247,7 +199,7 @@ export const Login = () => {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-[11px] font-mono font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-              {portal === 'teacher' ? 'Institutional Faculty Email' : 'Email or Username'}
+              Email or Username
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-neutral-400">
@@ -259,7 +211,7 @@ export const Login = () => {
                 required
                 value={formData.email}
                 onChange={handleChange}
-                placeholder={portal === 'teacher' ? 'faculty@university.edu' : 'student@codecraft.edu'}
+                placeholder="developer@example.com or username"
                 className="w-full bg-neutral-50 dark:bg-[#1c1d20] border border-neutral-200 dark:border-[#26272b] rounded-xl pl-9 pr-3.5 py-2 text-xs font-mono text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:border-emerald-500 transition"
               />
             </div>
@@ -327,11 +279,7 @@ export const Login = () => {
           <button
             type="submit"
             disabled={loading}
-            className={`w-full py-2.5 rounded-xl font-mono font-semibold text-xs text-white shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 btn-press ${
-              portal === 'teacher'
-                ? 'bg-indigo-600 hover:bg-indigo-500'
-                : 'bg-emerald-600 hover:bg-emerald-500'
-            }`}
+            className="w-full py-2.5 rounded-xl font-mono font-semibold text-xs text-white shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 btn-press bg-emerald-600 hover:bg-emerald-500"
           >
             {loading ? (
               <>
@@ -340,7 +288,7 @@ export const Login = () => {
               </>
             ) : (
               <>
-                <span>Sign In to {portal === 'teacher' ? 'Faculty Portal' : 'Student Portal'}</span>
+                <span>Sign In to CodeCraft</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </>
             )}
@@ -349,39 +297,29 @@ export const Login = () => {
 
         {/* Demo Account Quick Fills */}
         <div className="pt-2 text-center border-t border-neutral-100 dark:border-[#202226] flex items-center justify-center gap-4 text-[11px] font-mono text-neutral-400">
-          {portal === 'student' ? (
-            <button
-              type="button"
-              onClick={() => handleQuickLogin('student@codecraft.edu', 'SecurePass@2026')}
-              className="hover:text-emerald-600 dark:hover:text-emerald-400 transition underline underline-offset-2"
-            >
-              Fill Demo Student
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => handleQuickLogin('admin@codecraft.edu', 'CodeCraft@Admin2026')}
-              className="hover:text-indigo-600 dark:hover:text-indigo-400 transition underline underline-offset-2"
-            >
-              Fill Admin / Demo Faculty
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => handleQuickLogin('student@codecraft.edu', 'SecurePass@2026')}
+            className="hover:text-emerald-600 dark:hover:text-emerald-400 transition underline underline-offset-2"
+          >
+            Fill Demo Account
+          </button>
+          <span>•</span>
+          <button
+            type="button"
+            onClick={() => handleQuickLogin('admin@codecraft.edu', 'CodeCraft@Admin2026')}
+            className="hover:text-purple-600 dark:hover:text-purple-400 transition underline underline-offset-2"
+          >
+            Fill Admin Account
+          </button>
         </div>
 
         {/* Footer Link */}
         <div className="text-center text-xs text-neutral-500 font-mono">
-          {portal === 'student' ? (
-            <>
-              Don't have a student account?{' '}
-              <Link to="/register" className="text-emerald-600 dark:text-emerald-400 font-medium hover:underline">
-                Create Account
-              </Link>
-            </>
-          ) : (
-            <span className="text-[11px]">
-              Faculty access is managed by university system administrators.
-            </span>
-          )}
+          Don't have an account?{' '}
+          <Link to="/register" className="text-emerald-600 dark:text-emerald-400 font-medium hover:underline">
+            Create Developer Profile
+          </Link>
         </div>
       </div>
 
@@ -401,7 +339,7 @@ export const Login = () => {
               <button
                 type="button"
                 onClick={() => setModalType(null)}
-                className="text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200"
+                className="text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -425,20 +363,20 @@ export const Login = () => {
             {modalType === 'forgot' && forgotStep === 1 && (
               <form onSubmit={handleForgotRequest} className="space-y-3">
                 <p className="text-xs font-mono text-neutral-500">
-                  Enter your registered institutional or student email address to receive a secure password reset code.
+                  Enter your registered email address to receive a secure password reset code.
                 </p>
                 <input
                   type="email"
                   required
                   value={resetData.email}
                   onChange={(e) => setResetData({ ...resetData, email: e.target.value })}
-                  placeholder="name@codecraft.edu"
+                  placeholder="developer@example.com"
                   className="w-full bg-neutral-50 dark:bg-[#1c1d20] border border-neutral-200 dark:border-[#26272b] rounded-xl px-3.5 py-2 text-xs font-mono text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-emerald-500"
                 />
                 <button
                   type="submit"
                   disabled={modalLoading}
-                  className="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5"
+                  className="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   {modalLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <span>Send Reset Code</span>}
                 </button>
@@ -448,51 +386,36 @@ export const Login = () => {
             {modalType === 'forgot' && forgotStep === 2 && (
               <form onSubmit={handleForgotSubmit} className="space-y-3">
                 <p className="text-xs font-mono text-neutral-500">
-                  Enter the 6-digit code sent to your email along with your new secure password.
+                  Enter the 6-digit code sent to your email and your new password.
                 </p>
-                <div>
-                  <label className="block text-[11px] font-mono text-neutral-600 dark:text-neutral-400 mb-1">
-                    6-Digit Reset Code
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={resetData.otp}
-                    onChange={(e) => setResetData({ ...resetData, otp: e.target.value })}
-                    placeholder="123456"
-                    className="w-full bg-neutral-50 dark:bg-[#1c1d20] border border-neutral-200 dark:border-[#26272b] rounded-xl px-3.5 py-2 text-xs font-mono text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-emerald-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-mono text-neutral-600 dark:text-neutral-400 mb-1">
-                    New Password (min 8 chars, 1 uppercase, 1 number, 1 symbol)
-                  </label>
-                  <input
-                    type="password"
-                    required
-                    value={resetData.password}
-                    onChange={(e) => setResetData({ ...resetData, password: e.target.value })}
-                    placeholder="••••••••"
-                    className="w-full bg-neutral-50 dark:bg-[#1c1d20] border border-neutral-200 dark:border-[#26272b] rounded-xl px-3.5 py-2 text-xs font-mono text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-emerald-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-mono text-neutral-600 dark:text-neutral-400 mb-1">
-                    Confirm New Password
-                  </label>
-                  <input
-                    type="password"
-                    required
-                    value={resetData.confirmPassword}
-                    onChange={(e) => setResetData({ ...resetData, confirmPassword: e.target.value })}
-                    placeholder="••••••••"
-                    className="w-full bg-neutral-50 dark:bg-[#1c1d20] border border-neutral-200 dark:border-[#26272b] rounded-xl px-3.5 py-2 text-xs font-mono text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-emerald-500"
-                  />
-                </div>
+                <input
+                  type="text"
+                  required
+                  value={resetData.otp}
+                  onChange={(e) => setResetData({ ...resetData, otp: e.target.value })}
+                  placeholder="6-Digit Reset Code"
+                  className="w-full bg-neutral-50 dark:bg-[#1c1d20] border border-neutral-200 dark:border-[#26272b] rounded-xl px-3.5 py-2 text-xs font-mono text-center tracking-widest text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-emerald-500"
+                />
+                <input
+                  type="password"
+                  required
+                  value={resetData.password}
+                  onChange={(e) => setResetData({ ...resetData, password: e.target.value })}
+                  placeholder="New Secure Password"
+                  className="w-full bg-neutral-50 dark:bg-[#1c1d20] border border-neutral-200 dark:border-[#26272b] rounded-xl px-3.5 py-2 text-xs font-mono text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-emerald-500"
+                />
+                <input
+                  type="password"
+                  required
+                  value={resetData.confirmPassword}
+                  onChange={(e) => setResetData({ ...resetData, confirmPassword: e.target.value })}
+                  placeholder="Confirm New Password"
+                  className="w-full bg-neutral-50 dark:bg-[#1c1d20] border border-neutral-200 dark:border-[#26272b] rounded-xl px-3.5 py-2 text-xs font-mono text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-emerald-500"
+                />
                 <button
                   type="submit"
                   disabled={modalLoading}
-                  className="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5"
+                  className="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   {modalLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <span>Update Password</span>}
                 </button>
@@ -503,24 +426,23 @@ export const Login = () => {
             {modalType === 'verify' && (
               <form onSubmit={handleVerifySubmit} className="space-y-3">
                 <p className="text-xs font-mono text-neutral-500">
-                  Please enter the 6-digit OTP sent to <strong>{verifyData.email}</strong>.
+                  Please enter the 6-digit confirmation code dispatched to <strong>{verifyData.email}</strong>.
                 </p>
-                <div>
-                  <input
-                    type="text"
-                    required
-                    value={verifyData.otp}
-                    onChange={(e) => setVerifyData({ ...verifyData, otp: e.target.value })}
-                    placeholder="6-digit code (e.g. 123456)"
-                    className="w-full bg-neutral-50 dark:bg-[#1c1d20] border border-neutral-200 dark:border-[#26272b] rounded-xl px-3.5 py-2 text-xs font-mono text-center tracking-widest text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-emerald-500"
-                  />
-                </div>
+                <input
+                  type="text"
+                  required
+                  maxLength={6}
+                  value={verifyData.otp}
+                  onChange={(e) => setVerifyData({ ...verifyData, otp: e.target.value })}
+                  placeholder="123456"
+                  className="w-full bg-neutral-50 dark:bg-[#1c1d20] border border-neutral-200 dark:border-[#26272b] rounded-xl px-3.5 py-2 text-xs font-mono text-center tracking-widest text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-emerald-500"
+                />
                 <button
                   type="submit"
                   disabled={modalLoading}
-                  className="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5"
+                  className="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  {modalLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <span>Verify & Continue</span>}
+                  {modalLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <span>Verify & Sign In</span>}
                 </button>
               </form>
             )}

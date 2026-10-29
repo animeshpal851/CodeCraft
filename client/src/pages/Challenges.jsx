@@ -30,7 +30,9 @@ import {
   Clock,
   Send,
   HelpCircle,
+  Bot,
 } from 'lucide-react';
+import { AIMentorDrawer } from '../components/AIMentorDrawer';
 
 const CATEGORIES = [
   { id: 'all', label: 'All Challenges', icon: Code2, color: 'text-neutral-400' },
@@ -54,7 +56,19 @@ const UI_DIFFICULTY_MAP = {
 
 const LANGUAGE_OPTIONS = [
   { label: 'Python 3', value: 'python', judge0Id: 71, monaco: 'python' },
+  { label: 'Java', value: 'java', judge0Id: 62, monaco: 'java' },
+  { label: 'C', value: 'c', judge0Id: 50, monaco: 'c' },
+  { label: 'C++', value: 'cpp', judge0Id: 54, monaco: 'cpp' },
+  { label: 'C#', value: 'csharp', judge0Id: 51, monaco: 'csharp' },
 ];
+
+const STARTER_TEMPLATES = {
+  python: `# Write your Python 3 solution here\ndef solve():\n    pass\n`,
+  java: `import java.util.*;\n\npublic class Solution {\n    public static void main(String[] args) {\n        Scanner scanner = new Scanner(System.in);\n        // Write your Java solution here\n    }\n}\n`,
+  c: `#include <stdio.h>\n\nint main() {\n    // Write your C solution here\n    return 0;\n}\n`,
+  cpp: `#include <iostream>\n#include <vector>\n#include <string>\nusing namespace std;\n\nint main() {\n    // Write your C++ solution here\n    return 0;\n}\n`,
+  csharp: `using System;\n\npublic class Solution {\n    public static void Main(string[] args) {\n        // Write your C# solution here\n    }\n}\n`,
+};
 
 export const Challenges = () => {
   const { user } = useAuth();
@@ -63,6 +77,7 @@ export const Challenges = () => {
   const [challenges, setChallenges] = useState([]);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [aiMentorOpen, setAiMentorOpen] = useState(false);
 
   // Filters
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -190,12 +205,16 @@ export const Challenges = () => {
     setSelectedLang(opt);
     if (activeChallenge?.starterCode?.[opt.value]) {
       setCode(activeChallenge.starterCode[opt.value]);
+    } else {
+      setCode(STARTER_TEMPLATES[opt.value] || activeChallenge?.codeSnippet || '');
     }
   };
 
   const handleResetCode = () => {
     if (activeChallenge?.starterCode?.[selectedLang.value]) {
       setCode(activeChallenge.starterCode[selectedLang.value]);
+    } else if (STARTER_TEMPLATES[selectedLang.value]) {
+      setCode(STARTER_TEMPLATES[selectedLang.value]);
     } else if (activeChallenge?.codeSnippet) {
       setCode(activeChallenge.codeSnippet);
     }
@@ -693,23 +712,41 @@ export const Challenges = () => {
                 /* SUB-MODE B: CODE RUNNER (Debugging, Quick, Speed, Boss, DSA) */
                 /* ========================================================= */
                 <div className="space-y-4">
-                  {/* Language Selector + Reset Button */}
+                  {/* Language Selector + Reset Button + AI Mentor */}
                   <div className="flex items-center justify-between gap-3 flex-wrap">
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-mono text-neutral-400">Track:</span>
-                      <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-mono font-bold">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                        <span>Python 3</span>
-                      </div>
+                      <span className="text-[11px] font-mono text-neutral-400">Language:</span>
+                      <select
+                        value={selectedLang.value}
+                        onChange={(e) => handleLanguageChange(e.target.value)}
+                        className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-mono font-bold rounded-xl px-2.5 py-1 focus:outline-none cursor-pointer"
+                      >
+                        {LANGUAGE_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value} className="bg-white dark:bg-[#12141c] text-neutral-900 dark:text-neutral-100 font-mono">
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
                     </div>
 
-                    <button
-                      onClick={handleResetCode}
-                      className="flex items-center gap-1 text-[11px] font-mono text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 transition cursor-pointer"
-                    >
-                      <RotateCcw className="w-3 h-3" />
-                      <span>Reset Starter Code</span>
-                    </button>
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setAiMentorOpen(true)}
+                        className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-[11px] font-mono font-bold transition cursor-pointer"
+                      >
+                        <Bot className="w-3.5 h-3.5 text-emerald-500" />
+                        <span>AI Mentor</span>
+                      </button>
+
+                      <button
+                        onClick={handleResetCode}
+                        className="flex items-center gap-1 text-[11px] font-mono text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 transition cursor-pointer"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>Reset Starter Code</span>
+                      </button>
+                    </div>
                   </div>
 
                   {/* Monaco Editor Container */}
@@ -810,6 +847,17 @@ export const Challenges = () => {
           </div>
         </div>
       )}
+
+      {/* Socratic AI Mentor Drawer */}
+      <AIMentorDrawer
+        isOpen={aiMentorOpen}
+        onClose={() => setAiMentorOpen(false)}
+        challengeTitle={activeChallenge?.title || 'Coding Challenge'}
+        challengeDescription={activeChallenge?.description || activeChallenge?.mission || ''}
+        code={code}
+        language={selectedLang.label}
+        recentError={submissionResult?.error || (submissionResult?.testResults?.find(t => !t.passed)?.error) || ''}
+      />
     </div>
   );
 };

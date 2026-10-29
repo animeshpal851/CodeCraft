@@ -34,8 +34,8 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['student', 'teacher', 'admin'],
-      default: 'student',
+      enum: ['user', 'student', 'admin'],
+      default: 'user',
     },
     isActive: {
       type: Boolean,
@@ -61,34 +61,6 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
-    // Teacher & Faculty Specific Fields
-    isApproved: {
-      type: Boolean,
-      default: true, // Default true for students & admins; for teachers set based on approval flow
-    },
-    department: {
-      type: String,
-      trim: true,
-      default: '',
-    },
-    facultyId: {
-      type: String,
-      trim: true,
-      default: '',
-    },
-    assignedSections: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Section',
-      },
-    ],
-    // Student Academic Enrollment
-    enrolledSections: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Section',
-      },
-    ],
     // First-Login / Returning-User Tracking Fields
     isFirstLogin: {
       type: Boolean,
@@ -110,11 +82,11 @@ const userSchema = new mongoose.Schema(
     // Educational & Language Progress Fields
     selectedLanguages: {
       type: [String],
-      default: ['Python', 'Java', 'C++', 'C'],
+      default: ['Python', 'Java', 'C++', 'C', 'C#'],
     },
     currentLanguage: {
       type: String,
-      enum: ['Python', 'Java', 'C++', 'C'],
+      enum: ['Python', 'Java', 'C++', 'C', 'C#'],
       default: 'Python',
     },
     selectedLevel: {
@@ -188,6 +160,7 @@ const userSchema = new mongoose.Schema(
         Java: { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0 },
         'C++': { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0 },
         C: { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0 },
+        'C#': { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0 },
       }),
     },
     lastActivity: {

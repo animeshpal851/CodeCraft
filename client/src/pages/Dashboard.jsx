@@ -26,7 +26,9 @@ import {
   Eye,
   Timer,
   Brain,
+  Bot,
 } from 'lucide-react';
+import { AIMentorDrawer } from '../components/AIMentorDrawer';
 
 export const Dashboard = () => {
   const { user, completeFirstLogin } = useAuth();
@@ -34,9 +36,10 @@ export const Dashboard = () => {
   const [analytics, setAnalytics] = useState(null);
   const [roadmapData, setRoadmapData] = useState(null);
   const [questions, setQuestions] = useState([]);
-  const [selectedLanguage] = useState('Python');
+  const [selectedLanguage, setSelectedLanguage] = useState(user?.currentLanguage || 'Python');
   const [challengeStats, setChallengeStats] = useState(null);
   const [dailyChallenge, setDailyChallenge] = useState(null);
+  const [aiMentorOpen, setAiMentorOpen] = useState(false);
 
   // Determine whether this session is the user's first login
   const [isFirstTimeUser] = useState(() => {
@@ -232,7 +235,7 @@ export const Dashboard = () => {
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <span className="text-xs font-mono font-medium text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                  Student Dashboard
+                  Developer Dashboard
                 </span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-neutral-100">
@@ -250,8 +253,18 @@ export const Dashboard = () => {
               {/* Active Track Badge */}
               <div className="flex items-center gap-2 px-3 py-1.5 bg-neutral-100 dark:bg-[#12141c] rounded-xl border border-neutral-200 dark:border-[#222634] text-xs font-mono font-medium text-neutral-700 dark:text-neutral-300">
                 <Globe className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>Track: <strong className="text-emerald-600 dark:text-emerald-400">Python 3</strong></span>
+                <span>Track: <strong className="text-emerald-600 dark:text-emerald-400">{user?.currentLanguage || selectedLanguage || 'Python'}</strong></span>
               </div>
+
+              {/* AI Mentor Quick Entry */}
+              <button
+                type="button"
+                onClick={() => setAiMentorOpen(true)}
+                className="px-3.5 py-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 font-semibold text-xs transition flex items-center gap-1.5 cursor-pointer"
+              >
+                <Bot className="w-4 h-4 text-emerald-500" />
+                <span>Ask AI Mentor</span>
+              </button>
 
               <Link
                 to={nextQuestion ? `/quest/${nextQuestion._id}` : '/roadmap'}
@@ -755,6 +768,16 @@ export const Dashboard = () => {
           </div>
         </div>
       </div>
+
+      <AIMentorDrawer
+        isOpen={aiMentorOpen}
+        onClose={() => setAiMentorOpen(false)}
+        challengeTitle="Personal Learning & Exploration"
+        challengeDescription="Ask your AI Mentor about any programming concept, data structure, algorithm, or syntax in Python, Java, C, C++, or C#."
+        code=""
+        language={user?.currentLanguage || selectedLanguage || 'Python'}
+        recentError=""
+      />
     </div>
   );
 };

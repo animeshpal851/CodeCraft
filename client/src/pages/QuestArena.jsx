@@ -25,11 +25,25 @@ import {
   Flame,
   Sparkles,
   Gamepad2,
+  Bot,
 } from 'lucide-react';
+import { AIMentorDrawer } from '../components/AIMentorDrawer';
 
 const LANGUAGE_OPTIONS = [
   { label: 'Python 3', value: 'python', judge0Id: 71, monaco: 'python' },
+  { label: 'Java', value: 'java', judge0Id: 62, monaco: 'java' },
+  { label: 'C', value: 'c', judge0Id: 50, monaco: 'c' },
+  { label: 'C++', value: 'cpp', judge0Id: 54, monaco: 'cpp' },
+  { label: 'C#', value: 'csharp', judge0Id: 51, monaco: 'csharp' },
 ];
+
+const STARTER_TEMPLATES = {
+  python: `# Write your Python 3 solution here\ndef solve():\n    pass\n`,
+  java: `import java.util.*;\n\npublic class Solution {\n    public static void main(String[] args) {\n        Scanner scanner = new Scanner(System.in);\n        // Write your Java solution here\n    }\n}\n`,
+  c: `#include <stdio.h>\n\nint main() {\n    // Write your C solution here\n    return 0;\n}\n`,
+  cpp: `#include <iostream>\n#include <vector>\n#include <string>\nusing namespace std;\n\nint main() {\n    // Write your C++ solution here\n    return 0;\n}\n`,
+  csharp: `using System;\n\npublic class Solution {\n    public static void Main(string[] args) {\n        // Write your C# solution here\n    }\n}\n`,
+};
 
 export const QuestArena = () => {
   const { id } = useParams();
@@ -47,6 +61,7 @@ export const QuestArena = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [executionResult, setExecutionResult] = useState(null);
   const [activeTab, setActiveTab] = useState('problem'); // 'problem', 'hints', 'tests'
+  const [aiMentorOpen, setAiMentorOpen] = useState(false);
 
   // Progressive Hints state
   // 0: No hints used (100 pts)
@@ -145,11 +160,11 @@ export const QuestArena = () => {
 
         // Auto select language based on user preference if available
         const preferredLangName = user?.currentLanguage?.toLowerCase() || 'python';
-        const matched = LANGUAGE_OPTIONS.find((l) => l.value === preferredLangName) || LANGUAGE_OPTIONS[0];
+        const matched = LANGUAGE_OPTIONS.find((l) => l.value === preferredLangName || l.label.toLowerCase() === preferredLangName) || LANGUAGE_OPTIONS[0];
         setSelectedLanguage(matched);
 
-        // Code editor starts completely empty: students construct solutions from scratch
-        setCode('');
+        const initialCode = q.starterTemplates?.[matched.value] || STARTER_TEMPLATES[matched.value] || '';
+        setCode(initialCode);
       }
     } catch (err) {
       console.error('Failed to load question:', err);
@@ -161,11 +176,15 @@ export const QuestArena = () => {
   const handleLanguageChange = (langValue) => {
     const opt = LANGUAGE_OPTIONS.find((o) => o.value === langValue) || LANGUAGE_OPTIONS[0];
     setSelectedLanguage(opt);
+    const starter = question?.starterTemplates?.[opt.value] || STARTER_TEMPLATES[opt.value] || '';
+    setCode(starter);
+    setExecutionResult(null);
   };
 
-  // Reset clears editor to empty state
+  // Reset clears editor to starter template state
   const handleResetCode = () => {
-    setCode('');
+    const starter = question?.starterTemplates?.[selectedLanguage.value] || STARTER_TEMPLATES[selectedLanguage.value] || '';
+    setCode(starter);
   };
 
   // Run visible test cases without saving official submission
@@ -727,24 +746,43 @@ export const QuestArena = () => {
           {/* Editor Header: Language selector, Reset, Run, Submit */}
           <div className="shrink-0 p-2.5 bg-neutral-100 dark:bg-[#12141c] border-b border-neutral-200 dark:border-[#222634] flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              {/* Language Indicator Badge (Locked to Python 3) */}
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-mono font-bold">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                <span>Python 3</span>
+              {/* 5-Language Dropdown Selector */}
+              <div className="relative">
+                <select
+                  value={selectedLanguage.value}
+                  onChange={(e) => handleLanguageChange(e.target.value)}
+                  className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-mono font-bold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer"
+                >
+                  {LANGUAGE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value} className="bg-white dark:bg-[#12141c] text-neutral-900 dark:text-neutral-100 font-mono">
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <button
                 type="button"
                 onClick={handleResetCode}
-                className="p-1.5 rounded-lg text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition"
+                className="p-1.5 rounded-lg text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer"
                 title="Reset to Starter Template"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
             </div>
 
-            {/* Run & Submit Action Buttons */}
+            {/* Run, Submit & AI Mentor Action Buttons */}
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setAiMentorOpen(true)}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 transition cursor-pointer"
+                title="Open AI Mentor"
+              >
+                <Bot className="w-3.5 h-3.5 text-emerald-500" />
+                <span className="hidden sm:inline">AI Mentor</span>
+              </button>
+
               <button
                 type="button"
                 onClick={handleRunCode}
@@ -796,6 +834,17 @@ export const QuestArena = () => {
           </div>
         </div>
       </div>
+
+      {/* Socratic AI Mentor Drawer */}
+      <AIMentorDrawer
+        isOpen={aiMentorOpen}
+        onClose={() => setAiMentorOpen(false)}
+        challengeTitle={question?.title || 'Coding Problem'}
+        challengeDescription={question?.description || question?.story || ''}
+        code={code}
+        language={selectedLanguage.label}
+        recentError={executionResult?.error || (executionResult?.testResults?.find(t => !t.passed)?.error) || ''}
+      />
     </div>
   );
 };
