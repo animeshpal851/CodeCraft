@@ -3,7 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { Navbar } from './components/Navbar';
-import { ProtectedRoute, AdminRoute } from './components/ProtectedRoute';
+import { ProtectedRoute, TeacherRoute, AdminRoute } from './components/ProtectedRoute';
 
 // Public & Landing Pages
 import { WelcomeLanding } from './pages/WelcomeLanding';
@@ -28,6 +28,7 @@ import { UnderstandThenSolveArena } from './pages/UnderstandThenSolveArena';
 import { ChooseLanguage } from './pages/ChooseLanguage';
 import { Profile } from './pages/Profile';
 import { Admin } from './pages/Admin';
+import { TeacherDashboard } from './pages/TeacherDashboard';
 
 // Legacy / Extended Feature Pages
 import { DailyStreak } from './pages/DailyStreak';
@@ -239,6 +240,24 @@ export function App() {
                     <ProtectedRoute>
                       <HallOfCoders />
                     </ProtectedRoute>
+                  }
+                />
+
+                {/* Teacher Faculty Routes */}
+                <Route
+                  path="/teacher"
+                  element={
+                    <TeacherRoute>
+                      <TeacherDashboard />
+                    </TeacherRoute>
+                  }
+                />
+                <Route
+                  path="/teacher/dashboard"
+                  element={
+                    <TeacherRoute>
+                      <TeacherDashboard />
+                    </TeacherRoute>
                   }
                 />
 

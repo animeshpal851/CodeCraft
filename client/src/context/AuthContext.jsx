@@ -18,7 +18,6 @@ const isTokenExpired = (tok) => {
     );
     const decoded = JSON.parse(jsonPayload);
     if (!decoded.exp) return false;
-    // Expired if current time (in ms) is past expiration (in sec * 1000)
     return Date.now() >= decoded.exp * 1000;
   } catch (e) {
     return true;
@@ -82,9 +81,8 @@ export const AuthProvider = ({ children }) => {
     return () => window.removeEventListener('codecraft_auth_expired', handleAuthExpired);
   }, []);
 
-  const login = async (identifier, password) => {
-    // identifier can be email or username or an object
-    const payload = typeof identifier === 'object' ? identifier : { email: identifier, password };
+  const login = async (identifier, password, rememberMe = false) => {
+    const payload = typeof identifier === 'object' ? identifier : { email: identifier, password, rememberMe };
     const res = await authAPI.login(payload);
     if (res.data.success) {
       const { token: newToken, user: userData } = res.data;
@@ -92,29 +90,55 @@ export const AuthProvider = ({ children }) => {
       setUser(userData);
       localStorage.setItem('codecraft_token', newToken);
       localStorage.setItem('codecraft_user', JSON.stringify(userData));
-      return { success: true, user: userData };
+      return { success: true, user: userData, role: userData.role };
     }
     return { success: false, message: res.data.message || 'Login failed' };
   };
 
   const register = async (formData) => {
-    const res = await authAPI.register(formData);
+    const res = await authAPI.signup(formData);
     if (res.data.success) {
-      const { token: newToken, user: userData } = res.data;
-      setToken(newToken);
-      setUser(userData);
-      localStorage.setItem('codecraft_token', newToken);
-      localStorage.setItem('codecraft_user', JSON.stringify(userData));
-      return { success: true, user: userData };
+      const { token: newToken, user: userData, devVerificationOtp, verificationRequired } = res.data;
+      if (newToken) {
+        setToken(newToken);
+        localStorage.setItem('codecraft_token', newToken);
+      }
+      if (userData) {
+        setUser(userData);
+        localStorage.setItem('codecraft_user', JSON.stringify(userData));
+      }
+      return {
+        success: true,
+        user: userData,
+        devVerificationOtp,
+        verificationRequired,
+      };
     }
     return { success: false, message: res.data.message || 'Registration failed' };
   };
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      await authAPI.logout();
+    } catch (e) {
+      // Ignore network errors on logout
+    }
     setToken(null);
     setUser(null);
     localStorage.removeItem('codecraft_token');
     localStorage.removeItem('codecraft_user');
+  };
+
+  const verifyEmail = async (email, otp) => {
+    return await authAPI.verifyEmail({ email, otp });
+  };
+
+  const forgotPassword = async (email) => {
+    return await authAPI.forgotPassword({ email });
+  };
+
+  const resetPassword = async (data) => {
+    return await authAPI.resetPassword(data);
   };
 
   const refreshUser = async () => {
@@ -179,9 +203,14 @@ export const AuthProvider = ({ children }) => {
         loading,
         isAuthenticated: Boolean(token && user),
         isAdmin: user?.role === 'admin',
+        isTeacher: user?.role === 'teacher',
+        isStudent: user?.role === 'student',
         login,
         register,
         logout,
+        verifyEmail,
+        forgotPassword,
+        resetPassword,
         refreshUser,
         updateUserStats,
         completeFirstLogin,

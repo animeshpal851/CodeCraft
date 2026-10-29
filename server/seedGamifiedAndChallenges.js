@@ -11,9 +11,9 @@ async function seedGamifiedAndChallenges() {
   console.log('🌱 Seeding Professional Challenge Mode Bank');
   console.log('====================================================');
 
-  const mongoUri = process.env.MONGO_URI || 'mongodb://localhost:27017/codecraft';
+  const mongoUri = process.env.MONGODB_URI || process.env.MONGO_URI || 'mongodb://localhost:27017/codecraft';
   if (mongoose.connection.readyState === 0) {
-    await mongoose.connect(mongoUri);
+    await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 15000 });
   }
 
   // 1. Clear legacy items to maintain a strictly professional challenge bank

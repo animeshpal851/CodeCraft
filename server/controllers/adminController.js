@@ -3,6 +3,9 @@ const Challenge = require('../models/Challenge');
 const Submission = require('../models/Submission');
 const Quest = require('../models/Quest');
 const DailyBattle = require('../models/DailyBattle');
+const Course = require('../models/Course');
+const Section = require('../models/Section');
+const { validatePasswordStrength } = require('../utils/tokenUtils');
 
 // @desc    Get admin high-level metrics
 // @route   GET /api/admin/stats
@@ -10,6 +13,10 @@ const DailyBattle = require('../models/DailyBattle');
 exports.getAdminStats = async (req, res, next) => {
   try {
     const totalUsers = await User.countDocuments();
+    const totalStudents = await User.countDocuments({ role: 'student' });
+    const totalTeachers = await User.countDocuments({ role: 'teacher' });
+    const totalCourses = await Course.countDocuments();
+    const totalSections = await Section.countDocuments();
     const totalChallenges = await Challenge.countDocuments();
     const totalQuests = await Quest.countDocuments();
     const totalDailyBattles = await DailyBattle.countDocuments();
@@ -28,6 +35,10 @@ exports.getAdminStats = async (req, res, next) => {
       success: true,
       stats: {
         totalUsers,
+        totalStudents,
+        totalTeachers,
+        totalCourses,
+        totalSections,
         totalChallenges,
         totalQuests,
         totalDailyBattles,
@@ -49,21 +60,24 @@ exports.getAdminStats = async (req, res, next) => {
 exports.getAllUsers = async (req, res, next) => {
   try {
     const users = await User.find()
-      .select('name email role xp coins level title streak solvedChallenges achievements createdAt')
+      .select('fullName username email role isActive isVerified isApproved department facultyId xp coins level streak createdAt')
       .sort({ createdAt: -1 });
 
     const formattedUsers = users.map((u) => ({
       _id: u._id,
-      name: u.name,
+      name: u.fullName || u.username,
+      username: u.username,
       email: u.email,
       role: u.role,
+      isActive: u.isActive !== false,
+      isVerified: Boolean(u.isVerified),
+      isApproved: Boolean(u.isApproved),
+      department: u.department,
+      facultyId: u.facultyId,
       xp: u.xp,
       coins: u.coins,
       level: u.level,
-      title: u.title,
-      streak: u.streak,
-      solvedCount: (u.solvedChallenges || []).length,
-      achievementsCount: (u.achievements || []).length,
+      streak: u.streak?.count || 0,
       createdAt: u.createdAt,
     }));
 
@@ -77,17 +91,49 @@ exports.getAllUsers = async (req, res, next) => {
   }
 };
 
-// @desc    Toggle user role (student <-> admin)
-// @route   PUT /api/admin/users/:id/role
+// @desc    Toggle user active status (disable/enable account & revoke access)
+// @route   PUT /api/admin/users/:id/status
 // @access  Private (Admin only)
-exports.toggleUserRole = async (req, res, next) => {
+exports.toggleUserStatus = async (req, res, next) => {
   try {
     const user = await User.findById(req.params.id);
     if (!user) {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
-    user.role = user.role === 'admin' ? 'student' : 'admin';
+    user.isActive = user.isActive === false ? true : false;
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: `User account has been ${user.isActive ? 'activated' : 'deactivated and access revoked'}.`,
+      user: {
+        _id: user._id,
+        email: user.email,
+        isActive: user.isActive,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Toggle user role (student <-> admin <-> teacher)
+// @route   PUT /api/admin/users/:id/role
+// @access  Private (Admin only)
+exports.toggleUserRole = async (req, res, next) => {
+  try {
+    const { role } = req.body;
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    if (role && ['student', 'teacher', 'admin'].includes(role)) {
+      user.role = role;
+    } else {
+      user.role = user.role === 'admin' ? 'student' : 'admin';
+    }
     await user.save();
 
     res.status(200).json({
@@ -95,10 +141,271 @@ exports.toggleUserRole = async (req, res, next) => {
       message: `User role updated to ${user.role}`,
       user: {
         _id: user._id,
-        name: user.name,
+        username: user.username,
         email: user.email,
         role: user.role,
       },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get all teachers
+// @route   GET /api/admin/teachers
+// @access  Private (Admin only)
+exports.getTeachers = async (req, res, next) => {
+  try {
+    const teachers = await User.find({ role: 'teacher' })
+      .populate('assignedSections')
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      count: teachers.length,
+      teachers,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Provision a verified teacher account by Administrator
+// @route   POST /api/admin/teachers/provision
+// @access  Private (Admin only)
+exports.provisionTeacher = async (req, res, next) => {
+  try {
+    const { fullName, email, password, department, facultyId } = req.body;
+
+    if (!email || !password || !fullName) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide full name, institutional email, and password.',
+      });
+    }
+
+    const passwordCheck = validatePasswordStrength(password);
+    if (!passwordCheck.valid) {
+      return res.status(400).json({
+        success: false,
+        message: passwordCheck.message,
+      });
+    }
+
+    const cleanEmail = email.toLowerCase().trim();
+    const existing = await User.findOne({ email: cleanEmail });
+    if (existing) {
+      return res.status(400).json({
+        success: false,
+        message: 'A user account with this email address already exists.',
+      });
+    }
+
+    // Generate clean username from email or name
+    let baseUsername = cleanEmail.split('@')[0].replace(/[^a-zA-Z0-9]/g, '');
+    let uniqueUsername = baseUsername;
+    let count = 1;
+    while (await User.findOne({ username: uniqueUsername })) {
+      uniqueUsername = `${baseUsername}${count++}`;
+    }
+
+    const teacher = await User.create({
+      fullName: fullName.trim(),
+      username: uniqueUsername,
+      email: cleanEmail,
+      password,
+      role: 'teacher',
+      isApproved: true, // Pre-approved by Admin
+      isVerified: true, // Pre-verified by Admin
+      isActive: true,
+      department: (department || 'Computer Science').trim(),
+      facultyId: (facultyId || `FAC-${Date.now().toString().slice(-4)}`).trim(),
+    });
+
+    res.status(201).json({
+      success: true,
+      message: `Faculty account for ${teacher.fullName} provisioned successfully.`,
+      teacher: teacher.toJSON(),
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Approve a pending teacher account
+// @route   PUT /api/admin/teachers/:id/approve
+// @access  Private (Admin only)
+exports.approveTeacher = async (req, res, next) => {
+  try {
+    const teacher = await User.findById(req.params.id);
+    if (!teacher || teacher.role !== 'teacher') {
+      return res.status(404).json({ success: false, message: 'Teacher account not found' });
+    }
+
+    teacher.isApproved = true;
+    teacher.isVerified = true;
+    await teacher.save();
+
+    res.status(200).json({
+      success: true,
+      message: `Teacher ${teacher.fullName || teacher.email} approved successfully.`,
+      teacher: teacher.toJSON(),
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get all university courses
+// @route   GET /api/admin/courses
+// @access  Private (Admin only)
+exports.getCourses = async (req, res, next) => {
+  try {
+    const courses = await Course.find().populate('createdBy', 'fullName email').sort({ code: 1 });
+    res.status(200).json({ success: true, courses });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Create a university course
+// @route   POST /api/admin/courses
+// @access  Private (Admin only)
+exports.createCourse = async (req, res, next) => {
+  try {
+    const { code, title, description, department } = req.body;
+    if (!code || !title) {
+      return res.status(400).json({ success: false, message: 'Course code and title are required.' });
+    }
+
+    const existing = await Course.findOne({ code: code.toUpperCase().trim() });
+    if (existing) {
+      return res.status(400).json({ success: false, message: 'A course with this code already exists.' });
+    }
+
+    const course = await Course.create({
+      code: code.toUpperCase().trim(),
+      title: title.trim(),
+      description: (description || '').trim(),
+      department: (department || 'Computer Science & Applications').trim(),
+      createdBy: req.user._id,
+    });
+
+    res.status(201).json({ success: true, message: 'Course created successfully.', course });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get all sections
+// @route   GET /api/admin/sections
+// @access  Private (Admin only)
+exports.getSections = async (req, res, next) => {
+  try {
+    const sections = await Section.find()
+      .populate('course', 'code title department')
+      .populate('instructor', 'fullName email department facultyId')
+      .populate('students', 'fullName username email xp level')
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({ success: true, sections });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Create a course section
+// @route   POST /api/admin/sections
+// @access  Private (Admin only)
+exports.createSection = async (req, res, next) => {
+  try {
+    const { name, courseId, instructorId, term } = req.body;
+    if (!name || !courseId) {
+      return res.status(400).json({ success: false, message: 'Section name and course ID are required.' });
+    }
+
+    const section = await Section.create({
+      name: name.trim(),
+      course: courseId,
+      instructor: instructorId || null,
+      term: (term || 'Academic Year 2026-2027').trim(),
+      students: [],
+    });
+
+    if (instructorId) {
+      await User.findByIdAndUpdate(instructorId, { $addToSet: { assignedSections: section._id } });
+    }
+
+    res.status(201).json({ success: true, message: 'Section created successfully.', section });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Assign teacher to section
+// @route   POST /api/admin/sections/:id/assign-teacher
+// @access  Private (Admin only)
+exports.assignTeacherToSection = async (req, res, next) => {
+  try {
+    const { teacherId } = req.body;
+    const section = await Section.findById(req.params.id);
+    if (!section) return res.status(404).json({ success: false, message: 'Section not found' });
+
+    const teacher = await User.findById(teacherId);
+    if (!teacher || teacher.role !== 'teacher') {
+      return res.status(400).json({ success: false, message: 'Target user is not a registered teacher.' });
+    }
+
+    // Remove previous instructor link if any
+    if (section.instructor) {
+      await User.findByIdAndUpdate(section.instructor, { $pull: { assignedSections: section._id } });
+    }
+
+    section.instructor = teacherId;
+    await section.save();
+
+    await User.findByIdAndUpdate(teacherId, { $addToSet: { assignedSections: section._id } });
+
+    res.status(200).json({
+      success: true,
+      message: `Assigned teacher ${teacher.fullName} to section ${section.name}.`,
+      section,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Enroll students into a section
+// @route   POST /api/admin/sections/:id/enroll
+// @access  Private (Admin only)
+exports.enrollStudentsToSection = async (req, res, next) => {
+  try {
+    const { studentIds } = req.body; // Array of student user IDs
+    if (!Array.isArray(studentIds) || studentIds.length === 0) {
+      return res.status(400).json({ success: false, message: 'Provide an array of student IDs to enroll.' });
+    }
+
+    const section = await Section.findById(req.params.id);
+    if (!section) return res.status(404).json({ success: false, message: 'Section not found' });
+
+    // Validate students
+    const validStudents = await User.find({ _id: { $in: studentIds }, role: 'student' });
+    const validIds = validStudents.map((s) => s._id);
+
+    section.students = [...new Set([...section.students.map((id) => id.toString()), ...validIds.map((id) => id.toString())])];
+    await section.save();
+
+    // Update students enrolledSections
+    await User.updateMany(
+      { _id: { $in: validIds } },
+      { $addToSet: { enrolledSections: section._id } }
+    );
+
+    res.status(200).json({
+      success: true,
+      message: `Enrolled ${validIds.length} students into section ${section.name}.`,
+      section,
     });
   } catch (error) {
     next(error);
@@ -115,7 +422,7 @@ exports.getAllSubmissions = async (req, res, next) => {
 
     const total = await Submission.countDocuments();
     const submissions = await Submission.find()
-      .populate('userId', 'name email')
+      .populate('userId', 'fullName username email')
       .populate('challengeId', 'title difficulty isBoss problemId')
       .sort({ createdAt: -1 })
       .skip(skip)

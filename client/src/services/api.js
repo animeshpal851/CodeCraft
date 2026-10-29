@@ -11,6 +11,7 @@ const getApiBaseUrl = () => {
 
 const API = axios.create({
   baseURL: getApiBaseUrl(),
+  withCredentials: true, // Send and receive HttpOnly session cookies
   headers: {
     'Content-Type': 'application/json',
   },
@@ -45,9 +46,31 @@ API.interceptors.response.use(
 
 export const authAPI = {
   register: (data) => API.post('/auth/register', data),
+  signup: (data) => API.post('/auth/signup', data),
   login: (data) => API.post('/auth/login', data),
+  logout: () => API.post('/auth/logout'),
+  forgotPassword: (data) => API.post('/auth/forgot-password', data),
+  resetPassword: (data) => API.post('/auth/reset-password', data),
+  verifyEmail: (data) => API.post('/auth/verify-email', data),
+  resendVerification: (data) => API.post('/auth/resend-verification', data),
   getMe: () => API.get('/auth/me'),
   completeFirstLogin: () => API.post('/auth/complete-first-login'),
+};
+
+export const teacherAPI = {
+  getDashboard: () => API.get('/teacher/dashboard'),
+  getSections: () => API.get('/teacher/sections'),
+  getSection: (id) => API.get(`/teacher/sections/${id}`),
+  createAssignment: (data) => API.post('/teacher/assignments', data),
+  getAssignments: () => API.get('/teacher/assignments'),
+  getAssignmentSubmissions: (id) => API.get(`/teacher/assignments/${id}/submissions`),
+  gradeSubmission: (id, data) => API.put(`/teacher/submissions/${id}/grade`, data),
+};
+
+export const studentAPI = {
+  getSections: () => API.get('/student/sections'),
+  getAssignments: () => API.get('/student/assignments'),
+  submitAssignment: (id, data) => API.post(`/student/assignments/${id}/submit`, data),
 };
 
 export const challengesAPI = {
@@ -124,7 +147,17 @@ export const missionsAPI = {
 export const adminAPI = {
   getStats: () => API.get('/admin/stats'),
   getUsers: () => API.get('/admin/users'),
-  toggleRole: (id) => API.put(`/admin/users/${id}/role`),
+  toggleStatus: (id) => API.put(`/admin/users/${id}/status`),
+  toggleRole: (id, role) => API.put(`/admin/users/${id}/role`, { role }),
+  getTeachers: () => API.get('/admin/teachers'),
+  provisionTeacher: (data) => API.post('/admin/teachers/provision', data),
+  approveTeacher: (id) => API.put(`/admin/teachers/${id}/approve`),
+  getCourses: () => API.get('/admin/courses'),
+  createCourse: (data) => API.post('/admin/courses', data),
+  getSections: () => API.get('/admin/sections'),
+  createSection: (data) => API.post('/admin/sections', data),
+  assignTeacher: (sectionId, teacherId) => API.post(`/admin/sections/${sectionId}/assign-teacher`, { teacherId }),
+  enrollStudents: (sectionId, studentIds) => API.post(`/admin/sections/${sectionId}/enroll`, { studentIds }),
   getSubmissions: (params) => API.get('/admin/submissions', { params }),
   createQuest: (data) => API.post('/admin/quests', data),
   deleteQuest: (id) => API.delete(`/admin/quests/${id}`),

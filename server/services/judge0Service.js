@@ -155,7 +155,7 @@ async function executeWithLocalSandbox(sourceCode, rawLang, input, expectedOutpu
         const filePath = path.join(tempDir, `${uniqueId}.py`);
         fs.writeFileSync(filePath, wrappedCode, 'utf8');
         cleanupFiles.push(filePath);
-        cmd = 'python';
+        cmd = process.env.PYTHON_CMD || (process.platform === 'win32' ? 'python' : 'python3');
         args = [filePath];
       } else if (language === 'javascript') {
         const filePath = path.join(tempDir, `${uniqueId}.js`);
@@ -427,7 +427,8 @@ async function executeWithLocalSandbox(sourceCode, rawLang, input, expectedOutpu
  */
 async function runSingleTestCase(sourceCode, languageId, input, expectedOutput) {
   const shouldUseJudge0 = Boolean(
-    process.env.JUDGE0_API_KEY && process.env.JUDGE0_API_KEY.trim() !== ''
+    (process.env.JUDGE0_API_KEY && process.env.JUDGE0_API_KEY.trim() !== '') ||
+    process.env.USE_JUDGE0 === 'true'
   );
 
   const numLangId = getLanguageId(languageId);

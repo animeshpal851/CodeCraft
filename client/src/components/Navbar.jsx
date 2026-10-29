@@ -216,6 +216,26 @@ export const Navbar = () => {
                     </span>
                   </div>
 
+                  {(user.role === 'teacher' || user.role === 'admin') && (
+                    <Link
+                      to="/teacher"
+                      onClick={() => setUserDropdownOpen(false)}
+                      className="flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:bg-neutral-50 dark:hover:bg-[#1a1d28] transition"
+                    >
+                      <span>Faculty Portal</span>
+                    </Link>
+                  )}
+
+                  {user.role === 'admin' && (
+                    <Link
+                      to="/admin"
+                      onClick={() => setUserDropdownOpen(false)}
+                      className="flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-purple-600 dark:text-purple-400 hover:bg-neutral-50 dark:hover:bg-[#1a1d28] transition"
+                    >
+                      <span>Admin Console</span>
+                    </Link>
+                  )}
+
                   <Link
                     to="/profile"
                     onClick={() => setUserDropdownOpen(false)}

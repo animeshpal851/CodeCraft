@@ -25,8 +25,8 @@ async function runTests() {
   console.log('🐍 Testing CodeCraft Phase-1 50% End-to-End Flow');
   console.log('====================================================');
 
-  const mongoUri = process.env.MONGO_URI || 'mongodb://localhost:27017/codecraft';
-  await mongoose.connect(mongoUri);
+  const mongoUri = process.env.MONGODB_URI || process.env.MONGO_URI || 'mongodb://localhost:27017/codecraft';
+  await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 15000 });
 
   const server = http.createServer(app);
   await new Promise((resolve) => server.listen(5097, resolve));

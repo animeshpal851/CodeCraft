@@ -22,8 +22,8 @@ async function runTests() {
   console.log('🎮 Testing Gamified Questions & Challenge Mode Flow');
   console.log('====================================================');
 
-  const mongoUri = process.env.MONGO_URI || 'mongodb://localhost:27017/codecraft';
-  await mongoose.connect(mongoUri);
+  const mongoUri = process.env.MONGODB_URI || process.env.MONGO_URI || 'mongodb://localhost:27017/codecraft';
+  await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 15000 });
 
   const server = http.createServer(app);
   await new Promise((resolve) => server.listen(5098, resolve));

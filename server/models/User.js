@@ -11,6 +11,11 @@ const userSchema = new mongoose.Schema(
       minlength: [3, 'Username must be at least 3 characters'],
       maxlength: [30, 'Username cannot be more than 30 characters'],
     },
+    fullName: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     email: {
       type: String,
       required: [true, 'Please provide an email address'],
@@ -29,9 +34,61 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['student', 'admin'],
+      enum: ['student', 'teacher', 'admin'],
       default: 'student',
     },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+    isVerified: {
+      type: Boolean,
+      default: false,
+    },
+    emailVerificationToken: {
+      type: String,
+      default: null,
+    },
+    emailVerificationExpires: {
+      type: Date,
+      default: null,
+    },
+    resetPasswordToken: {
+      type: String,
+      default: null,
+    },
+    resetPasswordExpires: {
+      type: Date,
+      default: null,
+    },
+    // Teacher & Faculty Specific Fields
+    isApproved: {
+      type: Boolean,
+      default: true, // Default true for students & admins; for teachers set based on approval flow
+    },
+    department: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    facultyId: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    assignedSections: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Section',
+      },
+    ],
+    // Student Academic Enrollment
+    enrolledSections: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Section',
+      },
+    ],
     // First-Login / Returning-User Tracking Fields
     isFirstLogin: {
       type: Boolean,
@@ -296,10 +353,14 @@ userSchema.methods.matchPassword = async function (enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
 };
 
-// Exclude password in JSON responses & attach levelTitle
+// Exclude sensitive fields in JSON responses & attach levelTitle
 userSchema.methods.toJSON = function () {
   const obj = this.toObject();
   delete obj.password;
+  delete obj.resetPasswordToken;
+  delete obj.resetPasswordExpires;
+  delete obj.emailVerificationToken;
+  delete obj.emailVerificationExpires;
   obj.levelTitle = this.getLevelTitle ? this.getLevelTitle() : 'Code Rookie';
   return obj;
 };
