@@ -109,6 +109,8 @@ export const usersAPI = {
   updateLanguage: (language) => API.put('/users/language', { language }),
   getLanguageProgress: () => API.get('/users/language-progress'),
   saveOnboarding: (data) => API.put('/users/onboarding', data),
+  updateSkillLevel: (level) => API.put('/users/skill-level', { level }),
+  getProgression: () => API.get('/users/progression'),
 };
 
 export const questionsAPI = {
@@ -118,6 +120,7 @@ export const questionsAPI = {
 };
 
 export const roadmapAPI = {
+  getOverview: () => API.get('/roadmap/overview'),
   get: (language) => API.get(`/roadmap${language ? `/${encodeURIComponent(language)}` : ''}`),
   getTopic: (topicId, language) => API.get(`/roadmap/topic/${topicId}`, { params: { language } }),
   submitQuickCheck: (topicId, data) => API.post(`/roadmap/topic/${topicId}/quick-check`, data),

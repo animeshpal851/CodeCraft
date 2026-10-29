@@ -245,6 +245,13 @@ exports.submitSolution = async (req, res, next) => {
       }
     }
 
+    const resolvedLangName = (typeof languageId === 'string' && isNaN(languageId))
+      ? languageId
+      : (language || 'Python');
+
+    const progressionService = require('../services/progressionService');
+    let progressionResult = null;
+
     if (harnessResult.success && !isRunOnly) {
       if (!alreadyCompleted) {
         isFirstSolve = true;
@@ -269,10 +276,12 @@ exports.submitSolution = async (req, res, next) => {
 
         user.completedQuests.push(problem._id);
 
-        // Check if DSA should be unlocked (5 questions solved or >= 70% of fundamentals)
-        if (user.questionsSolved >= 5) {
-          user.dsaUnlocked = true;
-        }
+        // Record genuine verified completion in skill progression system
+        progressionResult = await progressionService.recordQuestionCompletion(
+          user,
+          problem,
+          resolvedLangName
+        );
 
         // Level-up formula
         const newLevel = Math.floor(user.xp / 100) + 1;
@@ -389,6 +398,8 @@ exports.submitSolution = async (req, res, next) => {
       totalXp: user.xp || 0,
       totalCoins: user.coins || 0,
       submissionId: submission ? submission._id : null,
+      progression: progressionResult?.qualifyingProgress || progressionService.calculateQualifyingProgress(user),
+      newlyUnlockedDSA: Boolean(progressionResult?.newlyUnlockedDSA),
     });
   } catch (error) {
     next(error);

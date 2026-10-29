@@ -296,6 +296,7 @@ exports.getUserAchievements = async (req, res, next) => {
 exports.saveOnboarding = async (req, res, next) => {
   try {
     const { language, level } = req.body;
+    const progressionService = require('../services/progressionService');
     const user = await User.findById(req.user.id || req.user._id);
     if (!user) {
       return res.status(404).json({ success: false, message: 'User not found' });
@@ -304,17 +305,90 @@ exports.saveOnboarding = async (req, res, next) => {
     const selectedLang = language || 'Python';
     user.currentLanguage = selectedLang;
     user.preferredLanguage = selectedLang;
-    if (level) {
-      user.selectedLevel = level;
-    }
+
+    const validLevels = ['Beginner', 'Intermediate', 'Advanced'];
+    const chosenLevel = validLevels.includes(level) ? level : 'Beginner';
+    user.selectedLevel = chosenLevel;
+    user.onboardingCompleted = true;
     user.isFirstLogin = false;
 
+    // Check if user already satisfies unlock requirements for this level
+    const qual = progressionService.calculateQualifyingProgress(user);
+    if (qual.isSatisfied) {
+      user.dsaUnlocked = true;
+    }
+
     await user.save();
+    const progressionState = await progressionService.getFullProgressionState(user);
 
     res.status(200).json({
       success: true,
       message: 'Onboarding completed successfully',
       user: user.toJSON(),
+      progression: progressionState,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Update user's skill level (Beginner, Intermediate, Advanced)
+// @route   PUT /api/users/skill-level
+// @access  Private
+exports.updateSkillLevel = async (req, res, next) => {
+  try {
+    const { level } = req.body;
+    const validLevels = ['Beginner', 'Intermediate', 'Advanced'];
+    if (!validLevels.includes(level)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid skill level. Choose from Beginner, Intermediate, or Advanced.',
+      });
+    }
+
+    const progressionService = require('../services/progressionService');
+    const user = await User.findById(req.user.id || req.user._id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    user.selectedLevel = level;
+    const qual = progressionService.calculateQualifyingProgress(user);
+    user.dsaUnlocked = qual.isSatisfied;
+
+    if (!user.gatedModes) user.gatedModes = new Map();
+    user.gatedModes.set('dsa', qual.isSatisfied);
+    user.gatedModes.set('hardChallenges', qual.isSatisfied);
+
+    await user.save();
+    const progressionState = await progressionService.getFullProgressionState(user);
+
+    res.status(200).json({
+      success: true,
+      message: `Skill level updated to ${level}`,
+      progression: progressionState,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get user's full skill progression & DSA unlock state
+// @route   GET /api/users/progression
+// @access  Private
+exports.getProgression = async (req, res, next) => {
+  try {
+    const progressionService = require('../services/progressionService');
+    const user = await User.findById(req.user.id || req.user._id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    const progressionState = await progressionService.getFullProgressionState(user);
+
+    res.status(200).json({
+      success: true,
+      progression: progressionState,
     });
   } catch (error) {
     next(error);

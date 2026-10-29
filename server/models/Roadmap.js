@@ -28,6 +28,7 @@ const topicSchema = new mongoose.Schema(
       java: { type: String, default: '' },
       cpp: { type: String, default: '' },
       c: { type: String, default: '' },
+      csharp: { type: String, default: '' },
     },
     exampleCode: {
       type: String,
@@ -117,7 +118,7 @@ const roadmapSchema = new mongoose.Schema(
     language: {
       type: String,
       required: true,
-      enum: ['Python', 'Java', 'C++', 'C'],
+      enum: ['Python', 'Java', 'C++', 'C', 'C#'],
       unique: true,
     },
     stages: [stageSchema],

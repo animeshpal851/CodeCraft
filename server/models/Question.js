@@ -168,6 +168,7 @@ const questionSchema = new mongoose.Schema(
       java: { type: String, default: '' },
       cpp: { type: String, default: '' },
       c: { type: String, default: '' },
+      csharp: { type: String, default: '' },
     },
     testCases: [testCaseSchema],
     hints: [hintSchema],

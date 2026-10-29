@@ -199,17 +199,17 @@ export const Dashboard = () => {
               </p>
             </div>
 
-            {/* Card 3: Current Starting Point */}
+            {/* Card 3: Four Language Tracks */}
             <div className="p-4 rounded-2xl bg-white/80 dark:bg-[#151722]/80 border border-neutral-200 dark:border-[#222634] space-y-2">
               <div className="flex items-center justify-between text-neutral-500 text-xs font-medium">
-                <span>Current Starting Point</span>
-                <Zap className="w-4 h-4 text-amber-500" />
+                <span>Four Roadmaps</span>
+                <GitFork className="w-4 h-4 text-emerald-500" />
               </div>
               <div className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
-                Stage 01: Basics
+                Python, Java, C++, C#
               </div>
               <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                Solve 5 fundamentals questions to unlock DSA
+                Tailored language tracks with dedicated DSA modules
               </p>
             </div>
 
@@ -430,13 +430,15 @@ export const Dashboard = () => {
                       {dsaUnlocked ? 'UNLOCKED' : 'LOCKED'}
                     </span>
                     <span className="text-xs text-neutral-500 font-mono">
-                      {analytics?.fundamentalsSolved || 0}/5 fundamentals required
+                      {analytics?.progression
+                        ? `${analytics.progression.completedCount}/${analytics.progression.requiredCount} ${analytics.progression.requiredDifficulty} problems (${analytics.progression.selectedLevel})`
+                        : `${analytics?.fundamentalsSolved || 0}/5 fundamentals required`}
                     </span>
                   </div>
                   <p className="text-xs text-neutral-500 mt-1.5">
                     {dsaUnlocked
                       ? 'Data Structures & Algorithms curriculum unlocked and active'
-                      : 'Solve 5 fundamentals questions to unlock Data Structures & Algorithms'}
+                      : (analytics?.progression?.promptMessage || 'Solve qualifying questions to unlock Data Structures & Algorithms')}
                   </p>
                 </div>
                 <Link

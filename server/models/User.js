@@ -94,6 +94,10 @@ const userSchema = new mongoose.Schema(
       enum: ['Beginner', 'Intermediate', 'Advanced'],
       default: 'Beginner',
     },
+    onboardingCompleted: {
+      type: Boolean,
+      default: false,
+    },
     completedQuickChecks: {
       type: [String],
       default: [],
@@ -146,6 +150,26 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    unlockedDsaLanguages: {
+      type: [String],
+      default: [],
+    },
+    gatedModes: {
+      type: Map,
+      of: Boolean,
+      default: () => ({
+        dsa: false,
+        hardChallenges: false,
+      }),
+    },
+    completedQuestions: [
+      {
+        questionId: { type: mongoose.Schema.Types.ObjectId, ref: 'Question' },
+        difficulty: { type: String, enum: ['Easy', 'Medium', 'Hard'] },
+        language: { type: String },
+        solvedAt: { type: Date, default: Date.now },
+      },
+    ],
     languageProgress: {
       type: Map,
       of: new mongoose.Schema({
@@ -154,13 +178,15 @@ const userSchema = new mongoose.Schema(
         currentTopic: { type: String, default: 'Variables' },
         totalPoints: { type: Number, default: 0 },
         completionPercentage: { type: Number, default: 0 },
+        roadmapCompleted: { type: Boolean, default: false },
+        completedAt: { type: Date, default: null },
       }, { _id: false }),
       default: () => ({
-        Python: { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0 },
-        Java: { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0 },
-        'C++': { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0 },
-        C: { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0 },
-        'C#': { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0 },
+        Python: { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0, roadmapCompleted: false },
+        Java: { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0, roadmapCompleted: false },
+        'C++': { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0, roadmapCompleted: false },
+        C: { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0, roadmapCompleted: false },
+        'C#': { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0, roadmapCompleted: false },
       }),
     },
     lastActivity: {

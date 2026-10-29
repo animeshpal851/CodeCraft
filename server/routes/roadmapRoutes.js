@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const {
+  getRoadmapOverview,
   getRoadmap,
   getTopicDetails,
   submitQuickCheck,
@@ -10,6 +11,7 @@ const {
 } = require('../controllers/roadmapController');
 const { optionalAuth, protect } = require('../middleware/auth');
 
+router.get('/overview', optionalAuth, getRoadmapOverview);
 router.get('/:language?', optionalAuth, getRoadmap);
 router.get('/topic/:topicId', optionalAuth, getTopicDetails);
 router.post('/topic/:topicId/quick-check', optionalAuth, submitQuickCheck);

@@ -39,13 +39,9 @@ exports.getUserProgress = async (req, res, next) => {
       ? Math.round((dsaSolved / dsaQuestions.length) * 100)
       : 0;
 
-    // Check DSA unlock criteria: 5 solved or 70%
-    const isDSAUnlocked = fundamentalsSolved >= 5 || fundamentalsPercentage >= 70 || user.dsaUnlocked;
-
-    if (isDSAUnlocked && !user.dsaUnlocked) {
-      user.dsaUnlocked = true;
-      await user.save();
-    }
+    const progressionService = require('../services/progressionService');
+    const progressionState = await progressionService.getFullProgressionState(user);
+    const isDSAUnlocked = Boolean(user.dsaUnlocked);
 
     // Difficulty breakdown
     const difficultyStats = {
@@ -69,8 +65,8 @@ exports.getUserProgress = async (req, res, next) => {
     const independentSolves = user.solvedIndependently || solvedSubmissions.filter((s) => !s.hintsUsed && (!s.hintLevelUsed || s.hintLevelUsed === 0)).length;
     const hintedSolves = user.solvedWithHints || solvedSubmissions.filter((s) => s.hintsUsed || s.hintLevelUsed > 0).length;
 
-    // Separate progress per language
-    const languages = ['Python', 'Java', 'C++', 'C'];
+    // Separate progress per language (All 4 primary + C)
+    const languages = ['Python', 'Java', 'C++', 'C#', 'C'];
     const languageBreakdown = {};
 
     for (const lang of languages) {
@@ -123,6 +119,7 @@ exports.getUserProgress = async (req, res, next) => {
       dsaPercentage,
       difficultyStats,
       languageBreakdown,
+      progression: progressionState,
       lastActivity: user.lastActivity || new Date(),
     });
   } catch (error) {
@@ -138,12 +135,12 @@ exports.getUserProgress = async (req, res, next) => {
 exports.setActiveLanguage = async (req, res, next) => {
   try {
     const { language } = req.body;
-    const validLanguages = ['Python', 'Java', 'C++', 'C'];
+    const validLanguages = ['Python', 'Java', 'C++', 'C#', 'C'];
 
     if (!validLanguages.includes(language)) {
       return res.status(400).json({
         success: false,
-        message: 'Invalid language. Choose from Python, Java, C++, or C.',
+        message: 'Invalid language. Choose from Python, Java, C++, C#, or C.',
       });
     }
 

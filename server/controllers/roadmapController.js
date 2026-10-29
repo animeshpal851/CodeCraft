@@ -593,12 +593,128 @@ const DEFAULT_STAGES = [
  * @route   GET /api/roadmap/:language?
  * @access  Public (Enhanced if authenticated)
  */
+/**
+ * @desc    Get landing screen overview of the four primary language roadmaps
+ * @route   GET /api/roadmap/overview
+ * @access  Public (Enhanced if authenticated)
+ */
+exports.getRoadmapOverview = async (req, res, next) => {
+  try {
+    const progressionService = require('../services/progressionService');
+    const primaryLanguages = [
+      {
+        language: 'Python',
+        title: 'Python Developer Track',
+        tagline: 'Clean syntax, dynamic typing, modular functions, OOP, and algorithms.',
+        icon: 'python',
+        badgeColor: 'emerald',
+      },
+      {
+        language: 'Java',
+        title: 'Java Developer Track',
+        tagline: 'Strong typing, JVM architecture, OOP hierarchies, Collections, and DSA.',
+        icon: 'java',
+        badgeColor: 'orange',
+      },
+      {
+        language: 'C++',
+        title: 'C++ Developer Track',
+        tagline: 'High performance, pointers, references, memory safety, STL, and algorithms.',
+        icon: 'cpp',
+        badgeColor: 'blue',
+      },
+      {
+        language: 'C#',
+        title: 'C# Developer Track',
+        tagline: '.NET runtime, type safety, properties, generics, LINQ, and algorithms.',
+        icon: 'csharp',
+        badgeColor: 'purple',
+      },
+    ];
+
+    let user = null;
+    let progressionState = null;
+    if (req.user) {
+      user = await User.findById(req.user.id || req.user._id);
+      if (user) {
+        progressionState = await progressionService.getFullProgressionState(user);
+      }
+    }
+
+    const cards = [];
+
+    for (const item of primaryLanguages) {
+      const roadmapDoc = await Roadmap.findOne({ language: item.language });
+      const stages = roadmapDoc?.stages || [];
+      const coreStages = stages.filter((s) => !s.isDSA);
+      const dsaStages = stages.filter((s) => s.isDSA);
+      const totalCoreTopics = coreStages.reduce((sum, s) => sum + (s.topics?.length || 0), 0);
+      const totalAllTopics = stages.reduce((sum, s) => sum + (s.topics?.length || 0), 0);
+
+      const langProg = user?.languageProgress?.get(item.language);
+      const completedTopics = langProg?.completedTopics?.length || 0;
+      const percentage = totalCoreTopics > 0
+        ? Math.min(100, Math.round((completedTopics / totalCoreTopics) * 100))
+        : 0;
+
+      const isRoadmapCompleted = Boolean(langProg?.roadmapCompleted) || (totalCoreTopics > 0 && completedTopics >= totalCoreTopics);
+
+      let actionText = 'Start Roadmap';
+      if (percentage === 100) {
+        actionText = 'Review Roadmap';
+      } else if (completedTopics > 0) {
+        actionText = 'Continue Learning';
+      }
+
+      const canAccessDSA = Boolean(user?.dsaUnlocked && isRoadmapCompleted);
+      let dsaLockReason = null;
+      if (!canAccessDSA) {
+        if (!user?.dsaUnlocked && !isRoadmapCompleted) {
+          dsaLockReason = `Complete ${progressionState?.remainingCount || 'qualifying'} questions AND finish ${item.language} roadmap.`;
+        } else if (!user?.dsaUnlocked) {
+          dsaLockReason = `Complete ${progressionState?.remainingCount || 'qualifying'} more ${progressionState?.requiredDifficulty || 'Easy'} questions to unlock DSA.`;
+        } else {
+          dsaLockReason = `Complete all core stages of ${item.language} roadmap to unlock dedicated DSA.`;
+        }
+      }
+
+      cards.push({
+        language: item.language,
+        title: item.title,
+        tagline: item.tagline,
+        icon: item.icon,
+        badgeColor: item.badgeColor,
+        stageCount: coreStages.length,
+        totalStages: stages.length,
+        dsaStagesCount: dsaStages.length,
+        totalTopics: totalCoreTopics,
+        totalAllTopics,
+        completedTopics,
+        percentage,
+        actionText,
+        isRoadmapCompleted,
+        canAccessDSA,
+        dsaLockReason,
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      languages: cards,
+      progression: progressionState,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 exports.getRoadmap = async (req, res, next) => {
   try {
     const rawLang = req.params.language || req.query.language || 'Python';
-    const language = rawLang.charAt(0).toUpperCase() + rawLang.slice(1).toLowerCase();
-    const validLanguages = ['Python', 'Java', 'C++', 'C'];
-    const selectedLang = validLanguages.includes(language) ? language : (validLanguages.includes(rawLang) ? rawLang : 'Python');
+    const validLanguages = ['Python', 'Java', 'C++', 'C#', 'C'];
+    const selectedLang = validLanguages.find(
+      (l) => l.toLowerCase() === String(rawLang).toLowerCase()
+    ) || 'Python';
 
     let roadmapDoc = await Roadmap.findOne({ language: selectedLang });
     const stages = (roadmapDoc && roadmapDoc.stages?.length > 0) ? roadmapDoc.stages : DEFAULT_STAGES;
@@ -609,10 +725,16 @@ exports.getRoadmap = async (req, res, next) => {
     let completedTopicsSet = new Set();
     let userPoints = 0;
     let dsaUnlocked = false;
+    let user = null;
+    let progressionState = null;
 
     if (req.user) {
-      const user = await User.findById(req.user.id || req.user._id);
+      user = await User.findById(req.user.id || req.user._id);
       if (user) {
+        const progressionService = require('../services/progressionService');
+        progressionState = await progressionService.getFullProgressionState(user);
+        dsaUnlocked = Boolean(user.dsaUnlocked);
+
         userPoints = user.totalPoints || 0;
         (user.completedQuests || []).forEach((id) => completedQuestionIds.add(id.toString()));
 
@@ -622,36 +744,49 @@ exports.getRoadmap = async (req, res, next) => {
           (langData.completedTopics || []).forEach((t) => completedTopicsSet.add(t));
         }
 
-        const fundamentalsQuestions = allQuestions.filter(
-          (q) => !q.isDSA && q.stage !== 'Data Structures' && q.stage !== 'Algorithms'
-        );
-        const fundamentalsSolved = fundamentalsQuestions.filter((q) =>
-          completedQuestionIds.has(q._id.toString())
-        ).length;
-
-        const fundamentalsPercentage = fundamentalsQuestions.length > 0
-          ? Math.round((fundamentalsSolved / fundamentalsQuestions.length) * 100)
-          : 0;
-
-        if (fundamentalsSolved >= 5 || fundamentalsPercentage >= 70 || user.dsaUnlocked) {
-          dsaUnlocked = true;
-          if (!user.dsaUnlocked) {
-            user.dsaUnlocked = true;
-            await user.save();
-          }
-        }
+        // Check if roadmap is completed and record it
+        await progressionService.checkAndRecordRoadmapCompletion(user, selectedLang);
+        await user.save();
       }
     }
+
+    // Core stages (non-DSA)
+    const coreStages = stages.filter((s) => !s.isDSA);
+    const totalCoreTopics = coreStages.reduce((sum, s) => sum + (s.topics?.length || 0), 0);
+    const completedCoreCount = coreStages.reduce((sum, s) => {
+      return sum + (s.topics || []).filter((t) => completedTopicsSet.has(t.topicId)).length;
+    }, 0);
+    const isRoadmapCompleted = totalCoreTopics > 0 && completedCoreCount >= totalCoreTopics;
+
+    // Both conditions required to access dedicated language DSA:
+    // 1. Global DSA requirement fulfilled (user.dsaUnlocked)
+    // 2. This language's core roadmap completed (isRoadmapCompleted)
+    const canAccessLanguageDSA = Boolean(dsaUnlocked && isRoadmapCompleted);
 
     let foundCurrent = false;
     let totalTopics = 0;
     let completedTopicsCount = 0;
 
     const evaluatedStages = stages.map((stage, stageIdx) => {
-      const isStageLocked = stage.isDSA && !dsaUnlocked;
+      // Stage lock logic:
+      // If DSA stage: must have BOTH dsaUnlocked AND isRoadmapCompleted
+      // If core stage: sequential unlocking based on previous topic/stage
+      const isDSAStage = Boolean(stage.isDSA);
+      const isStageLocked = isDSAStage ? !canAccessLanguageDSA : false;
+
+      let dsaLockReason = null;
+      if (isDSAStage && !canAccessLanguageDSA) {
+        if (!dsaUnlocked && !isRoadmapCompleted) {
+          dsaLockReason = `Solve ${progressionState?.remainingCount || 'qualifying'} more ${progressionState?.requiredDifficulty || 'Easy'} questions AND complete the ${selectedLang} roadmap.`;
+        } else if (!dsaUnlocked) {
+          dsaLockReason = `Solve ${progressionState?.remainingCount || 'qualifying'} more ${progressionState?.requiredDifficulty || 'Easy'} questions to unlock DSA.`;
+        } else {
+          dsaLockReason = `Complete all core stages of ${selectedLang} roadmap to unlock ${selectedLang} DSA practice.`;
+        }
+      }
 
       const topicsWithStatus = stage.topics.map((topic, topicIdx) => {
-        totalTopics++;
+        if (!isDSAStage) totalTopics++;
 
         const topicQuestions = allQuestions.filter(
           (q) =>
@@ -671,10 +806,8 @@ exports.getRoadmap = async (req, res, next) => {
           status = 'locked';
         } else if (isTopicCompleted) {
           status = 'completed';
-          completedTopicsCount++;
+          if (!isDSAStage) completedTopicsCount++;
         } else if (!foundCurrent) {
-          // Sequential unlocking logic:
-          // Stage 0, Topic 0 (intro-python) is unlocked by default!
           let prereqMet = false;
           if (stageIdx === 0 && topicIdx === 0) {
             prereqMet = true;
@@ -683,8 +816,12 @@ exports.getRoadmap = async (req, res, next) => {
             prereqMet = completedTopicsSet.has(prevTopic.topicId);
           } else if (stageIdx > 0) {
             const prevStage = stages[stageIdx - 1];
-            const lastTopicPrevStage = prevStage.topics[prevStage.topics.length - 1];
-            prereqMet = completedTopicsSet.has(lastTopicPrevStage.topicId);
+            if (prevStage.isDSA) {
+              prereqMet = canAccessLanguageDSA;
+            } else {
+              const lastTopicPrevStage = prevStage.topics[prevStage.topics.length - 1];
+              prereqMet = completedTopicsSet.has(lastTopicPrevStage.topicId);
+            }
           }
 
           if (prereqMet) {
@@ -698,7 +835,7 @@ exports.getRoadmap = async (req, res, next) => {
         }
 
         return {
-          ...topic.toObject ? topic.toObject() : topic,
+          ...(topic.toObject ? topic.toObject() : topic),
           totalQuestions: totalQ,
           solvedQuestions: solvedQ,
           status,
@@ -706,8 +843,9 @@ exports.getRoadmap = async (req, res, next) => {
       });
 
       return {
-        ...stage.toObject ? stage.toObject() : stage,
+        ...(stage.toObject ? stage.toObject() : stage),
         isLocked: isStageLocked,
+        dsaLockReason,
         topics: topicsWithStatus,
       };
     });
@@ -718,10 +856,13 @@ exports.getRoadmap = async (req, res, next) => {
       success: true,
       language: selectedLang,
       dsaUnlocked,
+      canAccessLanguageDSA,
+      isRoadmapCompleted,
       progressPercentage: overallPercentage,
       totalTopics,
       completedTopicsCount,
       stages: evaluatedStages,
+      progression: progressionState,
     });
   } catch (error) {
     next(error);
@@ -1126,7 +1267,10 @@ exports.completeTopic = async (req, res, next) => {
   try {
     const { topicId } = req.params;
     const rawLang = req.body.language || 'Python';
-    const selectedLang = ['Python', 'Java', 'C++', 'C'].includes(rawLang) ? rawLang : 'Python';
+    const validLanguages = ['Python', 'Java', 'C++', 'C#', 'C'];
+    const selectedLang = validLanguages.find(
+      (l) => l.toLowerCase() === String(rawLang).toLowerCase()
+    ) || 'Python';
 
     if (!req.user) {
       return res.status(401).json({ success: false, message: 'Authentication required' });
@@ -1143,6 +1287,7 @@ exports.completeTopic = async (req, res, next) => {
         currentTopic: topicId,
         totalPoints: 0,
         completionPercentage: 0,
+        roadmapCompleted: false,
       });
       langProg = user.languageProgress.get(selectedLang);
     }
@@ -1155,13 +1300,19 @@ exports.completeTopic = async (req, res, next) => {
       user.totalPoints = (user.totalPoints || 0) + xpAwarded;
       user.recordActivity();
       user.updateLevelFromXp();
-      user.markModified('languageProgress');
-      await user.save();
     }
+
+    // Check if roadmap is now completed and update progression
+    const progressionService = require('../services/progressionService');
+    const compResult = await progressionService.checkAndRecordRoadmapCompletion(user, selectedLang);
+
+    user.markModified('languageProgress');
+    await user.save();
 
     res.status(200).json({
       success: true,
       completedTopics: langProg.completedTopics,
+      roadmapCompleted: compResult.completed,
       xpAwarded,
       currentXp: user.xp,
       level: user.level,
@@ -1173,6 +1324,7 @@ exports.completeTopic = async (req, res, next) => {
 };
 
 module.exports = {
+  getRoadmapOverview: exports.getRoadmapOverview,
   getRoadmap: exports.getRoadmap,
   getTopicDetails: exports.getTopicDetails,
   submitQuickCheck: exports.submitQuickCheck,
