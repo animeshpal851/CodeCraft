@@ -36,16 +36,6 @@ const LANGUAGE_META = {
     iconBg: 'bg-emerald-500/15 text-emerald-500',
     heroGradient: 'from-emerald-500/20 via-transparent to-transparent',
   },
-  Java: {
-    color: 'amber',
-    badge: 'Java 17 LTS',
-    accentBorder: 'border-amber-500/30 hover:border-amber-500',
-    accentBg: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
-    barBg: 'bg-amber-500',
-    buttonBg: 'bg-amber-600 hover:bg-amber-500 text-white',
-    iconBg: 'bg-amber-500/15 text-amber-500',
-    heroGradient: 'from-amber-500/20 via-transparent to-transparent',
-  },
   C: {
     color: 'sky',
     badge: 'C17 (GCC)',
@@ -72,7 +62,7 @@ export const Roadmap = () => {
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Selected language roadmap state. NULL means display the 4-cards landing screen.
+  // Selected language roadmap state. NULL means display the 3-cards landing screen.
   const [selectedRoadmapLang, setSelectedRoadmapLang] = useState(
     searchParams.get('lang') || null
   );
@@ -91,7 +81,7 @@ export const Roadmap = () => {
   // Sync with URL or state change
   useEffect(() => {
     const langParam = searchParams.get('lang');
-    if (langParam && ['Python', 'Java', 'C', 'C++'].includes(langParam)) {
+    if (langParam && ['Python', 'C', 'C++'].includes(langParam)) {
       if (selectedRoadmapLang !== langParam) {
         setSelectedRoadmapLang(langParam);
       }
@@ -228,8 +218,8 @@ export const Roadmap = () => {
           )}
         </div>
 
-        {/* 4 Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* 3 Cards Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {overviewCards.map((card) => {
             const meta = LANGUAGE_META[card.language] || LANGUAGE_META.Python;
             const isCompleted = card.isRoadmapCompleted;
@@ -246,7 +236,6 @@ export const Roadmap = () => {
                     <div className="flex items-center gap-3.5">
                       <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-mono font-bold text-lg shadow-inner ${meta.iconBg}`}>
                         {card.language === 'Python' && <Terminal className="w-6 h-6" />}
-                        {card.language === 'Java' && <Globe className="w-6 h-6" />}
                         {card.language === 'C' && <Binary className="w-6 h-6" />}
                         {card.language === 'C++' && <Cpu className="w-6 h-6" />}
                       </div>
@@ -355,14 +344,14 @@ export const Roadmap = () => {
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-emerald-500 shrink-0" />
             <span>
-              C programming is also available in the CodeCraft Editor & Practice Library.
+              CodeCraft supports three high-performance languages: Python, C, and C++.
             </span>
           </div>
           <Link
-            to="/practice?language=C"
+            to="/challenges"
             className="text-emerald-600 dark:text-emerald-400 hover:underline font-mono text-[11px] font-semibold flex items-center gap-1"
           >
-            <span>Practice C in Arena</span>
+            <span>Explore Challenge Library</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -397,7 +386,7 @@ export const Roadmap = () => {
 
         {/* Language Tabs Switcher (Only ONE active at a time) */}
         <div className="flex items-center gap-1 p-1 rounded-xl bg-neutral-100 dark:bg-[#12141c] border border-neutral-200 dark:border-[#222634] self-start sm:self-auto overflow-x-auto">
-          {['Python', 'Java', 'C', 'C++'].map((lang) => {
+          {['Python', 'C', 'C++'].map((lang) => {
             const isTabActive = selectedRoadmapLang === lang;
             return (
               <button

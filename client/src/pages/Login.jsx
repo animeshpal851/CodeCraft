@@ -72,12 +72,8 @@ export const Login = () => {
     try {
       const res = await login(formData.email, formData.password, formData.rememberMe);
       if (res.success) {
-        if (res.role === 'admin') {
-          navigate('/admin', { replace: true });
-        } else {
-          const destination = explicitRedirect && explicitRedirect !== '/dashboard' ? explicitRedirect : '/dashboard';
-          navigate(destination, { replace: true });
-        }
+        const destination = explicitRedirect && explicitRedirect !== '/dashboard' ? explicitRedirect : '/dashboard';
+        navigate(destination, { replace: true });
       } else {
         setError(res.message || 'Invalid email/username or password.');
       }
@@ -299,18 +295,10 @@ export const Login = () => {
         <div className="pt-2 text-center border-t border-neutral-100 dark:border-[#202226] flex items-center justify-center gap-4 text-[11px] font-mono text-neutral-400">
           <button
             type="button"
-            onClick={() => handleQuickLogin('student@codecraft.edu', 'SecurePass@2026')}
+            onClick={() => handleQuickLogin('demo@codecraft.dev', 'SecurePass@2026')}
             className="hover:text-emerald-600 dark:hover:text-emerald-400 transition underline underline-offset-2"
           >
             Fill Demo Account
-          </button>
-          <span>•</span>
-          <button
-            type="button"
-            onClick={() => handleQuickLogin('admin@codecraft.edu', 'CodeCraft@Admin2026')}
-            className="hover:text-purple-600 dark:hover:text-purple-400 transition underline underline-offset-2"
-          >
-            Fill Admin Account
           </button>
         </div>
 

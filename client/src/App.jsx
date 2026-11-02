@@ -242,15 +242,8 @@ export function App() {
                   }
                 />
 
-                {/* Admin Route */}
-                <Route
-                  path="/admin"
-                  element={
-                    <AdminRoute>
-                      <Admin />
-                    </AdminRoute>
-                  }
-                />
+                {/* Admin Redirect */}
+                <Route path="/admin" element={<Navigate to="/dashboard" replace />} />
 
                 {/* Catch-all redirect */}
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />

@@ -5,44 +5,26 @@ const path = require('path');
 const os = require('os');
 const { sanitizeAndWrapCode, sanitizeErrorPaths } = require('./codeRunner');
 
-// Standard Judge0 Language Map (Exactly 5 Supported Languages)
+// Standard Judge0 Language Map (Exactly 3 Supported Languages: Python, C, C++)
 const LANGUAGE_MAP = {
   python: 71,
   python3: 71,
   py: 71,
 
-  java: 62,
-
   c: 50,
 
   cpp: 54,
   'c++': 54,
-
-  javascript: 63,
-  js: 63,
-  node: 63,
-
-  // Legacy fallback mapping
-  csharp: 51,
-  'c#': 51,
-  cs: 51,
 };
 
 // Map Judge0 numeric IDs back to normalized language names
 const ID_TO_LANGUAGE = {
   71: 'python',
   92: 'python',
-  62: 'java',
-  91: 'java',
   50: 'c',
   54: 'cpp',
   52: 'cpp',
   105: 'cpp',
-  63: 'javascript',
-  93: 'javascript',
-
-  // Legacy fallback
-  51: 'csharp',
 };
 
 function getLanguageId(lang) {
@@ -53,15 +35,13 @@ function getLanguageId(lang) {
 
 function normalizeLanguage(lang) {
   if (typeof lang === 'number') {
-    return ID_TO_LANGUAGE[lang] || 'python';
+    return ID_TO_LANGUAGE[lang] || 'unsupported';
   }
   const l = (lang || 'python').toLowerCase().trim();
   if (l === 'c') return 'c';
   if (l === 'cpp' || l === 'c++') return 'cpp';
-  if (l === 'java') return 'java';
-  if (l === 'javascript' || l === 'js' || l === 'node') return 'javascript';
   if (l === 'python' || l === 'python3' || l === 'py') return 'python';
-  if (l === 'csharp' || l === 'c#' || l === 'cs') return 'csharp';
+  if (l === 'java' || l === 'javascript' || l === 'js' || l === 'node' || l === 'csharp' || l === 'c#' || l === 'cs') return l;
   return 'python';
 }
 
@@ -174,12 +154,6 @@ async function executeWithLocalSandbox(sourceCode, rawLang, input, expectedOutpu
         cleanupFiles.push(filePath);
         cmd = process.env.PYTHON_CMD || (process.platform === 'win32' ? 'python' : 'python3');
         args = [filePath];
-      } else if (language === 'javascript') {
-        const filePath = path.join(tempDir, `${uniqueId}.js`);
-        fs.writeFileSync(filePath, wrappedCode, 'utf8');
-        cleanupFiles.push(filePath);
-        cmd = 'node';
-        args = [filePath];
       } else if (language === 'cpp') {
         const srcPath = path.join(tempDir, `${uniqueId}.cpp`);
         const exePath = path.join(tempDir, `${uniqueId}.exe`);
@@ -198,7 +172,7 @@ async function executeWithLocalSandbox(sourceCode, rawLang, input, expectedOutpu
             passed: false,
             input,
             expectedOutput: cleanExpected,
-            actualOutput: '(No output produced. Ensure your code prints to stdout/System.out/console.log)',
+            actualOutput: '(No output produced. Ensure your code prints to stdout/printf/cout)',
             rawActualOutput: '',
             error: errOutput || 'C++ Compilation Failed',
             executionTime: '0.00s',
@@ -217,7 +191,7 @@ async function executeWithLocalSandbox(sourceCode, rawLang, input, expectedOutpu
         // Compile with gcc
         try {
           const { execSync } = require('child_process');
-          execSync(`gcc -O2 "${srcPath}" -o "${exePath}"`, { timeout: 8000, stdio: 'pipe' });
+          execSync(`gcc -O2 "${srcPath}" -o "${exePath}" -lm`, { timeout: 8000, stdio: 'pipe' });
         } catch (compileErr) {
           const rawErr = compileErr.stderr ? compileErr.stderr.toString() : compileErr.message;
           const errOutput = sanitizeErrorPaths(rawErr);
@@ -236,35 +210,6 @@ async function executeWithLocalSandbox(sourceCode, rawLang, input, expectedOutpu
         }
         cmd = exePath;
         args = [];
-      } else if (language === 'java') {
-        const javaDir = path.join(tempDir, `${uniqueId}_dir`);
-        fs.mkdirSync(javaDir, { recursive: true });
-        cleanupDirs.push(javaDir);
-        const srcPath = path.join(javaDir, `${entryClass}.java`);
-        fs.writeFileSync(srcPath, wrappedCode, 'utf8');
-
-        // Compile with javac
-        try {
-          const { execSync } = require('child_process');
-          execSync(`javac "${srcPath}"`, { timeout: 8000, stdio: 'pipe' });
-        } catch (compileErr) {
-          const rawErr = compileErr.stderr ? compileErr.stderr.toString() : compileErr.message;
-          const errOutput = sanitizeErrorPaths(rawErr);
-          cleanupDirs.forEach((d) => { try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) {} });
-          return resolve({
-            passed: false,
-            input,
-            expectedOutput: cleanExpected,
-            actualOutput: '(No output produced. Ensure your code prints to stdout/System.out/console.log)',
-            rawActualOutput: '',
-            error: errOutput || 'Java Compilation Failed',
-            executionTime: '0.00s',
-            memory: '0 KB',
-            status: 'COMPILATION_ERROR',
-          });
-        }
-        cmd = 'java';
-        args = ['-cp', javaDir, entryClass];
       } else {
         return resolve({
           passed: false,
@@ -272,7 +217,7 @@ async function executeWithLocalSandbox(sourceCode, rawLang, input, expectedOutpu
           expectedOutput: cleanExpected,
           actualOutput: '(Unsupported execution language)',
           rawActualOutput: '',
-          error: `Language ${rawLang} is not supported. CodeCraft supports Python, Java, C, C++, and JavaScript.`,
+          error: `Language ${rawLang} is not supported. CodeCraft supports Python, C, and C++.`,
           executionTime: '0.00s',
           memory: '0 KB',
           status: 'RUNTIME_ERROR',

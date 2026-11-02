@@ -31,18 +31,14 @@ import { AIMentorDrawer } from '../components/AIMentorDrawer';
 
 const LANGUAGE_OPTIONS = [
   { label: 'Python 3', value: 'python', judge0Id: 71, monaco: 'python' },
-  { label: 'Java', value: 'java', judge0Id: 62, monaco: 'java' },
   { label: 'C', value: 'c', judge0Id: 50, monaco: 'c' },
   { label: 'C++', value: 'cpp', judge0Id: 54, monaco: 'cpp' },
-  { label: 'JavaScript', value: 'javascript', judge0Id: 63, monaco: 'javascript' },
 ];
 
 const STARTER_TEMPLATES = {
   python: `# Write your Python 3 solution here\ndef solve():\n    pass\n`,
-  java: `import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner scanner = new Scanner(System.in);\n        // Write your Java solution here\n    }\n}\n`,
   c: `#include <stdio.h>\n\nint main() {\n    // Write your C solution here\n    return 0;\n}\n`,
   cpp: `#include <iostream>\n#include <vector>\n#include <string>\nusing namespace std;\n\nint main() {\n    // Write your C++ solution here\n    return 0;\n}\n`,
-  javascript: `const fs = require('fs');\n\nfunction solve() {\n    // Read standard input\n    const input = fs.readFileSync(0, 'utf-8').trim();\n    // Write your JavaScript solution here\n}\n\nsolve();\n`,
 };
 
 export const QuestArena = () => {

@@ -104,7 +104,7 @@ async function recordQuestionCompletion(user, question, language = 'Python') {
 
   // Update languageProgress
   const normLang = language.charAt(0).toUpperCase() + language.slice(1).toLowerCase();
-  const targetLangKey = ['Python', 'Java', 'C', 'C++', 'JavaScript'].find(
+  const targetLangKey = ['Python', 'C', 'C++'].find(
     (l) => l.toLowerCase() === normLang.toLowerCase()
   ) || 'Python';
 
@@ -152,7 +152,7 @@ async function recordQuestionCompletion(user, question, language = 'Python') {
  */
 async function checkAndRecordRoadmapCompletion(user, language) {
   const normLang = language.charAt(0).toUpperCase() + language.slice(1).toLowerCase();
-  const langKey = ['Python', 'Java', 'C', 'C++'].find((l) => l.toLowerCase() === normLang.toLowerCase()) || 'Python';
+  const langKey = ['Python', 'C', 'C++'].find((l) => l.toLowerCase() === normLang.toLowerCase()) || 'Python';
 
   const roadmapDoc = await Roadmap.findOne({ language: langKey });
   if (!roadmapDoc || !roadmapDoc.stages?.length) return { completed: false };
@@ -197,7 +197,7 @@ async function checkAndRecordRoadmapCompletion(user, language) {
  */
 async function getFullProgressionState(user) {
   const qual = calculateQualifyingProgress(user);
-  const primaryLangs = ['Python', 'Java', 'C', 'C++'];
+  const primaryLangs = ['Python', 'C', 'C++'];
   const languageStatus = {};
 
   for (const lang of primaryLangs) {

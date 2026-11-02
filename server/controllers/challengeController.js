@@ -202,7 +202,7 @@ exports.createChallenge = async (req, res, next) => {
       objective: objective || '',
       difficulty,
       category: category || 'General',
-      supportedLanguages: supportedLanguages || ['python', 'javascript', 'c', 'cpp', 'java'],
+      supportedLanguages: supportedLanguages || ['python', 'c', 'cpp'],
       inputFormat: inputFormat || '',
       outputFormat: outputFormat || '',
       constraints: constraints || '',

@@ -199,14 +199,14 @@ export const Dashboard = () => {
               </p>
             </div>
 
-            {/* Card 3: Four Language Tracks */}
+            {/* Card 3: Three Language Tracks */}
             <div className="p-4 rounded-2xl bg-white/80 dark:bg-[#151722]/80 border border-neutral-200 dark:border-[#222634] space-y-2">
               <div className="flex items-center justify-between text-neutral-500 text-xs font-medium">
-                <span>Four Roadmaps</span>
+                <span>Three Roadmaps</span>
                 <GitFork className="w-4 h-4 text-emerald-500" />
               </div>
               <div className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
-                Python, Java, C, C++
+                Python, C, C++
               </div>
               <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
                 Tailored language tracks with dedicated DSA modules
@@ -775,7 +775,7 @@ export const Dashboard = () => {
         isOpen={aiMentorOpen}
         onClose={() => setAiMentorOpen(false)}
         challengeTitle="Personal Learning & Exploration"
-        challengeDescription="Ask your AI Mentor about any programming concept, data structure, algorithm, or syntax in Python, Java, C, C++, or JavaScript."
+        challengeDescription="Ask your AI Mentor about any programming concept, data structure, algorithm, or syntax in Python, C, or C++."
         code=""
         language={user?.currentLanguage || selectedLanguage || 'Python'}
         recentError=""

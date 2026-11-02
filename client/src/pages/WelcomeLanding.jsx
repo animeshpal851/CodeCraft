@@ -36,13 +36,6 @@ const PREVIEW_CODE = {
 
 # Run against public test cases
 print(solve(14))  # Output: Ultra Low Power`,
-  java: `class Solution {
-    public String checkBattery(int level) {
-        if (level < 20) return "Ultra Low Power";
-        if (level <= 80) return "Normal";
-        return "Full Juice";
-    }
-}`,
   cpp: `string checkBattery(int level) {
     if (level < 20) return "Ultra Low Power";
     if (level <= 80) return "Normal";

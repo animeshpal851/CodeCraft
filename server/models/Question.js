@@ -111,7 +111,7 @@ const questionSchema = new mongoose.Schema(
     },
     language: {
       type: String,
-      default: 'All', // 'All' or specific: 'Python', 'Java', 'C++', 'C'
+      default: 'All', // 'All' or specific: 'Python', 'C', 'C++'
     },
     stage: {
       type: String,
@@ -165,10 +165,8 @@ const questionSchema = new mongoose.Schema(
     ],
     starterTemplates: {
       python: { type: String, default: '' },
-      java: { type: String, default: '' },
-      cpp: { type: String, default: '' },
       c: { type: String, default: '' },
-      javascript: { type: String, default: '' },
+      cpp: { type: String, default: '' },
     },
     testCases: [testCaseSchema],
     hints: [hintSchema],

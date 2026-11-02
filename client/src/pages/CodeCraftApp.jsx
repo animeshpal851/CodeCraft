@@ -43,7 +43,7 @@ import {
  * - Tier 2: Apprentice (Loops, Strings, Single-Pass Arrays)
  * - Tier 3: Warrior (Stacks, Hash Maps, Two Pointers)
  * - Tier 4: Archmage (Sliding Window, Binary Search, Basic DP)
- * Exclusively supporting C, C++, Java, and Python (JavaScript removed).
+ * Exclusively supporting C, C++, and Python.
  */
 export const PROGRESSIVE_QUESTS = [
   // =========================================================================
@@ -115,16 +115,6 @@ public:
     }
 };
 `,
-      java: `class Solution {
-    public String solve(int b) {
-        // Write your battery power governor logic here:
-        // - Return "Ultra Low Power" if b < 20
-        // - Return "Normal" if 20 <= b <= 80
-        // - Return "Full Juice" if b > 80
-        return "";
-    }
-}
-`,
     },
     referenceSolutions: {
       python: `def solve(b: int) -> str:
@@ -149,14 +139,6 @@ public:
         return "Full Juice";
     }
 };
-`,
-      java: `class Solution {
-    public String solve(int b) {
-        if (b < 20) return "Ultra Low Power";
-        if (b <= 80) return "Normal";
-        return "Full Juice";
-    }
-}
 `,
     },
     testCases: [
@@ -228,14 +210,6 @@ public:
     }
 };
 `,
-      java: `class Solution {
-    public int solve(int n) {
-        // If n is even, return n * 2
-        // If n is odd, return n * 3 + 1
-        return 0;
-    }
-}
-`,
     },
     referenceSolutions: {
       python: `def solve(n: int) -> int:
@@ -251,12 +225,6 @@ public:
         return (n % 2 == 0) ? n * 2 : n * 3 + 1;
     }
 };
-`,
-      java: `class Solution {
-    public int solve(int n) {
-        return (n % 2 == 0) ? n * 2 : n * 3 + 1;
-    }
-}
 `,
     },
     testCases: [
@@ -308,7 +276,7 @@ public:
       ],
     },
     hints: [
-      { title: 'Substring Search', text: 'In Python use `"PING" in packet`. In C++ use `packet.find("PING") != string::npos`. In Java use `packet.contains("PING")`. In C use `strstr(packet, "PING") != NULL`.' },
+      { title: 'Substring Search', text: 'In Python use `"PING" in packet`. In C++ use `packet.find("PING") != string::npos`. In C use `strstr(packet, "PING") != NULL`.' },
       { title: 'Strict Case', text: '"ping" or "Ping" should NOT trigger detection; only exact uppercase "PING" is a breach.' },
     ],
     starterTemplates: {
@@ -329,13 +297,6 @@ public:
     }
 };
 `,
-      java: `class Solution {
-    public String solve(String packet) {
-        // Return "DETECTED" if packet contains "PING", else "SECURE"
-        return "";
-    }
-}
-`,
     },
     referenceSolutions: {
       python: `def solve(packet: str) -> str:
@@ -351,12 +312,6 @@ public:
         return packet.find("PING") != string::npos ? "DETECTED" : "SECURE";
     }
 };
-`,
-      java: `class Solution {
-    public String solve(String packet) {
-        return packet.contains("PING") ? "DETECTED" : "SECURE";
-    }
-}
 `,
     },
     testCases: [
@@ -424,13 +379,6 @@ public:
     }
 };
 `,
-      java: `class Solution {
-    public String solve(String s) {
-        // Return string s reversed
-        return "";
-    }
-}
-`,
     },
     referenceSolutions: {
       python: `def solve(s: str) -> str:
@@ -452,12 +400,6 @@ public:
         return s;
     }
 };
-`,
-      java: `class Solution {
-    public String solve(String s) {
-        return new StringBuilder(s).reverse().toString();
-    }
-}
 `,
     },
     testCases: [
@@ -532,14 +474,6 @@ public:
     }
 };
 `,
-      java: `class Solution {
-    public int solve(String s) {
-        // Count and return vowels (a, e, i, o, u) in string s
-        int count = 0;
-        return count;
-    }
-}
-`,
     },
     referenceSolutions: {
       python: `def solve(s: str) -> int:
@@ -565,18 +499,6 @@ public:
         return count;
     }
 };
-`,
-      java: `class Solution {
-    public int solve(String s) {
-        int count = 0;
-        String lower = s.toLowerCase();
-        for (int i = 0; i < lower.length(); i++) {
-            char c = lower.charAt(i);
-            if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') count++;
-        }
-        return count;
-    }
-}
 `,
     },
     testCases: [
@@ -647,14 +569,6 @@ public:
     }
 };
 `,
-      java: `class Solution {
-    public int solve(int n) {
-        // Calculate and return the sum of digits of n
-        int sum = 0;
-        return sum;
-    }
-}
-`,
     },
     referenceSolutions: {
       python: `def solve(n: int) -> int:
@@ -682,18 +596,6 @@ public:
         return sum;
     }
 };
-`,
-      java: `class Solution {
-    public int solve(int n) {
-        int sum = 0;
-        if (n < 0) n = -n;
-        while (n > 0) {
-            sum += n % 10;
-            n /= 10;
-        }
-        return sum;
-    }
-}
 `,
     },
     testCases: [
@@ -766,13 +668,6 @@ public:
     }
 };
 `,
-      java: `class Solution {
-    public String solve(String s) {
-        // Return "YES" if s is a palindrome, else "NO"
-        return "";
-    }
-}
-`,
     },
     referenceSolutions: {
       python: `def solve(s: str) -> str:
@@ -799,17 +694,6 @@ public:
     }
 };
 `,
-      java: `class Solution {
-    public String solve(String s) {
-        int i = 0, j = s.length() - 1;
-        while (i < j) {
-            if (s.charAt(i) != s.charAt(j)) return "NO";
-            i++; j--;
-        }
-        return "YES";
-    }
-}
-`,
     },
     testCases: [
       { input: 'racecar', expectedOutput: 'YES', isHidden: false },
@@ -830,8 +714,8 @@ export function CodeCraftApp() {
   const [selectedTier, setSelectedTier] = useState(1);
   const [selectedQuestIndex, setSelectedQuestIndex] = useState(0);
 
-  // Language state (Exclusively C, C++, Java, and Python)
-  const [selectedLanguage, setSelectedLanguage] = useState('python'); // 'c' | 'cpp' | 'java' | 'python'
+  // Language state (Exclusively C, C++, and Python)
+  const [selectedLanguage, setSelectedLanguage] = useState('python'); // 'c' | 'cpp' | 'python'
   const [code, setCode] = useState('');
 
   // Execution state
@@ -1220,7 +1104,7 @@ export function CodeCraftApp() {
             </h1>
 
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
-              Built exclusively for beginners. No confusing class naming mismatch errors, no <code className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-[#1a1e2b] text-emerald-500 font-mono">public static void main</code> boilerplate fatigue. Write pure problem-solving logic in C, C++, Java, or Python.
+              Built exclusively for beginners. No confusing class naming mismatch errors, no <code className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-[#1a1e2b] text-emerald-500 font-mono">public static void main</code> boilerplate fatigue. Write pure problem-solving logic in C, C++, or Python.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -1243,7 +1127,7 @@ export function CodeCraftApp() {
               </div>
               <h3 className="font-bold text-slate-900 dark:text-white">Zero-Boilerplate Harness</h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Just write the function or freeform script. Our backend automatically wraps your code with an execution driver and strips conflicting Java class modifiers.
+                Just write the function or freeform script. Our backend automatically wraps your code with an execution driver across Python, C, and C++.
               </p>
             </div>
 

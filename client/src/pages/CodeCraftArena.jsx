@@ -25,18 +25,14 @@ import { AIMentorDrawer } from '../components/AIMentorDrawer';
 
 const LANGUAGES = [
   { value: 'python', label: 'Python 3', id: 71, editor: 'python' },
-  { value: 'java', label: 'Java', id: 62, editor: 'java' },
   { value: 'c', label: 'C', id: 50, editor: 'c' },
   { value: 'cpp', label: 'C++', id: 54, editor: 'cpp' },
-  { value: 'javascript', label: 'JavaScript', id: 63, editor: 'javascript' },
 ];
 
 const STARTER_TEMPLATES = {
   python: `# Write your Python 3 solution below\ndef solve():\n    pass\n`,
-  java: `import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner scanner = new Scanner(System.in);\n        // Write your Java solution here\n    }\n}\n`,
   c: `#include <stdio.h>\n\nint main() {\n    // Write your C solution here\n    return 0;\n}\n`,
   cpp: `#include <iostream>\n#include <vector>\n#include <string>\nusing namespace std;\n\nint main() {\n    // Write your C++ solution here\n    return 0;\n}\n`,
-  javascript: `const fs = require('fs');\n\nfunction solve() {\n    const input = fs.readFileSync(0, 'utf-8').trim();\n    // Write your JavaScript solution here\n}\n\nsolve();\n`,
 };
 
 export const CodeCraftArena = () => {

@@ -1,11 +1,9 @@
 /**
  * CodeCraft Centralized Multi-Language Code Normalizer, Wrapper & Sanitizer Engine
- * Supported Languages (Exactly 5):
+ * Strictly 3 Supported User Languages:
  * 1. Python (71)
- * 2. Java (62)
- * 3. C (50)
- * 4. C++ (54)
- * 5. JavaScript (63)
+ * 2. C (50)
+ * 3. C++ (54)
  */
 
 const LANGUAGE_MAP = {
@@ -13,37 +11,19 @@ const LANGUAGE_MAP = {
   python3: 71,
   py: 71,
 
-  java: 62,
-
   c: 50,
 
   cpp: 54,
   'c++': 54,
-
-  javascript: 63,
-  js: 63,
-  node: 63,
-
-  // Legacy fallback for historical DB records
-  csharp: 51,
-  'c#': 51,
-  cs: 51,
 };
 
 const ID_TO_LANGUAGE = {
   71: 'python',
   92: 'python',
-  62: 'java',
-  91: 'java',
   50: 'c',
   54: 'cpp',
   52: 'cpp',
   105: 'cpp',
-  63: 'javascript',
-  93: 'javascript',
-
-  // Legacy fallback
-  51: 'csharp',
 };
 
 function getLanguageId(language) {
@@ -54,15 +34,13 @@ function getLanguageId(language) {
 
 function normalizeLanguage(language) {
   if (typeof language === 'number') {
-    return ID_TO_LANGUAGE[language] || 'python';
+    return ID_TO_LANGUAGE[language] || 'unsupported';
   }
   const key = String(language || 'python').toLowerCase().trim();
   if (key === 'c') return 'c';
   if (key === 'cpp' || key === 'c++') return 'cpp';
-  if (key === 'java') return 'java';
-  if (key === 'javascript' || key === 'js' || key === 'node') return 'javascript';
   if (key === 'python' || key === 'python3' || key === 'py') return 'python';
-  if (key === 'csharp' || key === 'c#' || key === 'cs') return 'csharp';
+  if (key === 'java' || key === 'javascript' || key === 'js' || key === 'node' || key === 'csharp' || key === 'c#' || key === 'cs') return key;
   return 'python';
 }
 

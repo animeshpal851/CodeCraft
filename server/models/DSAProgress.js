@@ -10,7 +10,8 @@ const dsaProgressSchema = new mongoose.Schema(
     },
     language: {
       type: String,
-      enum: ['Python', 'Java', 'C++', 'C'],
+      enum: ['Python', 'C', 'C++'],
+      set: (val) => (val === 'Java' || val === 'C#' || val === 'JavaScript' ? 'C' : val),
       required: true,
     },
     isUnlocked: {

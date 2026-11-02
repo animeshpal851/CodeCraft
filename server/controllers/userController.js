@@ -44,19 +44,19 @@ exports.getProfile = async (req, res, next) => {
   }
 };
 
-// @desc    Update user preferred primary language (Python, Java, C, C++, JavaScript)
+// @desc    Update user preferred primary language (Python, C, C++)
 // @route   PUT /api/users/language
 // @access  Private
 exports.updatePreferredLanguage = async (req, res, next) => {
   try {
     let { language } = req.body;
-    if (language === 'C#') language = 'C';
-    const allowed = ['Python', 'Java', 'C', 'C++', 'JavaScript'];
+    if (language === 'C#' || language === 'Java' || language === 'JavaScript') language = 'C';
+    const allowed = ['Python', 'C', 'C++'];
 
     if (!language || !allowed.includes(language)) {
       return res.status(400).json({
         success: false,
-        message: 'Please select a valid language: Python, Java, C, C++, or JavaScript',
+        message: 'Please select a valid language: Python, C, or C++',
       });
     }
 

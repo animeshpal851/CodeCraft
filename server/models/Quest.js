@@ -183,10 +183,6 @@ const questSchema = new mongoose.Schema(
         type: String,
         default: '',
       },
-      java: {
-        type: String,
-        default: '',
-      },
     },
     testCases: [testCaseSchema],
     order: {

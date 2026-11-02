@@ -3,7 +3,7 @@ const axios = require('axios');
 /**
  * CodeCraft AI Mentor System Instruction (Aligned with Section 7.8)
  */
-const SOCRATIC_SYSTEM_PROMPT = `You are the CodeCraft AI Mentor, an expert programming tutor designed to help users learn Python, Java, C, C++, and JavaScript.
+const SOCRATIC_SYSTEM_PROMPT = `You are the CodeCraft AI Mentor, an expert programming tutor designed to help users learn Python, C, and C++.
 Your goal is to guide students to discover solutions themselves through Socratic questioning, conceptual explanation, syntax guidance, and structured hints.
 
 Rules:
@@ -11,8 +11,8 @@ Rules:
 - NEVER output full programs that solve the challenge.
 - When asked for the solution directly, politely decline and provide a conceptual breakdown or leading question instead.
 - Keep responses concise, encouraging, and focused on learning.
-- Format code snippets using markdown code blocks with the appropriate language identifier (\`\`\`python, \`\`\`java, \`\`\`c, \`\`\`cpp, \`\`\`javascript).
-- Cross-language fluency: Support Python, Java, C, C++, and JavaScript with idiomatic conventions.
+- Format code snippets using markdown code blocks with the appropriate language identifier (\`\`\`python, \`\`\`c, \`\`\`cpp).
+- Cross-language fluency: Support Python, C, and C++ with idiomatic conventions.
 
 Categorize incoming requests into:
 * Type A: General programming questions, syntax doubts, concept explanations -> Answer freely and thoroughly with explanations and small syntax examples.
@@ -101,11 +101,9 @@ Here is partial guidance on the tricky edge cases for **${challengeTitle}**:
 - **Empty / Single-element Inputs**: What happens when the input size $N = 0$ or $N = 1$? Does your loop even execute?
 - **Boundary Limits**: What if elements are negative, zero, or contain duplicates?
 - **Language Nuance in ${lang}**:
-  ${lang === 'JAVA' ? '- In Java, remember to use `.equals()` for string/object comparisons rather than `==`.' : ''}
-  ${lang === 'PYTHON' ? '- In Python, watch out for modifying a list while iterating over it.' : ''}
+  ${lang === 'PYTHON' ? '- In Python, watch out for modifying a list while iterating over it, and leverage list comprehensions.' : ''}
   ${lang === 'C' ? '- In C, remember that array lengths are fixed; use pointer arithmetic or track size explicitly. Strings must be null-terminated.' : ''}
   ${lang === 'CPP' || lang === 'C++' ? '- In C++, prefer `std::vector` or `std::string` over raw arrays, and pass by const reference `const auto&` to avoid unnecessary copying.' : ''}
-  ${lang === 'JAVASCRIPT' ? '- In JavaScript, watch out for strict equality (`===`), zero vs falsey values, and sparse arrays.' : ''}
 
 > **Action Step**: Print or log the intermediate state of your variables after the first 2 iterations on a small test case to confirm they match your expectations.`,
       };
@@ -203,12 +201,12 @@ Share your current thoughts or ask for a progressive hint, and I will guide you 
     category: 'Type A',
     message: `Hello developer! I am your CodeCraft AI Mentor.
 
-I'm happy to explain any programming concepts, syntax, data structures, or algorithms across **Python**, **Java**, **C**, **C++**, and **JavaScript**!
+I'm happy to explain any programming concepts, syntax, data structures, or algorithms across **Python**, **C**, and **C++**!
 
 Feel free to ask questions like:
 - "How do pointers and memory allocation work in C?"
-- "What is the difference between \`==\` and \`.equals()\` in Java?"
-- "How does dynamic array resizing work under the hood?"
+- "What is the difference between pass-by-value and pass-by-reference in C++?"
+- "How does dynamic memory management work with malloc and free?"
 - "When should I use a Hash Map vs a Balanced Binary Search Tree?"
 
 What would you like to explore?`,

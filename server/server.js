@@ -49,7 +49,7 @@ app.get('/', (req, res) => {
     status: 'online',
     product: 'CodeCraft',
     tagline: 'Master Code. Complete Quests.',
-    supportedLanguages: ['Python', 'Java', 'C', 'C++', 'JavaScript'],
+    supportedLanguages: ['Python', 'C', 'C++'],
     version: '2.0.0',
     timestamp: new Date(),
   });

@@ -32,12 +32,6 @@ public:
         return "";
     }
 };`,
-  java: `class Solution {
-    public String checkBattery(int level) {
-        // Write logic here
-        return "";
-    }
-}`,
   python: `class Solution:
     def checkBattery(self, level: int) -> str:
         # Write logic here
@@ -52,7 +46,7 @@ public:
 export function sanitizeClientErrorPaths(errorStr) {
   if (!errorStr || typeof errorStr !== 'string') return '';
   return errorStr
-    .replace(/(?:[A-Za-z]:\\[^:\n]+\\|(?:\/[^:\n\/]+)+\/)?(?:codecraft_[^:\n/\\\s]+|Solution|Main|solution)\.(?:java|cpp|c|py):(\d+):?/gi, 'Line $1:')
+    .replace(/(?:[A-Za-z]:\\[^:\n]+\\|(?:\/[^:\n\/]+)+\/)?(?:codecraft_[^:\n/\\\s]+|Solution|Main|solution)\.(?:cpp|c|py):(\d+):?/gi, 'Line $1:')
     .replace(/File "(?:[A-Za-z]:\\[^"\n]+\/|(?:\/[^"\n\/]+)+\/)?(?:codecraft_[^"\n/\\\s]+|solution)\.py", line (\d+)/gi, 'Line $1')
     .replace(/(?:[A-Za-z]:\\[^\s:\n]+\\AppData\\Local\\Temp\\[^\s:\n]+)/gi, '[compiler]')
     .replace(/(?:\/tmp\/[^\s:\n]+)/gi, '[compiler]')

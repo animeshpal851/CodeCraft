@@ -129,10 +129,10 @@ const challengeSchema = new mongoose.Schema(
       type: String,
       default: '🟢 Warm-up',
     },
-    // Strictly 4 languages: Python, Java, C++, C
+    // Exactly 3 languages: Python, C, C++
     supportedLanguages: {
       type: [String],
-      default: ['python', 'java', 'cpp', 'c'],
+      default: ['python', 'c', 'cpp'],
     },
     inputFormat: {
       type: String,
@@ -151,9 +151,8 @@ const challengeSchema = new mongoose.Schema(
     hints: [hintSchema],
     starterCode: {
       python: { type: String, default: '' },
-      java: { type: String, default: '' },
-      cpp: { type: String, default: '' },
       c: { type: String, default: '' },
+      cpp: { type: String, default: '' },
     },
     isDebugging: {
       type: Boolean,

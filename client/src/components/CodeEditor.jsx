@@ -14,8 +14,6 @@ const LANGUAGE_LABELS = {
   python: { label: 'Python 3', monaco: 'python' },
   c: { label: 'C (GCC)', monaco: 'c' },
   cpp: { label: 'C++ (G++)', monaco: 'cpp' },
-  java: { label: 'Java (OpenJDK)', monaco: 'java' },
-  javascript: { label: 'JavaScript (Node.js)', monaco: 'javascript' },
 };
 
 export const CodeEditor = ({

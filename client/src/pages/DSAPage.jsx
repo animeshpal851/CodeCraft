@@ -27,7 +27,6 @@ import {
 
 const LANGUAGE_ICONS = {
   Python: Terminal,
-  Java: Globe,
   C: Binary,
   'C++': Cpu,
 };
@@ -122,7 +121,7 @@ export const DSAPage = () => {
             <span>Data Structures & Algorithms</span>
           </h1>
           <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1 max-w-2xl">
-            Master linear & non-linear structures, recursive recurrence relations, divide-and-conquer, and dynamic programming across Python, Java, C, and C++.
+            Master linear & non-linear structures, recursive recurrence relations, divide-and-conquer, and dynamic programming across Python, C, and C++.
           </p>
         </div>
 
@@ -211,7 +210,7 @@ export const DSAPage = () => {
             </div>
           </div>
 
-          {/* Four Language Dedicated DSA Status Cards */}
+          {/* Three Language Dedicated DSA Status Cards */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
@@ -223,8 +222,8 @@ export const DSAPage = () => {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {['Python', 'Java', 'C', 'C++'].map((lang) => {
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {['Python', 'C', 'C++'].map((lang) => {
                 const info = languageStatus[lang] || {};
                 const LangIcon = LANGUAGE_ICONS[lang] || Code2;
                 const canAccessLangDSA = info.canAccessDSA;

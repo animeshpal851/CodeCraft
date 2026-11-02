@@ -34,7 +34,8 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['user', 'student', 'admin'],
+      enum: ['user', 'admin'],
+      set: (val) => (val === 'teacher' || val === 'student' ? 'user' : val),
       default: 'user',
     },
     isActive: {
@@ -79,16 +80,16 @@ const userSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
-    // Educational & Language Progress Fields (Supported: Python, Java, C, C++, JavaScript)
+    // Educational & Language Progress Fields (Supported: Python, C, C++)
     selectedLanguages: {
       type: [String],
-      default: ['Python', 'Java', 'C', 'C++', 'JavaScript'],
+      default: ['Python', 'C', 'C++'],
     },
     currentLanguage: {
       type: String,
-      enum: ['Python', 'Java', 'C', 'C++', 'JavaScript', 'C#'],
+      enum: ['Python', 'C', 'C++'],
       default: 'Python',
-      set: (val) => (val === 'C#' ? 'C' : val), // Safely migrate any legacy C# value to C
+      set: (val) => (val === 'C#' || val === 'Java' || val === 'JavaScript' || val === 'csharp' || val === 'java' || val === 'javascript' ? 'C' : val),
     },
     selectedLevel: {
       type: String,
@@ -184,10 +185,8 @@ const userSchema = new mongoose.Schema(
       }, { _id: false }),
       default: () => ({
         Python: { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0, roadmapCompleted: false },
-        Java: { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0, roadmapCompleted: false },
-        'C++': { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0, roadmapCompleted: false },
         C: { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0, roadmapCompleted: false },
-        JavaScript: { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0, roadmapCompleted: false },
+        'C++': { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0, roadmapCompleted: false },
       }),
     },
     lastActivity: {

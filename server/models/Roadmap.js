@@ -25,10 +25,8 @@ const topicSchema = new mongoose.Schema(
     },
     syntaxSnippets: {
       python: { type: String, default: '' },
-      java: { type: String, default: '' },
-      cpp: { type: String, default: '' },
       c: { type: String, default: '' },
-      javascript: { type: String, default: '' },
+      cpp: { type: String, default: '' },
     },
     exampleCode: {
       type: String,
@@ -118,7 +116,7 @@ const roadmapSchema = new mongoose.Schema(
     language: {
       type: String,
       required: true,
-      enum: ['Python', 'Java', 'C', 'C++'],
+      enum: ['Python', 'C', 'C++'],
       unique: true,
     },
     stages: [stageSchema],

@@ -56,7 +56,6 @@ const SKILL_LEVELS = [
 
 const LANGUAGES = [
   { id: 'Python', name: 'Python', icon: Terminal, tag: 'Interpreted & Expressive' },
-  { id: 'Java', name: 'Java', icon: Globe, tag: 'JVM & Enterprise OOP' },
   { id: 'C', name: 'C', icon: Binary, tag: 'Pointers & Systems Foundations' },
   { id: 'C++', name: 'C++', icon: Cpu, tag: 'High-Performance & Modern STL' },
 ];
@@ -185,7 +184,7 @@ export const ChooseLanguage = () => {
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {LANGUAGES.map((lang) => {
               const Icon = lang.icon;
               const isSelected = selectedLang === lang.id;
