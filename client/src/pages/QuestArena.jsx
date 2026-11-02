@@ -28,6 +28,7 @@ import {
   Bot,
 } from 'lucide-react';
 import { AIMentorDrawer } from '../components/AIMentorDrawer';
+import { TestCasesPanel } from '../components/TestCasesPanel';
 
 const LANGUAGE_OPTIONS = [
   { label: 'Python 3', value: 'python', judge0Id: 71, monaco: 'python' },
@@ -69,6 +70,8 @@ export const QuestArena = () => {
   // Guided Syntax Error Handling state (separate from hints)
   const [syntaxAttemptsCount, setSyntaxAttemptsCount] = useState(0);
   const [syntaxGuidanceExhausted, setSyntaxGuidanceExhausted] = useState(false);
+  const [customInputResult, setCustomInputResult] = useState(null);
+  const [isCustomRunning, setIsCustomRunning] = useState(false);
 
   useEffect(() => {
     loadQuestion();
@@ -104,6 +107,11 @@ export const QuestArena = () => {
               constraints: c.constraints || '',
               examples: c.examples || [],
               starterTemplates: c.starterTemplates || (c.starterCode ? { python: c.starterCode } : {}),
+              sampleTestCases: c.sampleTestCases || (c.testCases || []).filter(tc => !tc.isHidden).map(tc => ({
+                input: tc.input || '',
+                expectedOutput: tc.output !== undefined ? tc.output : tc.expectedOutput || '',
+                explanation: tc.explanation || '',
+              })),
               testCases: (c.testCases || []).map((tc) => ({
                 input: tc.input,
                 expectedOutput: tc.output || tc.expectedOutput,
@@ -139,6 +147,11 @@ export const QuestArena = () => {
             constraints: legacy.constraints || legacy.formalSpec?.constraints,
             examples: legacy.examples || legacy.formalSpec?.examples || [],
             starterTemplates: legacy.starterTemplates || {},
+            sampleTestCases: legacy.sampleTestCases || (legacy.testCases || []).filter(tc => !tc.isHidden).map(tc => ({
+              input: tc.input || '',
+              expectedOutput: tc.expectedOutput !== undefined ? tc.expectedOutput : tc.output || '',
+              explanation: tc.explanation || '',
+            })),
             testCases: legacy.testCases || [],
             hints: legacy.hints || [
               { level: 1, title: 'Conceptual Direction', content: 'Break the problem down and consider edge cases.', pointDeduction: 25 },
@@ -215,6 +228,31 @@ export const QuestArena = () => {
       });
     } finally {
       setIsRunning(false);
+    }
+  };
+
+  // Run code against custom user input
+  const handleRunCustomInput = async (customInput) => {
+    if (!code.trim() || isCustomRunning) return;
+    setIsCustomRunning(true);
+    setCustomInputResult(null);
+    try {
+      const res = await submissionsAPI.run({
+        questionId: question._id,
+        sourceCode: code,
+        language: selectedLanguage.label,
+        languageId: selectedLanguage.judge0Id,
+        customInput,
+        isRunOnly: true,
+      });
+      setCustomInputResult(res.data);
+    } catch (err) {
+      setCustomInputResult({
+        status: 'RUNTIME_ERROR',
+        error: err.response?.data?.message || err.message,
+      });
+    } finally {
+      setIsCustomRunning(false);
     }
   };
 
@@ -488,6 +526,59 @@ export const QuestArena = () => {
                   ))}
                 </div>
               )}
+
+              {/* Visible Sample Test Cases Section */}
+              {((question.sampleTestCases && question.sampleTestCases.length > 0) || (question.testCases && question.testCases.length > 0)) && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-mono text-neutral-400 uppercase font-semibold text-[11px] flex items-center gap-1.5">
+                      <Terminal className="w-3.5 h-3.5 text-emerald-500" />
+                      <span>Visible Sample Test Cases</span>
+                    </h4>
+                    <button
+                      onClick={() => setActiveTab('tests')}
+                      className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer flex items-center gap-1"
+                    >
+                      <span>Interactive Test Runner</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </button>
+                  </div>
+                  {(question.sampleTestCases && question.sampleTestCases.length > 0
+                    ? question.sampleTestCases
+                    : question.testCases.filter(tc => !tc.isHidden)
+                  ).map((tc, idx) => (
+                    <div
+                      key={idx}
+                      className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#1a1d28] border border-neutral-200 dark:border-neutral-800 space-y-2 font-mono text-[11px]"
+                    >
+                      <div className="flex items-center justify-between text-[10px]">
+                        <span className="font-bold text-neutral-500 uppercase tracking-wide">Test Case {idx + 1}</span>
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                          Sample Visible
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-neutral-400 block mb-0.5">Input:</span>
+                        <pre className="p-2 rounded-lg bg-white dark:bg-[#10121a] border border-neutral-200/80 dark:border-neutral-800/80 text-neutral-900 dark:text-neutral-100 whitespace-pre-wrap font-mono">
+                          {tc.input !== undefined && tc.input !== '' ? tc.input : '<No input / void>'}
+                        </pre>
+                      </div>
+                      <div>
+                        <span className="text-neutral-400 block mb-0.5">Expected Output:</span>
+                        <pre className="p-2 rounded-lg bg-white dark:bg-[#10121a] border border-neutral-200/80 dark:border-neutral-800/80 text-emerald-600 dark:text-emerald-400 font-bold whitespace-pre-wrap font-mono">
+                          {tc.expectedOutput !== undefined ? tc.expectedOutput : (tc.output !== undefined ? tc.output : '')}
+                        </pre>
+                      </div>
+                      {tc.explanation && (
+                        <p className="font-sans text-xs text-neutral-500 pt-1 border-t border-neutral-200/50 dark:border-neutral-700/50">
+                          <span className="font-semibold text-neutral-600 dark:text-neutral-400">Explanation: </span>
+                          {tc.explanation}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -581,158 +672,79 @@ export const QuestArena = () => {
             </div>
           )}
 
-          {/* TAB 3: Test Execution Diagnostics */}
+          {/* TAB 3: Test Cases & Execution Diagnostics */}
           {activeTab === 'tests' && (
             <div className="flex-1 overflow-y-auto p-6 space-y-4">
-              {isRunning || isSubmitting ? (
-                <div className="py-20 flex flex-col items-center justify-center gap-3">
-                  <Loader2 className="w-8 h-8 text-emerald-500 animate-spin" />
-                  <p className="text-xs font-mono text-neutral-500">
-                    {isSubmitting ? 'Evaluating all test cases on Judge sandbox...' : 'Executing code against public cases...'}
-                  </p>
-                </div>
-              ) : !executionResult ? (
-                <div className="py-20 text-center space-y-2 text-neutral-400">
-                  <Terminal className="w-8 h-8 mx-auto text-neutral-400" />
-                  <p className="text-xs font-mono">No execution results yet.</p>
-                  <p className="text-[11px] text-neutral-500">
-                    Click "Run Code" to test sample cases or "Submit" to evaluate solution.
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-4 animate-in fade-in">
-                  {/* Status Banner */}
-                  <div
-                    className={`p-4 rounded-2xl border flex items-center justify-between ${
-                      executionResult.success
-                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
-                        : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-400'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      {executionResult.success ? (
-                        <CheckCircle2 className="w-5 h-5 shrink-0" />
-                      ) : (
-                        <XCircle className="w-5 h-5 shrink-0" />
-                      )}
-                      <div>
-                        <div className="font-mono font-bold text-sm">
-                          {executionResult.status}
-                        </div>
-                        <div className="text-[11px] text-neutral-500 font-mono">
-                          Passed: {executionResult.passedTests} / {executionResult.totalTests} tests • Runtime: {executionResult.executionTime || '0.05s'}
-                        </div>
+              {/* Status Banner when submitted or run */}
+              {executionResult && (
+                <div
+                  className={`p-4 rounded-2xl border flex items-center justify-between ${
+                    executionResult.success
+                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
+                      : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-400'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    {executionResult.success ? (
+                      <CheckCircle2 className="w-5 h-5 shrink-0" />
+                    ) : (
+                      <XCircle className="w-5 h-5 shrink-0" />
+                    )}
+                    <div>
+                      <div className="font-mono font-bold text-sm">
+                        {executionResult.status}
+                      </div>
+                      <div className="text-[11px] text-neutral-500 font-mono">
+                        Passed: {executionResult.passedTests} / {executionResult.totalTests} tests • Runtime: {executionResult.executionTime || '0.05s'}
                       </div>
                     </div>
-
-                    {executionResult.success && executionResult.pointsAwarded !== undefined && (
-                      <div className="text-right">
-                        <span className="text-xs font-mono text-neutral-500 block">Score Earned:</span>
-                        <span className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400">
-                          +{executionResult.pointsAwarded} pts
-                        </span>
-                        {executionResult.autonomyIndex !== undefined && (
-                          <span className="text-[11px] font-mono text-purple-600 dark:text-purple-400 block font-semibold">
-                            Autonomy: {executionResult.autonomyIndex}%
-                          </span>
-                        )}
-                      </div>
-                    )}
                   </div>
 
-                  {/* Guided Syntax Error or Standard Error display */}
-                  {executionResult.guidedSyntaxHelp ? (
-                    <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/40 text-amber-200 font-mono text-xs space-y-2">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 text-amber-400 font-bold">
-                          <AlertTriangle className="w-4 h-4 shrink-0" />
-                          <span>Guided Syntax Assistance</span>
-                        </div>
-                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold">
-                          Attempt {executionResult.syntaxAttemptsCount} of {executionResult.allowedSyntaxAttempts}
-                        </span>
-                      </div>
-                      <p className="text-amber-100 font-semibold">{executionResult.error}</p>
-                      <p className="text-[11px] text-amber-300/80">
-                        Check your line structure, colons, parentheses, or indentation. Syntax guidance does not reduce your score if fixed within allowed attempts.
-                      </p>
-                    </div>
-                  ) : executionResult.syntaxGuidanceExhausted && executionResult.isSyntaxError ? (
-                    <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/40 text-rose-200 font-mono text-xs space-y-2">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 text-rose-400 font-bold">
-                          <XCircle className="w-4 h-4 shrink-0" />
-                          <span>Syntax Guidance Exhausted ({executionResult.syntaxAttemptsCount}/{executionResult.allowedSyntaxAttempts} attempts)</span>
-                        </div>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300">
-                          Traceback Revealed
-                        </span>
-                      </div>
-                      <div className="p-2.5 rounded-lg bg-neutral-900 border border-neutral-800 text-rose-300 whitespace-pre-wrap">
-                        {executionResult.error}
-                      </div>
-                      <p className="text-[11px] text-rose-300/70">
-                        Full standard traceback revealed. If solved now, a slight reward reduction will apply.
-                      </p>
-                    </div>
-                  ) : executionResult.error ? (
-                    <div className="p-3.5 rounded-xl bg-neutral-900 border border-rose-500/40 text-rose-300 font-mono text-xs whitespace-pre-wrap">
-                      {executionResult.error}
-                    </div>
-                  ) : null}
-
-                  {/* Test Cases Details */}
-                  {executionResult.testResults && (
-                    <div className="space-y-2">
-                      <div className="text-xs font-mono font-semibold text-neutral-400">
-                        Test Case Breakdown:
-                      </div>
-                      {executionResult.testResults.map((tc, idx) => (
-                        <div
-                          key={idx}
-                          className={`p-3 rounded-xl border text-xs font-mono space-y-1.5 ${
-                            tc.passed
-                              ? 'bg-neutral-50 dark:bg-[#1a1d28] border-neutral-200 dark:border-neutral-800'
-                              : 'bg-rose-500/5 border-rose-500/30'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between text-[11px]">
-                            <span className="font-semibold text-neutral-500">
-                              CASE {tc.testCaseIndex || idx + 1} {tc.isHidden ? '(Hidden)' : ''}
-                            </span>
-                            <span
-                              className={`font-bold ${
-                                tc.passed ? 'text-emerald-500' : 'text-rose-500'
-                              }`}
-                            >
-                              {tc.passed ? 'PASSED' : 'FAILED'}
-                            </span>
-                          </div>
-
-                          {!tc.isHidden && (
-                            <>
-                              <div className="text-neutral-400">
-                                <span>Input: </span>
-                                <span className="text-neutral-900 dark:text-neutral-100">{tc.input}</span>
-                              </div>
-                              <div className="text-neutral-400">
-                                <span>Expected: </span>
-                                <span className="text-emerald-500">{tc.expectedOutput}</span>
-                              </div>
-                              <div className="text-neutral-400">
-                                <span>Output: </span>
-                                <span className={tc.passed ? 'text-emerald-500' : 'text-rose-400 font-bold'}>
-                                  {tc.actualOutput || '(No output)'}
-                                </span>
-                              </div>
-                            </>
-                          )}
-                        </div>
-                      ))}
+                  {executionResult.success && executionResult.pointsAwarded !== undefined && (
+                    <div className="text-right">
+                      <span className="text-xs font-mono text-neutral-500 block">Score Earned:</span>
+                      <span className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                        +{executionResult.pointsAwarded} pts
+                      </span>
                     </div>
                   )}
                 </div>
               )}
+
+              {/* Guided Syntax Error or Standard Error display */}
+              {executionResult?.guidedSyntaxHelp ? (
+                <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/40 text-amber-200 font-mono text-xs space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-amber-400 font-bold">
+                      <AlertTriangle className="w-4 h-4 shrink-0" />
+                      <span>Guided Syntax Assistance</span>
+                    </div>
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold">
+                      Attempt {executionResult.syntaxAttemptsCount} of {executionResult.allowedSyntaxAttempts}
+                    </span>
+                  </div>
+                  <p className="text-amber-100 font-semibold">{executionResult.error}</p>
+                  <p className="text-[11px] text-amber-300/80">
+                    Check your line structure, colons, parentheses, or indentation.
+                  </p>
+                </div>
+              ) : executionResult?.error ? (
+                <div className="p-3.5 rounded-xl bg-neutral-900 border border-rose-500/40 text-rose-300 font-mono text-xs whitespace-pre-wrap">
+                  {executionResult.error}
+                </div>
+              ) : null}
+
+              {/* Standardized Test Cases Interactive Panel */}
+              <TestCasesPanel
+                sampleTestCases={question.sampleTestCases}
+                testCases={question.testCases}
+                testResults={executionResult?.testResults || []}
+                isRunning={isRunning || isSubmitting}
+                onRunSampleTests={handleRunCode}
+                onRunCustomInput={handleRunCustomInput}
+                customInputResult={customInputResult}
+                isCustomRunning={isCustomRunning}
+              />
             </div>
           )}
         </div>

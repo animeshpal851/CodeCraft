@@ -33,6 +33,7 @@ import {
   Bot,
 } from 'lucide-react';
 import { AIMentorDrawer } from '../components/AIMentorDrawer';
+import { TestCasesPanel } from '../components/TestCasesPanel';
 
 const CATEGORIES = [
   { id: 'all', label: 'All Challenges', icon: Code2, color: 'text-neutral-400' },
@@ -90,6 +91,10 @@ export const Challenges = () => {
   // Code runner state
   const [selectedLang, setSelectedLang] = useState(LANGUAGE_OPTIONS[0]);
   const [code, setCode] = useState('');
+  const [sampleRunLoading, setSampleRunLoading] = useState(false);
+  const [sampleRunResults, setSampleRunResults] = useState(null);
+  const [customInputResult, setCustomInputResult] = useState(null);
+  const [isCustomRunning, setIsCustomRunning] = useState(false);
 
   // Output prediction state
   const [selectedPredictionOption, setSelectedPredictionOption] = useState('');
@@ -142,6 +147,10 @@ export const Challenges = () => {
   const handleOpenChallenge = async (challengeSummary) => {
     setRunnerLoading(true);
     setSubmissionResult(null);
+    setSampleRunResults(null);
+    setCustomInputResult(null);
+    setSampleRunLoading(false);
+    setIsCustomRunning(false);
     setSelectedPredictionOption('');
     setCustomPredictionInput('');
     setBossHp(100);
@@ -213,6 +222,52 @@ export const Challenges = () => {
       setCode(STARTER_TEMPLATES[selectedLang.value]);
     } else if (activeChallenge?.codeSnippet) {
       setCode(activeChallenge.codeSnippet);
+    }
+  };
+
+  // Run code against visible sample test cases only (No XP/score impact)
+  const handleRunSampleTests = async () => {
+    if (!activeChallenge || sampleRunLoading) return;
+    setSampleRunLoading(true);
+    try {
+      const res = await challengesAPI.run(activeChallenge._id, {
+        code,
+        language: selectedLang.value,
+        languageId: selectedLang.judge0Id,
+        isRunOnly: true,
+      });
+      if (res.data?.testResults) {
+        setSampleRunResults(res.data.testResults);
+      }
+    } catch (err) {
+      console.error('Error running sample tests:', err);
+    } finally {
+      setSampleRunLoading(false);
+    }
+  };
+
+  // Run code against custom user input
+  const handleRunCustomInput = async (customInput) => {
+    if (!activeChallenge || isCustomRunning) return;
+    setIsCustomRunning(true);
+    setCustomInputResult(null);
+    try {
+      const res = await challengesAPI.run(activeChallenge._id, {
+        code,
+        language: selectedLang.value,
+        languageId: selectedLang.judge0Id,
+        customInput,
+        isRunOnly: true,
+      });
+      setCustomInputResult(res.data);
+    } catch (err) {
+      console.error('Error running custom input:', err);
+      setCustomInputResult({
+        status: 'RUNTIME_ERROR',
+        error: err.response?.data?.message || err.message,
+      });
+    } finally {
+      setIsCustomRunning(false);
     }
   };
 
@@ -765,25 +820,65 @@ export const Challenges = () => {
                     />
                   </div>
 
+                  {/* Standardized Test Cases Panel */}
+                  <TestCasesPanel
+                    sampleTestCases={activeChallenge.sampleTestCases}
+                    testCases={activeChallenge.testCases}
+                    testResults={submissionResult?.testResults || sampleRunResults || []}
+                    isRunning={sampleRunLoading}
+                    onRunSampleTests={handleRunSampleTests}
+                    onRunCustomInput={handleRunCustomInput}
+                    customInputResult={customInputResult}
+                    isCustomRunning={isCustomRunning}
+                  />
+
                   {/* Action Buttons */}
-                  <div className="flex items-center justify-end gap-3 pt-2">
-                    <button
-                      onClick={handleSubmitChallenge}
-                      disabled={runnerSubmitting || !code.trim() || timeLeft === 0}
-                      className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold text-xs transition flex items-center gap-2 cursor-pointer shadow-md"
-                    >
-                      {runnerSubmitting ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>Evaluating Code Harness...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Play className="w-4 h-4" />
-                          <span>Run & Submit Solution</span>
-                        </>
-                      )}
-                    </button>
+                  <div className="flex items-center justify-between gap-3 pt-2 flex-wrap">
+                    <div className="flex items-center gap-2 text-xs font-mono text-neutral-500">
+                      <span>Shortcut:</span>
+                      <kbd className="px-2 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-[10px]">
+                        Submit to complete challenge
+                      </kbd>
+                    </div>
+
+                    <div className="flex items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={handleRunSampleTests}
+                        disabled={sampleRunLoading || runnerSubmitting || !code.trim() || timeLeft === 0}
+                        className="px-4 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-50 text-neutral-800 dark:text-neutral-200 font-mono font-bold text-xs transition flex items-center gap-2 cursor-pointer"
+                      >
+                        {sampleRunLoading ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-500" />
+                            <span>Testing Samples...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Play className="w-3.5 h-3.5" />
+                            <span>Run Visible Tests</span>
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        onClick={handleSubmitChallenge}
+                        disabled={runnerSubmitting || !code.trim() || timeLeft === 0}
+                        className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-mono font-bold text-xs transition flex items-center gap-2 cursor-pointer shadow-md"
+                      >
+                        {runnerSubmitting ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <span>Evaluating Hidden Harness...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Send className="w-4 h-4" />
+                            <span>Submit Solution</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
                 </div>
               )}

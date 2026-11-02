@@ -22,6 +22,7 @@ import { useTheme } from '../context/ThemeContext';
 import { questsAPI, submissionsAPI } from '../services/api';
 import { VictoryModal } from '../components/VictoryModal';
 import { AIMentorDrawer } from '../components/AIMentorDrawer';
+import { TestCasesPanel } from '../components/TestCasesPanel';
 
 const LANGUAGES = [
   { value: 'python', label: 'Python 3', id: 71, editor: 'python' },
@@ -48,6 +49,8 @@ export const CodeCraftArena = () => {
   const [busy, setBusy] = useState('');
   const [victory, setVictory] = useState(null);
   const [aiMentorOpen, setAiMentorOpen] = useState(false);
+  const [customInputResult, setCustomInputResult] = useState(null);
+  const [isCustomRunning, setIsCustomRunning] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -85,6 +88,29 @@ export const CodeCraftArena = () => {
       setResult({ success: false, status: 'RUNTIME_ERROR', testResults: [{ passed: false, error: error.response?.data?.message || 'The runner could not execute this attempt.' }] });
     } finally {
       setBusy('');
+    }
+  };
+
+  const handleRunCustomInput = async (customInput) => {
+    if (!quest || !code.trim() || isCustomRunning) return;
+    setIsCustomRunning(true);
+    setCustomInputResult(null);
+    try {
+      const response = await submissionsAPI.run({
+        questId: quest._id,
+        sourceCode: code,
+        languageId: language.id,
+        customInput,
+        isRunOnly: true,
+      });
+      setCustomInputResult(response.data);
+    } catch (error) {
+      setCustomInputResult({
+        status: 'RUNTIME_ERROR',
+        error: error.response?.data?.message || error.message,
+      });
+    } finally {
+      setIsCustomRunning(false);
     }
   };
 
@@ -169,14 +195,39 @@ export const CodeCraftArena = () => {
                 {view === 'story' ? quest.storyLore : quest.directSpec}
               </p>
               <div>
-                <p className="text-[10px] uppercase tracking-widest text-neutral-500 mb-2 font-mono">
-                  Sample Test Cases
+                <p className="text-[10px] uppercase tracking-widest text-neutral-500 mb-2 font-mono font-bold flex items-center gap-1.5">
+                  <Terminal className="size-3.5 text-emerald-500" /> Visible Sample Test Cases
                 </p>
-                <div className="space-y-2">
-                  {(quest.testCases || []).filter((item) => !item.isHidden).map((test, index) => (
-                    <div key={index} className="flex justify-between gap-4 p-3 rounded-lg bg-neutral-50 dark:bg-[#0c0d0e] font-mono text-xs border border-neutral-200 dark:border-neutral-800/60">
-                      <span>input: <b>{test.input || '(empty)'}</b></span>
-                      <span className="text-emerald-500">output: <b>{test.expectedOutput}</b></span>
+                <div className="space-y-3 font-mono text-xs">
+                  {((quest.sampleTestCases && quest.sampleTestCases.length > 0)
+                    ? quest.sampleTestCases
+                    : (quest.testCases || []).filter((item) => !item.isHidden)
+                  ).map((test, index) => (
+                    <div key={index} className="p-3 rounded-xl bg-neutral-50 dark:bg-[#0c0d0e] border border-neutral-200 dark:border-neutral-800/60 space-y-2">
+                      <div className="flex justify-between items-center text-[10px]">
+                        <span className="font-bold text-neutral-500 uppercase">Test Case {index + 1}</span>
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-semibold">
+                          Sample Visible
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-neutral-400 text-[10px] block mb-0.5">Input:</span>
+                        <pre className="p-2 rounded bg-white dark:bg-[#12141c] border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 whitespace-pre-wrap">
+                          {test.input !== undefined && test.input !== '' ? test.input : '<No input / void>'}
+                        </pre>
+                      </div>
+                      <div>
+                        <span className="text-neutral-400 text-[10px] block mb-0.5">Expected Output:</span>
+                        <pre className="p-2 rounded bg-white dark:bg-[#12141c] border border-neutral-200 dark:border-neutral-800 text-emerald-600 dark:text-emerald-400 font-bold whitespace-pre-wrap">
+                          {test.expectedOutput !== undefined ? test.expectedOutput : (test.output !== undefined ? test.output : '')}
+                        </pre>
+                      </div>
+                      {test.explanation && (
+                        <p className="font-sans text-xs text-neutral-500 pt-1 border-t border-neutral-200/50 dark:border-neutral-800/50">
+                          <span className="font-semibold text-neutral-600 dark:text-neutral-400">Explanation: </span>
+                          {test.explanation}
+                        </p>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -244,35 +295,17 @@ export const CodeCraftArena = () => {
               </button>
             </div>
 
-            {result && (
-              <div className="border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#12141c] rounded-xl p-4 shadow-sm">
-                <div className="flex justify-between items-center mb-3">
-                  <span className="text-xs font-bold flex items-center gap-2">
-                    <Terminal className="size-4 text-emerald-500" /> Output Console
-                  </span>
-                  <span className={`text-[10px] font-mono font-bold ${result.success ? 'text-emerald-500' : 'text-rose-500'}`}>
-                    {result.status} <Clock3 className="inline size-3 ml-1" /> {result.executionTime || '0.00s'}
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {(result.testResults || []).map((test, index) => (
-                    <span
-                      key={index}
-                      className={`px-2 py-1 rounded-full text-[10px] font-bold ${
-                        test.passed ? 'bg-emerald-500/15 text-emerald-500' : 'bg-rose-500/15 text-rose-500'
-                      }`}
-                    >
-                      {test.passed ? <Check className="inline size-3" /> : <X className="inline size-3" />} Test {test.testCaseIndex || index + 1}
-                    </span>
-                  ))}
-                </div>
-                {result.testResults?.some((test) => !test.passed) && (
-                  <p className="mt-3 text-xs text-rose-500 font-mono">
-                    {result.testResults.find((test) => !test.passed)?.error || 'Output did not match expected result. Click AI Mentor for guidance!'}
-                  </p>
-                )}
-              </div>
-            )}
+            {/* Standardized Test Cases Interactive Panel */}
+            <TestCasesPanel
+              sampleTestCases={quest.sampleTestCases}
+              testCases={quest.testCases}
+              testResults={result?.testResults || []}
+              isRunning={Boolean(busy)}
+              onRunSampleTests={() => execute(false)}
+              onRunCustomInput={handleRunCustomInput}
+              customInputResult={customInputResult}
+              isCustomRunning={isCustomRunning}
+            />
           </section>
         </div>
       </main>

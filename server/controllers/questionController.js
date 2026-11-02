@@ -1,13 +1,22 @@
 const Question = require('../models/Question');
 const User = require('../models/User');
-function sanitizeTestCases(testCases = []) {
-  return testCases.map((tc) => ({
-    _id: tc._id,
-    input: tc.isHidden ? '[Hidden]' : tc.input,
-    expectedOutput: tc.isHidden ? '[Hidden]' : tc.expectedOutput,
-    isHidden: Boolean(tc.isHidden),
-    explanation: tc.explanation || '',
-  }));
+function extractSampleTestCases(doc) {
+  if (doc.sampleTestCases && doc.sampleTestCases.length > 0) {
+    return doc.sampleTestCases.map((tc, idx) => ({
+      index: idx + 1,
+      input: tc.input || '',
+      expectedOutput: tc.expectedOutput || '',
+      explanation: tc.explanation || '',
+    }));
+  }
+  return (doc.testCases || [])
+    .filter((tc) => !tc.isHidden)
+    .map((tc, idx) => ({
+      index: idx + 1,
+      input: tc.input || '',
+      expectedOutput: tc.expectedOutput || tc.output || '',
+      explanation: tc.explanation || '',
+    }));
 }
 /**
  * @desc    Get all questions with optional filters (stage, topic, difficulty, language, isDSA)
@@ -58,9 +67,9 @@ exports.getQuestions = async (req, res, next) => {
 
     const enhancedQuestions = questions.map((q) => {
       const doc = q.toObject();
-      if (doc.testCases) {
-        doc.testCases = sanitizeTestCases(doc.testCases);
-      }
+      doc.sampleTestCases = extractSampleTestCases(doc);
+      delete doc.hiddenTestCases;
+      doc.testCases = doc.sampleTestCases;
       return {
         ...doc,
         isSolved: completedQuestionIds.has(q._id.toString()),
@@ -118,9 +127,9 @@ exports.getQuestionById = async (req, res, next) => {
     }
 
     const questionDoc = question.toObject();
-    if (questionDoc.testCases) {
-      questionDoc.testCases = sanitizeTestCases(questionDoc.testCases);
-    }
+    questionDoc.sampleTestCases = extractSampleTestCases(questionDoc);
+    delete questionDoc.hiddenTestCases;
+    questionDoc.testCases = questionDoc.sampleTestCases;
 
     res.status(200).json({
       success: true,
@@ -165,9 +174,9 @@ exports.getQuestionsByTopic = async (req, res, next) => {
 
     questions.forEach((q) => {
       const obj = q.toObject();
-      if (obj.testCases) {
-        obj.testCases = sanitizeTestCases(obj.testCases);
-      }
+      obj.sampleTestCases = extractSampleTestCases(obj);
+      delete obj.hiddenTestCases;
+      obj.testCases = obj.sampleTestCases;
       obj.isSolved = completedSet.has(q._id.toString());
       if (grouped[q.difficulty]) {
         grouped[q.difficulty].push(obj);

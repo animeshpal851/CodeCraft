@@ -143,9 +143,26 @@ exports.submitSolution = async (req, res, next) => {
     let guidedSyntaxHelp = false;
     let displayError = null;
 
+    // Handle Custom Input Run
+    if (req.body.customInput !== undefined && req.body.customInput !== null && String(req.body.customInput).trim().length > 0 && isRunOnly) {
+      const { runSingleTestCase } = require('../services/judge0Service');
+      const customRes = await runSingleTestCase(finalCode, numLanguageId, String(req.body.customInput), '');
+      return res.status(200).json({
+        success: !customRes.error && customRes.status !== 'RUNTIME_ERROR' && customRes.status !== 'COMPILATION_ERROR',
+        isCustom: true,
+        input: req.body.customInput,
+        actualOutput: customRes.actualOutput,
+        error: customRes.error,
+        executionTime: customRes.executionTime,
+        status: customRes.status || 'EXECUTED',
+      });
+    }
+
     // Determine test cases to run
     const testCasesToRun = isRunOnly
-      ? (problem.testCases || []).filter((tc) => !tc.isHidden)
+      ? (problem.sampleTestCases && problem.sampleTestCases.length > 0
+          ? problem.sampleTestCases
+          : (problem.testCases || []).filter((tc) => !tc.isHidden))
       : problem.testCases || [];
 
     // Execute through local sandbox / Judge0

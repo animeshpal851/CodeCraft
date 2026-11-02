@@ -531,6 +531,31 @@ export const TopicView = () => {
               </p>
             </div>
 
+            {/* Structured Test Case for Try It */}
+            {topic?.tryItYourself?.expectedOutput && (
+              <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#161822] border border-neutral-200 dark:border-neutral-800 space-y-2 font-mono text-xs">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="font-bold text-neutral-500 uppercase flex items-center gap-1.5">
+                    <Terminal className="w-3.5 h-3.5 text-emerald-500" />
+                    <span>Test Case 1</span>
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-semibold border border-emerald-500/20">
+                    Sample Visible
+                  </span>
+                </div>
+                <div>
+                  <span className="text-neutral-400 text-[10px] block mb-0.5">Expected Output:</span>
+                  <pre className="p-2 rounded-lg bg-white dark:bg-[#10121a] border border-neutral-200 dark:border-neutral-800 text-emerald-600 dark:text-emerald-400 font-bold whitespace-pre-wrap font-mono">
+                    {topic.tryItYourself.expectedOutput}
+                  </pre>
+                </div>
+                <p className="font-sans text-xs text-neutral-500 pt-0.5">
+                  <span className="font-semibold text-neutral-600 dark:text-neutral-400">Explanation: </span>
+                  Write code producing the exact expected string in standard output.
+                </p>
+              </div>
+            )}
+
             {/* Monaco Sandbox Editor */}
             <div className="h-48 sm:h-60 rounded-2xl overflow-hidden border border-neutral-200 dark:border-[#222634] shadow-inner">
               <Editor
@@ -674,6 +699,37 @@ export const TopicView = () => {
                 </div>
               </div>
             )}
+
+            {/* Structured Sample Test Case Display for Topic Challenge */}
+            <div className="p-4 rounded-xl bg-neutral-50 dark:bg-[#161822] border border-neutral-200 dark:border-neutral-800 space-y-2.5 font-mono text-xs">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="font-bold text-neutral-500 uppercase tracking-wider flex items-center gap-1.5">
+                  <Terminal className="w-3.5 h-3.5 text-emerald-500" />
+                  <span>Test Case 1</span>
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-semibold border border-emerald-500/20">
+                  Sample Visible
+                </span>
+              </div>
+              {topic?.challenge?.input && (
+                <div>
+                  <span className="text-neutral-400 text-[11px] block mb-1">Sample Input:</span>
+                  <pre className="p-2.5 rounded-lg bg-white dark:bg-[#10121a] border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 whitespace-pre-wrap font-mono">
+                    {topic.challenge.input}
+                  </pre>
+                </div>
+              )}
+              <div>
+                <span className="text-neutral-400 text-[11px] block mb-1">Expected Output:</span>
+                <pre className="p-2.5 rounded-lg bg-white dark:bg-[#10121a] border border-neutral-200 dark:border-neutral-800 text-emerald-600 dark:text-emerald-400 font-bold whitespace-pre-wrap font-mono">
+                  {topic?.challenge?.expectedOutput || 'Correct execution and verified output'}
+                </pre>
+              </div>
+              <p className="font-sans text-xs text-neutral-500 pt-1 border-t border-neutral-200/50 dark:border-neutral-800/50">
+                <span className="font-semibold text-neutral-600 dark:text-neutral-400">Explanation: </span>
+                Your code will be evaluated in the sandbox to verify exact match with expected output.
+              </p>
+            </div>
 
             {/* Monaco Challenge Editor */}
             <div className="space-y-2">

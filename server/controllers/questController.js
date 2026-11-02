@@ -52,22 +52,36 @@ const LEVEL_DEFINITIONS = [
   },
 ];
 
-// Helper to sanitize test cases for public response
+// Helper to extract visible sample test cases and sanitize response
+function extractSampleTestCases(doc) {
+  if (doc.sampleTestCases && doc.sampleTestCases.length > 0) {
+    return doc.sampleTestCases.map((tc, idx) => ({
+      index: idx + 1,
+      input: tc.input || '',
+      expectedOutput: tc.expectedOutput || '',
+      explanation: tc.explanation || '',
+    }));
+  }
+  return (doc.testCases || [])
+    .filter((tc) => !tc.isHidden)
+    .map((tc, idx) => ({
+      index: idx + 1,
+      input: tc.input || '',
+      expectedOutput: tc.expectedOutput || '',
+      explanation: tc.explanation || '',
+    }));
+}
+
 function sanitizeTestCases(testCases = []) {
-  return testCases.map((tc) => {
-    if (tc.isHidden) {
-      return {
-        _id: tc._id,
-        isHidden: true,
-      };
-    }
-    return {
-      _id: tc._id,
-      input: tc.input,
-      expectedOutput: tc.expectedOutput,
+  return testCases
+    .filter((tc) => !tc.isHidden)
+    .map((tc, idx) => ({
+      index: idx + 1,
+      input: tc.input || '',
+      expectedOutput: tc.expectedOutput || '',
+      explanation: tc.explanation || '',
       isHidden: false,
-    };
-  });
+    }));
 }
 
 // @desc    Get all quests with structured learning modes & unlock states
@@ -361,6 +375,8 @@ exports.getQuest = async (req, res, next) => {
 
     const questLevel = doc.level || doc.tier || 1;
     const levelName = doc.levelName || LEVEL_DEFINITIONS[questLevel - 1]?.name || 'Level ' + questLevel;
+    const sampleCases = extractSampleTestCases(doc);
+    delete doc.hiddenTestCases;
 
     res.status(200).json({
       success: true,
@@ -369,7 +385,8 @@ exports.getQuest = async (req, res, next) => {
         level: questLevel,
         tier: questLevel,
         levelName,
-        testCases: sanitizeTestCases(doc.testCases),
+        sampleTestCases: sampleCases,
+        testCases: sampleCases,
         isCompleted,
       },
     });

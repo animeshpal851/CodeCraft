@@ -4,6 +4,7 @@ import { questsAPI, submissionsAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { CodeEditor } from '../components/CodeEditor';
 import { TestResult } from '../components/TestResult';
+import { TestCasesPanel } from '../components/TestCasesPanel';
 import { ProgressRing } from '../components/ProgressRing';
 import { MissionMap } from '../components/MissionMap';
 import confetti from 'canvas-confetti';
@@ -50,6 +51,8 @@ export const Level1Adventure = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [executionResult, setExecutionResult] = useState(null);
   const [lastRewards, setLastRewards] = useState(null);
+  const [customInputResult, setCustomInputResult] = useState(null);
+  const [isCustomRunning, setIsCustomRunning] = useState(false);
 
   // Hint Drawer state
   const [showHints, setShowHints] = useState(false);
@@ -62,24 +65,51 @@ export const Level1Adventure = () => {
   const fetchCampaign = async () => {
     setLoading(true);
     try {
-      const res = await questsAPI.getOne('the-lost-power-core');
-      if (res.data.success) {
-        const q = res.data.quest;
+      let q = null;
+      try {
+        const res = await questsAPI.getOne('the-lost-power-core');
+        if (res.data?.success) q = res.data.quest;
+      } catch (err) {}
+
+      if (!q) {
+        const listRes = await questsAPI.getAll({ level: 1 });
+        if (listRes.data?.quests?.length > 0) {
+          const detailRes = await questsAPI.getOne(listRes.data.quests[0]._id);
+          q = detailRes.data?.quest || listRes.data.quests[0];
+        }
+      }
+
+      if (q) {
         setQuest(q);
 
+        const steps = q.steps && q.steps.length > 0 ? q.steps : [
+          {
+            _id: q._id,
+            title: q.title,
+            objective: q.problemStatement || q.directSpec || q.storyLore,
+            storyDialogue: q.storyLore,
+            starterCode: q.starterTemplates || { python: '# Write code here\n' },
+            sampleTestCases: q.sampleTestCases || (q.testCases || []).filter(tc => !tc.isHidden),
+            testCases: q.testCases || [],
+            hints: q.hints || [],
+            isCompleted: false,
+          }
+        ];
+        q.steps = steps;
+
         const completed = new Set();
-        (q.steps || []).forEach((s) => {
+        (steps || []).forEach((s) => {
           if (s.isCompleted) completed.add(s._id);
         });
         setCompletedStageIds(completed);
 
         // Determine next active stage
-        const firstIncompleteIdx = (q.steps || []).findIndex((s) => !completed.has(s._id));
-        const activeIdx = firstIncompleteIdx === -1 ? (q.steps?.length || 1) - 1 : firstIncompleteIdx;
+        const firstIncompleteIdx = (steps || []).findIndex((s) => !completed.has(s._id));
+        const activeIdx = firstIncompleteIdx === -1 ? (steps?.length || 1) - 1 : firstIncompleteIdx;
         setActiveStageIndex(activeIdx);
-        loadStageData(q.steps?.[activeIdx], activeIdx);
+        loadStageData(steps?.[activeIdx], activeIdx);
 
-        if (completed.size === (q.steps?.length || 8) && q.steps?.length > 0) {
+        if (completed.size === steps.length && steps.length > 0) {
           setScreen('map');
         }
       }
@@ -87,6 +117,29 @@ export const Level1Adventure = () => {
       console.error('[Adventure] Error fetching campaign:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleRunCustomInput = async (customInput) => {
+    if (!currentStage || !code.trim() || isCustomRunning) return;
+    setIsCustomRunning(true);
+    setCustomInputResult(null);
+    try {
+      const res = await submissionsAPI.run({
+        challengeId: currentStage._id,
+        language: selectedLanguage,
+        sourceCode: code,
+        customInput,
+        isRunOnly: true,
+      });
+      setCustomInputResult(res.data?.result || res.data);
+    } catch (err) {
+      setCustomInputResult({
+        status: 'RUNTIME_ERROR',
+        error: err.response?.data?.message || err.message,
+      });
+    } finally {
+      setIsCustomRunning(false);
     }
   };
 
@@ -814,6 +867,18 @@ export const Level1Adventure = () => {
             <span>EXECUTE MISSION →</span>
           </button>
         </div>
+
+        {/* Standardized Visible Test Cases Panel */}
+        <TestCasesPanel
+          sampleTestCases={currentStage?.sampleTestCases || quest?.sampleTestCases}
+          testCases={currentStage?.testCases || quest?.testCases}
+          testResults={executionResult?.testResults || []}
+          isRunning={isRunning}
+          onRunSampleTests={handleRunCode}
+          onRunCustomInput={handleRunCustomInput}
+          customInputResult={customInputResult}
+          isCustomRunning={isCustomRunning}
+        />
 
         {/* Execution Output Component */}
         <TestResult

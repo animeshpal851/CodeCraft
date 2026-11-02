@@ -8,14 +8,54 @@ const testCaseSchema = new mongoose.Schema(
     },
     expectedOutput: {
       type: String,
-      required: true,
+      default: '',
     },
     isHidden: {
       type: Boolean,
       default: false,
     },
+    explanation: {
+      type: String,
+      default: '',
+    },
   },
   { _id: true }
+);
+
+const sampleTestCaseSchema = new mongoose.Schema(
+  {
+    input: {
+      type: String,
+      default: '',
+    },
+    expectedOutput: {
+      type: String,
+      required: true,
+    },
+    explanation: {
+      type: String,
+      default: '',
+    },
+  },
+  { _id: false }
+);
+
+const hiddenTestCaseSchema = new mongoose.Schema(
+  {
+    input: {
+      type: String,
+      default: '',
+    },
+    expectedOutput: {
+      type: String,
+      required: true,
+    },
+    explanation: {
+      type: String,
+      default: '',
+    },
+  },
+  { _id: false }
 );
 
 const guidedWorkflowSchema = new mongoose.Schema(
@@ -185,6 +225,8 @@ const questSchema = new mongoose.Schema(
       },
     },
     testCases: [testCaseSchema],
+    sampleTestCases: [sampleTestCaseSchema],
+    hiddenTestCases: [hiddenTestCaseSchema],
     order: {
       type: Number,
       default: 1,
@@ -205,6 +247,39 @@ questSchema.pre('save', function (next) {
   }
   if (!this.tier && this.level) {
     this.tier = this.level;
+  }
+
+  // Synchronize sampleTestCases, hiddenTestCases, and testCases
+  if ((!this.sampleTestCases || this.sampleTestCases.length === 0) && this.testCases && this.testCases.length > 0) {
+    this.sampleTestCases = this.testCases
+      .filter((tc) => !tc.isHidden)
+      .map((tc) => ({
+        input: tc.input || '',
+        expectedOutput: tc.expectedOutput || '',
+        explanation: tc.explanation || '',
+      }));
+    this.hiddenTestCases = this.testCases
+      .filter((tc) => tc.isHidden)
+      .map((tc) => ({
+        input: tc.input || '',
+        expectedOutput: tc.expectedOutput || '',
+        explanation: tc.explanation || '',
+      }));
+  } else if (this.sampleTestCases && this.sampleTestCases.length > 0 && (!this.testCases || this.testCases.length === 0)) {
+    this.testCases = [
+      ...this.sampleTestCases.map((tc) => ({
+        input: tc.input || '',
+        expectedOutput: tc.expectedOutput || '',
+        isHidden: false,
+        explanation: tc.explanation || '',
+      })),
+      ...(this.hiddenTestCases || []).map((tc) => ({
+        input: tc.input || '',
+        expectedOutput: tc.expectedOutput || '',
+        isHidden: true,
+        explanation: tc.explanation || '',
+      })),
+    ];
   }
   next();
 });

@@ -939,22 +939,32 @@ exports.getTopicDetails = async (req, res, next) => {
       }
     }
 
-    const sanitizeTestCases = (tcs = []) =>
-      tcs.map((tc) => ({
-        _id: tc._id,
-        input: tc.isHidden ? '[Hidden]' : tc.input,
-        expectedOutput: tc.isHidden ? '[Hidden]' : tc.expectedOutput,
-        isHidden: Boolean(tc.isHidden),
-        explanation: tc.explanation || '',
-      }));
+    const extractSampleTestCases = (doc) => {
+      if (doc.sampleTestCases && doc.sampleTestCases.length > 0) {
+        return doc.sampleTestCases.map((tc, idx) => ({
+          index: idx + 1,
+          input: tc.input || '',
+          expectedOutput: tc.expectedOutput || '',
+          explanation: tc.explanation || '',
+        }));
+      }
+      return (doc.testCases || [])
+        .filter((tc) => !tc.isHidden)
+        .map((tc, idx) => ({
+          index: idx + 1,
+          input: tc.input || '',
+          expectedOutput: tc.expectedOutput || tc.output || '',
+          explanation: tc.explanation || '',
+        }));
+    };
 
     const grouped = { Easy: [], Medium: [], Hard: [] };
     questions.forEach((q) => {
       const item = q.toObject();
       item.isSolved = completedIds.has(q._id.toString());
-      if (item.testCases) {
-        item.testCases = sanitizeTestCases(item.testCases);
-      }
+      item.sampleTestCases = extractSampleTestCases(item);
+      delete item.hiddenTestCases;
+      item.testCases = item.sampleTestCases;
       if (grouped[q.difficulty]) grouped[q.difficulty].push(item);
       else grouped.Easy.push(item);
     });

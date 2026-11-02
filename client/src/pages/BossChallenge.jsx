@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { BossHealthBar } from '../components/BossHealthBar';
 import { CodeEditor } from '../components/CodeEditor';
 import { TestResult } from '../components/TestResult';
+import { TestCasesPanel } from '../components/TestCasesPanel';
 import { LevelUpModal } from '../components/LevelUpModal';
 import confetti from 'canvas-confetti';
 import {
@@ -38,6 +39,8 @@ export const BossChallenge = () => {
   const [executionResult, setExecutionResult] = useState(null);
   const [gamificationResult, setGamificationResult] = useState(null);
   const [levelUpData, setLevelUpData] = useState(null);
+  const [customInputResult, setCustomInputResult] = useState(null);
+  const [isCustomRunning, setIsCustomRunning] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -98,15 +101,46 @@ export const BossChallenge = () => {
         challengeId: selectedBoss._id,
         language: selectedLanguage,
         sourceCode: code,
+        isRunOnly: true,
       });
 
-      if (res.data.success) {
-        setExecutionResult(res.data.result);
+      if (res.data?.success) {
+        setExecutionResult(res.data.result || res.data);
       }
     } catch (err) {
       console.error('[Boss Run Error]:', err);
+      setExecutionResult({
+        success: false,
+        status: 'RUNTIME_ERROR',
+        error: err.response?.data?.message || err.message,
+      });
     } finally {
       setIsRunning(false);
+    }
+  };
+
+  const handleRunCustomInput = async (customInput) => {
+    if (!selectedBoss || !code.trim() || isCustomRunning) return;
+    setIsCustomRunning(true);
+    setCustomInputResult(null);
+
+    try {
+      const res = await submissionsAPI.run({
+        challengeId: selectedBoss._id,
+        language: selectedLanguage,
+        sourceCode: code,
+        customInput,
+        isRunOnly: true,
+      });
+
+      setCustomInputResult(res.data?.result || res.data);
+    } catch (err) {
+      setCustomInputResult({
+        status: 'RUNTIME_ERROR',
+        error: err.response?.data?.message || err.message,
+      });
+    } finally {
+      setIsCustomRunning(false);
     }
   };
 
@@ -283,21 +317,42 @@ export const BossChallenge = () => {
             </p>
           </div>
 
-          {selectedBoss.examples && selectedBoss.examples.length > 0 && (
-            <div className="space-y-2 pt-2 border-t border-slate-800">
-              <h4 className="text-[11px] font-mono font-bold text-slate-400 uppercase">
-                Sample Attack Sequence:
+          {/* Visible Sample Test Cases */}
+          {((selectedBoss.sampleTestCases && selectedBoss.sampleTestCases.length > 0) || (selectedBoss.examples && selectedBoss.examples.length > 0)) && (
+            <div className="space-y-3 pt-3 border-t border-slate-800">
+              <h4 className="text-[11px] font-mono font-bold text-slate-400 uppercase tracking-wider">
+                Visible Sample Spell Cases:
               </h4>
-              <div className="bg-[#090D14] p-3 rounded-xl border border-slate-800 space-y-1.5 text-xs font-mono">
-                <div>
-                  <span className="text-slate-500 text-[10px]">INPUT:</span>
-                  <pre className="text-slate-200 mt-0.5">{selectedBoss.examples[0].input}</pre>
+              {(selectedBoss.sampleTestCases && selectedBoss.sampleTestCases.length > 0
+                ? selectedBoss.sampleTestCases
+                : selectedBoss.examples
+              ).map((tc, idx) => (
+                <div key={idx} className="bg-[#090D14] p-3 rounded-xl border border-slate-800 space-y-1.5 text-xs font-mono">
+                  <div className="flex items-center justify-between text-[10px]">
+                    <span className="font-bold text-slate-500 uppercase">Test Case {idx + 1}</span>
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-[9px] font-semibold border border-emerald-500/20">
+                      Sample Visible
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 text-[10px] block mb-0.5">INPUT:</span>
+                    <pre className="p-2 rounded bg-slate-900/60 border border-slate-800 text-slate-200 whitespace-pre-wrap font-mono">
+                      {tc.input !== undefined && tc.input !== '' ? tc.input : '<No input / void>'}
+                    </pre>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 text-[10px] block mb-0.5">EXPECTED OUTPUT:</span>
+                    <pre className="p-2 rounded bg-slate-900/60 border border-slate-800 text-emerald-400 font-bold whitespace-pre-wrap font-mono">
+                      {tc.expectedOutput !== undefined ? tc.expectedOutput : (tc.output !== undefined ? tc.output : '')}
+                    </pre>
+                  </div>
+                  {tc.explanation && (
+                    <p className="font-sans text-[11px] text-slate-400 pt-1 border-t border-slate-800/60">
+                      {tc.explanation}
+                    </p>
+                  )}
                 </div>
-                <div>
-                  <span className="text-slate-500 text-[10px]">OUTPUT:</span>
-                  <pre className="text-emerald-400 mt-0.5">{selectedBoss.examples[0].output}</pre>
-                </div>
-              </div>
+              ))}
             </div>
           )}
         </div>
@@ -336,6 +391,18 @@ export const BossChallenge = () => {
               <span>Cast Strike (Attack Boss)</span>
             </button>
           </div>
+
+          {/* Standardized Test Cases Interactive Panel */}
+          <TestCasesPanel
+            sampleTestCases={selectedBoss.sampleTestCases}
+            testCases={selectedBoss.testCases}
+            testResults={executionResult?.testResults || []}
+            isRunning={isRunning || isSubmitting}
+            onRunSampleTests={handleRunCode}
+            onRunCustomInput={handleRunCustomInput}
+            customInputResult={customInputResult}
+            isCustomRunning={isCustomRunning}
+          />
 
           <TestResult
             submission={executionResult}

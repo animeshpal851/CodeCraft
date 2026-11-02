@@ -34,6 +34,20 @@ exports.getTodayChallenge = async (req, res, next) => {
       isExpired = remainingSeconds <= 0;
     }
 
+    if (doc.challengeId) {
+      doc.challengeId.sampleTestCases = (doc.challengeId.sampleTestCases && doc.challengeId.sampleTestCases.length > 0)
+        ? doc.challengeId.sampleTestCases
+        : (doc.challengeId.testCases || []).filter((tc) => !tc.isHidden).map((tc, idx) => ({
+            index: idx + 1,
+            input: tc.input || '',
+            output: tc.output || tc.expectedOutput || '',
+            expectedOutput: tc.expectedOutput || tc.output || '',
+            explanation: tc.explanation || '',
+          }));
+      delete doc.challengeId.hiddenTestCases;
+      doc.challengeId.testCases = doc.challengeId.sampleTestCases;
+    }
+
     const profile = await evaluateUserSkillProfile(user, requestedLanguage);
 
     res.status(200).json({

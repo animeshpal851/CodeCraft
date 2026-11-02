@@ -1341,16 +1341,41 @@ export function CodeCraftApp() {
                     </div>
                   </div>
 
-                  {/* Examples */}
-                  <div className="space-y-2">
-                    <span className="text-slate-400 font-bold uppercase tracking-wider">Sample Examples</span>
+                  {/* Structured Test Cases */}
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                        <Terminal className="w-3.5 h-3.5 text-emerald-500" />
+                        <span>Visible Sample Test Cases</span>
+                      </span>
+                      <span className="text-[10px] text-slate-500 font-mono">Sample Verified</span>
+                    </div>
                     {selectedQuest.directSpec.examples.map((ex, i) => (
-                      <div key={i} className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#151722] border border-slate-200 dark:border-[#1e2230] space-y-1">
-                        <div className="flex items-center justify-between">
-                          <span>Input: <strong className="text-sky-400">{ex.input}</strong></span>
-                          <span>Output: <strong className="text-emerald-400">{ex.output}</strong></span>
+                      <div key={i} className="p-3 rounded-xl bg-slate-50 dark:bg-[#151722] border border-slate-200 dark:border-[#1e2230] space-y-1.5 font-mono text-xs">
+                        <div className="flex items-center justify-between text-[10px]">
+                          <span className="font-bold text-slate-500 uppercase">Test Case {i + 1}</span>
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold border border-emerald-500/20">
+                            Sample Visible
+                          </span>
                         </div>
-                        <p className="text-[11px] text-slate-500">{ex.explanation}</p>
+                        <div>
+                          <span className="text-slate-400 text-[10px] block">Input:</span>
+                          <pre className="p-1.5 rounded bg-white dark:bg-[#0f1118] border border-slate-200 dark:border-[#1a1d28] text-slate-900 dark:text-slate-100 whitespace-pre-wrap font-mono mt-0.5">
+                            {ex.input}
+                          </pre>
+                        </div>
+                        <div>
+                          <span className="text-slate-400 text-[10px] block">Expected Output:</span>
+                          <pre className="p-1.5 rounded bg-white dark:bg-[#0f1118] border border-slate-200 dark:border-[#1a1d28] text-emerald-600 dark:text-emerald-400 font-bold whitespace-pre-wrap font-mono mt-0.5">
+                            {ex.output}
+                          </pre>
+                        </div>
+                        {ex.explanation && (
+                          <p className="font-sans text-[11px] text-slate-500 pt-1 border-t border-slate-200/50 dark:border-[#1e2230]">
+                            <span className="font-semibold text-slate-600 dark:text-slate-400">Explanation: </span>
+                            {ex.explanation}
+                          </p>
+                        )}
                       </div>
                     ))}
                   </div>

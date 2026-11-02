@@ -69,6 +69,7 @@ export const challengesAPI = {
   getOne: (idOrSlug) => API.get(`/challenges/${idOrSlug}`),
   getDaily: () => API.get('/challenges/daily/today'),
   getStats: () => API.get('/challenges/stats'),
+  run: (id, data) => API.post(`/challenges/${id}/run`, data),
   submit: (id, data) => API.post(`/challenges/${id}/submit`, data),
   create: (data) => API.post('/admin/challenges', data),
   update: (id, data) => API.put(`/admin/challenges/${id}`, data),

@@ -3,6 +3,7 @@ import { dailyChallengeAPI, submissionsAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { CodeEditor } from '../components/CodeEditor';
 import { TestResult } from '../components/TestResult';
+import { TestCasesPanel } from '../components/TestCasesPanel';
 import { LevelUpModal } from '../components/LevelUpModal';
 import confetti from 'canvas-confetti';
 import {
@@ -36,6 +37,8 @@ export const DailyBattle = () => {
   const [executionResult, setExecutionResult] = useState(null);
   const [gamificationResult, setGamificationResult] = useState(null);
   const [levelUpData, setLevelUpData] = useState(null);
+  const [customInputResult, setCustomInputResult] = useState(null);
+  const [isCustomRunning, setIsCustomRunning] = useState(false);
 
   useEffect(() => {
     fetchDailyChallenge();
@@ -122,14 +125,44 @@ export const DailyBattle = () => {
         challengeId: chal._id,
         language: selectedLanguage,
         sourceCode: code,
+        isRunOnly: true,
       });
-      if (res.data.success) {
-        setExecutionResult(res.data.result);
+      if (res.data?.success) {
+        setExecutionResult(res.data.result || res.data);
       }
     } catch (err) {
       console.error(err);
+      setExecutionResult({
+        success: false,
+        status: 'RUNTIME_ERROR',
+        error: err.response?.data?.message || err.message,
+      });
     } finally {
       setIsRunning(false);
+    }
+  };
+
+  const handleRunCustomInput = async (customInput) => {
+    const chal = dailyData?.dailyChallenge?.challengeId;
+    if (!chal || !code.trim() || isCustomRunning) return;
+    setIsCustomRunning(true);
+    setCustomInputResult(null);
+    try {
+      const res = await submissionsAPI.run({
+        challengeId: chal._id,
+        language: selectedLanguage,
+        sourceCode: code,
+        customInput,
+        isRunOnly: true,
+      });
+      setCustomInputResult(res.data?.result || res.data);
+    } catch (err) {
+      setCustomInputResult({
+        status: 'RUNTIME_ERROR',
+        error: err.response?.data?.message || err.message,
+      });
+    } finally {
+      setIsCustomRunning(false);
     }
   };
 
@@ -348,6 +381,17 @@ export const DailyBattle = () => {
                 <span>EXECUTE DAILY MISSION →</span>
               </button>
             </div>
+
+            <TestCasesPanel
+              sampleTestCases={chal.sampleTestCases}
+              testCases={chal.testCases}
+              testResults={executionResult?.testResults || []}
+              isRunning={isRunning}
+              onRunSampleTests={handleRunCode}
+              onRunCustomInput={handleRunCustomInput}
+              customInputResult={customInputResult}
+              isCustomRunning={isCustomRunning}
+            />
 
             <TestResult
               submission={executionResult}

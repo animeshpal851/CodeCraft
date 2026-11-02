@@ -1,7 +1,7 @@
 const Challenge = require('../models/Challenge');
 const User = require('../models/User');
 const Submission = require('../models/Submission');
-const { executeQuestTestHarness, getLanguageId } = require('../services/judge0Service');
+const { executeQuestTestHarness, getLanguageId, runSingleTestCase } = require('../services/judge0Service');
 
 // @desc    Get all challenges with filtering & search
 // @route   GET /api/challenges
@@ -122,13 +122,27 @@ exports.getChallenge = async (req, res, next) => {
 
     const doc = challenge.toObject();
 
-    // Mask hidden test case outputs for security
-    doc.testCases = (doc.testCases || []).map((tc, idx) => ({
-      index: idx + 1,
-      input: tc.isHidden ? '[Hidden]' : tc.input,
-      output: tc.isHidden ? '[Hidden]' : tc.output,
-      isHidden: tc.isHidden,
-    }));
+    // Extract visible sample test cases with clean expected output & explanation
+    doc.sampleTestCases = (doc.sampleTestCases && doc.sampleTestCases.length > 0)
+      ? doc.sampleTestCases.map((tc, idx) => ({
+          index: idx + 1,
+          input: tc.input || '',
+          output: tc.output || tc.expectedOutput || '',
+          expectedOutput: tc.expectedOutput || tc.output || '',
+          explanation: tc.explanation || '',
+        }))
+      : (doc.testCases || [])
+          .filter((tc) => !tc.isHidden)
+          .map((tc, idx) => ({
+            index: idx + 1,
+            input: tc.input || '',
+            output: tc.output || tc.expectedOutput || '',
+            expectedOutput: tc.expectedOutput || tc.output || '',
+            explanation: tc.explanation || '',
+          }));
+
+    delete doc.hiddenTestCases;
+    doc.testCases = doc.sampleTestCases;
 
     // Attach solved status if user is logged in
     if (req.user) {
@@ -517,6 +531,47 @@ exports.submitChallenge = async (req, res, next) => {
     }
 
     const numLanguageId = getLanguageId(languageId || language || 'python');
+
+    // 2.1 Handle Custom Input Run
+    if (req.body.customInput !== undefined && req.body.customInput !== null && String(req.body.customInput).trim().length > 0) {
+      const customRes = await runSingleTestCase(finalCode, numLanguageId, String(req.body.customInput), '');
+      return res.status(200).json({
+        success: !customRes.error && customRes.status !== 'RUNTIME_ERROR' && customRes.status !== 'COMPILATION_ERROR',
+        isCustom: true,
+        input: req.body.customInput,
+        actualOutput: customRes.actualOutput,
+        error: customRes.error,
+        executionTime: customRes.executionTime,
+        status: customRes.status || 'EXECUTED',
+      });
+    }
+
+    // 2.2 Handle Run Visible Sample Test Cases Only (No XP Awarded)
+    if (req.body.isRunOnly) {
+      const sampleCases = (challenge.sampleTestCases && challenge.sampleTestCases.length > 0)
+        ? challenge.sampleTestCases
+        : (challenge.testCases || []).filter((tc) => !tc.isHidden);
+
+      const harnessResult = await executeQuestTestHarness(
+        finalCode,
+        numLanguageId,
+        sampleCases
+      );
+
+      return res.status(200).json({
+        success: harnessResult.success,
+        isRunOnly: true,
+        status: harnessResult.status,
+        gamifiedMessage: harnessResult.success ? 'All visible sample test cases passed!' : 'Sample test cases failed. Compare actual output against expected output.',
+        testResults: harnessResult.testResults,
+        passedTests: harnessResult.passedTests,
+        totalTests: sampleCases.length,
+        executionTime: harnessResult.executionTime,
+        error: harnessResult.error,
+      });
+    }
+
+    // 2.3 Full Evaluation Submission (Visible + Hidden Test Cases)
     const testCasesToRun = challenge.testCases || [];
 
     const harnessResult = await executeQuestTestHarness(

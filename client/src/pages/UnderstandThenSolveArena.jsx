@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { questsAPI, submissionsAPI } from '../services/api';
 import { VictoryModal } from '../components/VictoryModal';
+import { TestCasesPanel } from '../components/TestCasesPanel';
 import {
   Brain,
   CheckCircle2,
@@ -50,6 +51,8 @@ export const UnderstandThenSolveArena = () => {
   const [submitting, setSubmitting] = useState(false);
   const [executionResult, setExecutionResult] = useState(null);
   const [consoleOpen, setConsoleOpen] = useState(false);
+  const [customInputResult, setCustomInputResult] = useState(null);
+  const [isCustomRunning, setIsCustomRunning] = useState(false);
 
   // Guided Syntax Error state
   const [syntaxAttemptsCount, setSyntaxAttemptsCount] = useState(0);
@@ -132,6 +135,31 @@ export const UnderstandThenSolveArena = () => {
       });
     } finally {
       setRunning(false);
+    }
+  };
+
+  const handleRunCustomInput = async (customInput) => {
+    if (!quest || !code.trim() || isCustomRunning) return;
+    setIsCustomRunning(true);
+    setCustomInputResult(null);
+    setConsoleOpen(true);
+    try {
+      const res = await submissionsAPI.run({
+        questId: quest._id,
+        code,
+        sourceCode: code,
+        languageId: selectedLang.judge0Id,
+        customInput,
+        isRunOnly: true,
+      });
+      setCustomInputResult(res.data);
+    } catch (err) {
+      setCustomInputResult({
+        status: 'RUNTIME_ERROR',
+        error: err.response?.data?.message || err.message,
+      });
+    } finally {
+      setIsCustomRunning(false);
     }
   };
 
@@ -345,6 +373,56 @@ export const UnderstandThenSolveArena = () => {
                       </div>
                     ))}
                   </div>
+                </div>
+              )}
+
+              {/* Visible Sample Test Cases */}
+              {((quest.sampleTestCases && quest.sampleTestCases.length > 0) || (quest.testCases && quest.testCases.length > 0)) && (
+                <div className="space-y-3 pt-4 border-t border-neutral-100 dark:border-[#202226]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-mono font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5 uppercase">
+                      <Terminal className="w-4 h-4 text-emerald-500" />
+                      <span>Visible Sample Test Cases</span>
+                    </span>
+                    <span className="text-[10px] font-mono text-neutral-500">
+                      Standard Verified Test Input & Output
+                    </span>
+                  </div>
+
+                  {(quest.sampleTestCases && quest.sampleTestCases.length > 0
+                    ? quest.sampleTestCases
+                    : quest.testCases.filter(tc => !tc.isHidden)
+                  ).map((tc, idx) => (
+                    <div
+                      key={idx}
+                      className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#1c1d20] border border-neutral-200 dark:border-[#26272b] space-y-2 font-mono text-xs"
+                    >
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-bold text-neutral-500 uppercase">Test Case {idx + 1}</span>
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-semibold border border-emerald-500/20">
+                          Sample Visible
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-neutral-400 text-[10.5px] block mb-0.5">Input:</span>
+                        <pre className="p-2 rounded-lg bg-white dark:bg-[#12141c] border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 whitespace-pre-wrap font-mono">
+                          {tc.input !== undefined && tc.input !== '' ? tc.input : '<No input / void>'}
+                        </pre>
+                      </div>
+                      <div>
+                        <span className="text-neutral-400 text-[10.5px] block mb-0.5">Expected Output:</span>
+                        <pre className="p-2 rounded-lg bg-white dark:bg-[#12141c] border border-neutral-200 dark:border-neutral-800 text-emerald-600 dark:text-emerald-400 font-bold whitespace-pre-wrap font-mono">
+                          {tc.expectedOutput !== undefined ? tc.expectedOutput : (tc.output !== undefined ? tc.output : '')}
+                        </pre>
+                      </div>
+                      {tc.explanation && (
+                        <p className="font-sans text-xs text-neutral-500 pt-1 border-t border-neutral-200/50 dark:border-neutral-700/50">
+                          <span className="font-semibold text-neutral-600 dark:text-neutral-400">Explanation: </span>
+                          {tc.explanation}
+                        </p>
+                      )}
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
@@ -812,6 +890,18 @@ export const UnderstandThenSolveArena = () => {
                   </div>
                 )}
               </div>
+
+              {/* Standardized Test Cases Interactive Panel */}
+              <TestCasesPanel
+                sampleTestCases={quest?.sampleTestCases}
+                testCases={quest?.testCases}
+                testResults={executionResult?.testResults || []}
+                isRunning={running || submitting}
+                onRunSampleTests={handleRunCode}
+                onRunCustomInput={handleRunCustomInput}
+                customInputResult={customInputResult}
+                isCustomRunning={isCustomRunning}
+              />
             </div>
           </div>
         )}

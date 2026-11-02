@@ -16,13 +16,13 @@ exports.getTodayBattle = async (req, res, next) => {
   try {
     const todayStr = new Date().toISOString().split('T')[0];
     let battle = await DailyBattle.findOne({ active: true, date: todayStr })
-      .populate('challengeId', 'title difficulty story mission description inputFormat outputFormat constraints examples starterCode supportedLanguages');
+      .populate('challengeId', 'title difficulty story mission description inputFormat outputFormat constraints examples starterCode supportedLanguages sampleTestCases testCases');
 
     // If no battle for today's exact date, fetch the latest active battle
     if (!battle) {
       battle = await DailyBattle.findOne({ active: true })
         .sort({ createdAt: -1 })
-        .populate('challengeId', 'title difficulty story mission description inputFormat outputFormat constraints examples starterCode supportedLanguages');
+        .populate('challengeId', 'title difficulty story mission description inputFormat outputFormat constraints examples starterCode supportedLanguages sampleTestCases testCases');
     }
 
     if (!battle) {
@@ -33,6 +33,19 @@ exports.getTodayBattle = async (req, res, next) => {
     }
 
     const bDoc = battle.toObject();
+    if (bDoc.challengeId) {
+      bDoc.challengeId.sampleTestCases = (bDoc.challengeId.sampleTestCases && bDoc.challengeId.sampleTestCases.length > 0)
+        ? bDoc.challengeId.sampleTestCases
+        : (bDoc.challengeId.testCases || []).filter((tc) => !tc.isHidden).map((tc, idx) => ({
+            index: idx + 1,
+            input: tc.input || '',
+            output: tc.output || tc.expectedOutput || '',
+            expectedOutput: tc.expectedOutput || tc.output || '',
+            explanation: tc.explanation || '',
+          }));
+      delete bDoc.challengeId.hiddenTestCases;
+      bDoc.challengeId.testCases = bDoc.challengeId.sampleTestCases;
+    }
     const userId = req.user.id;
     const participant = bDoc.participants?.find(
       (p) => p.userId && p.userId.toString() === userId.toString()

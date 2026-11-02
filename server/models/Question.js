@@ -8,7 +8,7 @@ const testCaseSchema = new mongoose.Schema(
     },
     expectedOutput: {
       type: String,
-      required: true,
+      default: '',
     },
     isHidden: {
       type: Boolean,
@@ -20,6 +20,42 @@ const testCaseSchema = new mongoose.Schema(
     },
   },
   { _id: true }
+);
+
+const sampleTestCaseSchema = new mongoose.Schema(
+  {
+    input: {
+      type: String,
+      default: '',
+    },
+    expectedOutput: {
+      type: String,
+      default: '',
+    },
+    explanation: {
+      type: String,
+      default: '',
+    },
+  },
+  { _id: false }
+);
+
+const hiddenTestCaseSchema = new mongoose.Schema(
+  {
+    input: {
+      type: String,
+      default: '',
+    },
+    expectedOutput: {
+      type: String,
+      default: '',
+    },
+    explanation: {
+      type: String,
+      default: '',
+    },
+  },
+  { _id: false }
 );
 
 const hintSchema = new mongoose.Schema(
@@ -169,6 +205,8 @@ const questionSchema = new mongoose.Schema(
       cpp: { type: String, default: '' },
     },
     testCases: [testCaseSchema],
+    sampleTestCases: [sampleTestCaseSchema],
+    hiddenTestCases: [hiddenTestCaseSchema],
     hints: [hintSchema],
     basePoints: {
       type: Number,
@@ -228,6 +266,39 @@ questionSchema.pre('save', function (next) {
   if (this.category === 'gamified' || (this.story && this.story.trim().length > 0)) {
     this.isGamified = true;
     this.category = 'gamified';
+  }
+
+  // Synchronize sampleTestCases, hiddenTestCases, and testCases
+  if ((!this.sampleTestCases || this.sampleTestCases.length === 0) && this.testCases && this.testCases.length > 0) {
+    this.sampleTestCases = this.testCases
+      .filter((tc) => !tc.isHidden)
+      .map((tc) => ({
+        input: tc.input || '',
+        expectedOutput: tc.expectedOutput || '',
+        explanation: tc.explanation || '',
+      }));
+    this.hiddenTestCases = this.testCases
+      .filter((tc) => tc.isHidden)
+      .map((tc) => ({
+        input: tc.input || '',
+        expectedOutput: tc.expectedOutput || '',
+        explanation: tc.explanation || '',
+      }));
+  } else if (this.sampleTestCases && this.sampleTestCases.length > 0 && (!this.testCases || this.testCases.length === 0)) {
+    this.testCases = [
+      ...this.sampleTestCases.map((tc) => ({
+        input: tc.input || '',
+        expectedOutput: tc.expectedOutput || '',
+        isHidden: false,
+        explanation: tc.explanation || '',
+      })),
+      ...(this.hiddenTestCases || []).map((tc) => ({
+        input: tc.input || '',
+        expectedOutput: tc.expectedOutput || '',
+        isHidden: true,
+        explanation: tc.explanation || '',
+      })),
+    ];
   }
   next();
 });
