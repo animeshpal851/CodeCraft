@@ -48,16 +48,6 @@ exports.getQuestions = async (req, res, next) => {
       }
     }
 
-function sanitizeTestCases(testCases = []) {
-  return testCases.map((tc) => ({
-    _id: tc._id,
-    input: tc.isHidden ? '[Hidden]' : tc.input,
-    expectedOutput: tc.isHidden ? '[Hidden]' : tc.expectedOutput,
-    isHidden: Boolean(tc.isHidden),
-    explanation: tc.explanation || '',
-  }));
-}
-
     const enhancedQuestions = questions.map((q) => {
       const doc = q.toObject();
       if (doc.testCases) {
@@ -243,3 +233,13 @@ exports.deleteQuestion = async (req, res, next) => {
     next(error);
   }
 };
+
+function sanitizeTestCases(testCases = []) {
+  return testCases.map((tc) => ({
+    _id: tc._id,
+    input: tc.isHidden ? '[Hidden]' : tc.input,
+    expectedOutput: tc.isHidden ? '[Hidden]' : tc.expectedOutput,
+    isHidden: Boolean(tc.isHidden),
+    explanation: tc.explanation || '',
+  }));
+}
