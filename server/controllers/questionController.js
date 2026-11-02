@@ -1,6 +1,14 @@
 const Question = require('../models/Question');
 const User = require('../models/User');
-
+function sanitizeTestCases(testCases = []) {
+  return testCases.map((tc) => ({
+    _id: tc._id,
+    input: tc.isHidden ? '[Hidden]' : tc.input,
+    expectedOutput: tc.isHidden ? '[Hidden]' : tc.expectedOutput,
+    isHidden: Boolean(tc.isHidden),
+    explanation: tc.explanation || '',
+  }));
+}
 /**
  * @desc    Get all questions with optional filters (stage, topic, difficulty, language, isDSA)
  * @route   GET /api/questions
@@ -234,12 +242,3 @@ exports.deleteQuestion = async (req, res, next) => {
   }
 };
 
-function sanitizeTestCases(testCases = []) {
-  return testCases.map((tc) => ({
-    _id: tc._id,
-    input: tc.isHidden ? '[Hidden]' : tc.input,
-    expectedOutput: tc.isHidden ? '[Hidden]' : tc.expectedOutput,
-    isHidden: Boolean(tc.isHidden),
-    explanation: tc.explanation || '',
-  }));
-}
