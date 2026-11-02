@@ -46,6 +46,16 @@ const LANGUAGE_META = {
     iconBg: 'bg-amber-500/15 text-amber-500',
     heroGradient: 'from-amber-500/20 via-transparent to-transparent',
   },
+  C: {
+    color: 'sky',
+    badge: 'C17 (GCC)',
+    accentBorder: 'border-sky-500/30 hover:border-sky-500',
+    accentBg: 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
+    barBg: 'bg-sky-500',
+    buttonBg: 'bg-sky-600 hover:bg-sky-500 text-white',
+    iconBg: 'bg-sky-500/15 text-sky-500',
+    heroGradient: 'from-sky-500/20 via-transparent to-transparent',
+  },
   'C++': {
     color: 'blue',
     badge: 'C++20',
@@ -55,16 +65,6 @@ const LANGUAGE_META = {
     buttonBg: 'bg-blue-600 hover:bg-blue-500 text-white',
     iconBg: 'bg-blue-500/15 text-blue-500',
     heroGradient: 'from-blue-500/20 via-transparent to-transparent',
-  },
-  'C#': {
-    color: 'purple',
-    badge: '.NET 8',
-    accentBorder: 'border-purple-500/30 hover:border-purple-500',
-    accentBg: 'bg-purple-500/10 text-purple-600 dark:text-purple-400',
-    barBg: 'bg-purple-500',
-    buttonBg: 'bg-purple-600 hover:bg-purple-500 text-white',
-    iconBg: 'bg-purple-500/15 text-purple-500',
-    heroGradient: 'from-purple-500/20 via-transparent to-transparent',
   },
 };
 
@@ -91,7 +91,7 @@ export const Roadmap = () => {
   // Sync with URL or state change
   useEffect(() => {
     const langParam = searchParams.get('lang');
-    if (langParam && ['Python', 'Java', 'C++', 'C#'].includes(langParam)) {
+    if (langParam && ['Python', 'Java', 'C', 'C++'].includes(langParam)) {
       if (selectedRoadmapLang !== langParam) {
         setSelectedRoadmapLang(langParam);
       }
@@ -247,8 +247,8 @@ export const Roadmap = () => {
                       <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-mono font-bold text-lg shadow-inner ${meta.iconBg}`}>
                         {card.language === 'Python' && <Terminal className="w-6 h-6" />}
                         {card.language === 'Java' && <Globe className="w-6 h-6" />}
+                        {card.language === 'C' && <Binary className="w-6 h-6" />}
                         {card.language === 'C++' && <Cpu className="w-6 h-6" />}
-                        {card.language === 'C#' && <Code2 className="w-6 h-6" />}
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
@@ -397,7 +397,7 @@ export const Roadmap = () => {
 
         {/* Language Tabs Switcher (Only ONE active at a time) */}
         <div className="flex items-center gap-1 p-1 rounded-xl bg-neutral-100 dark:bg-[#12141c] border border-neutral-200 dark:border-[#222634] self-start sm:self-auto overflow-x-auto">
-          {['Python', 'Java', 'C++', 'C#'].map((lang) => {
+          {['Python', 'Java', 'C', 'C++'].map((lang) => {
             const isTabActive = selectedRoadmapLang === lang;
             return (
               <button

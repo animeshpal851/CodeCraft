@@ -56,9 +56,9 @@ const SKILL_LEVELS = [
 
 const LANGUAGES = [
   { id: 'Python', name: 'Python', icon: Terminal, tag: 'Interpreted & Expressive' },
-  { id: 'Java', name: 'Java', icon: Globe, tag: 'JVM & Strong Typing' },
-  { id: 'C++', name: 'C++', icon: Cpu, tag: 'High-Performance Systems' },
-  { id: 'C#', name: 'C#', icon: Code2, tag: 'Modern .NET Architecture' },
+  { id: 'Java', name: 'Java', icon: Globe, tag: 'JVM & Enterprise OOP' },
+  { id: 'C', name: 'C', icon: Binary, tag: 'Pointers & Systems Foundations' },
+  { id: 'C++', name: 'C++', icon: Cpu, tag: 'High-Performance & Modern STL' },
 ];
 
 export const ChooseLanguage = () => {

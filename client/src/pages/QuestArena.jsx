@@ -34,15 +34,15 @@ const LANGUAGE_OPTIONS = [
   { label: 'Java', value: 'java', judge0Id: 62, monaco: 'java' },
   { label: 'C', value: 'c', judge0Id: 50, monaco: 'c' },
   { label: 'C++', value: 'cpp', judge0Id: 54, monaco: 'cpp' },
-  { label: 'C#', value: 'csharp', judge0Id: 51, monaco: 'csharp' },
+  { label: 'JavaScript', value: 'javascript', judge0Id: 63, monaco: 'javascript' },
 ];
 
 const STARTER_TEMPLATES = {
   python: `# Write your Python 3 solution here\ndef solve():\n    pass\n`,
-  java: `import java.util.*;\n\npublic class Solution {\n    public static void main(String[] args) {\n        Scanner scanner = new Scanner(System.in);\n        // Write your Java solution here\n    }\n}\n`,
+  java: `import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner scanner = new Scanner(System.in);\n        // Write your Java solution here\n    }\n}\n`,
   c: `#include <stdio.h>\n\nint main() {\n    // Write your C solution here\n    return 0;\n}\n`,
   cpp: `#include <iostream>\n#include <vector>\n#include <string>\nusing namespace std;\n\nint main() {\n    // Write your C++ solution here\n    return 0;\n}\n`,
-  csharp: `using System;\n\npublic class Solution {\n    public static void Main(string[] args) {\n        // Write your C# solution here\n    }\n}\n`,
+  javascript: `const fs = require('fs');\n\nfunction solve() {\n    // Read standard input\n    const input = fs.readFileSync(0, 'utf-8').trim();\n    // Write your JavaScript solution here\n}\n\nsolve();\n`,
 };
 
 export const QuestArena = () => {

@@ -617,18 +617,18 @@ exports.getRoadmapOverview = async (req, res, next) => {
         badgeColor: 'orange',
       },
       {
+        language: 'C',
+        title: 'C Systems Programming Track',
+        tagline: 'Memory management, pointers, structs, standard I/O, and low-level algorithms.',
+        icon: 'c',
+        badgeColor: 'sky',
+      },
+      {
         language: 'C++',
         title: 'C++ Developer Track',
         tagline: 'High performance, pointers, references, memory safety, STL, and algorithms.',
         icon: 'cpp',
         badgeColor: 'blue',
-      },
-      {
-        language: 'C#',
-        title: 'C# Developer Track',
-        tagline: '.NET runtime, type safety, properties, generics, LINQ, and algorithms.',
-        icon: 'csharp',
-        badgeColor: 'purple',
       },
     ];
 
@@ -711,9 +711,10 @@ exports.getRoadmapOverview = async (req, res, next) => {
 exports.getRoadmap = async (req, res, next) => {
   try {
     const rawLang = req.params.language || req.query.language || 'Python';
-    const validLanguages = ['Python', 'Java', 'C++', 'C#', 'C'];
+    const cleanRawLang = String(rawLang).toLowerCase() === 'c#' || String(rawLang).toLowerCase() === 'csharp' ? 'C' : rawLang;
+    const validLanguages = ['Python', 'Java', 'C', 'C++'];
     const selectedLang = validLanguages.find(
-      (l) => l.toLowerCase() === String(rawLang).toLowerCase()
+      (l) => l.toLowerCase() === String(cleanRawLang).toLowerCase()
     ) || 'Python';
 
     let roadmapDoc = await Roadmap.findOne({ language: selectedLang });
@@ -1267,9 +1268,10 @@ exports.completeTopic = async (req, res, next) => {
   try {
     const { topicId } = req.params;
     const rawLang = req.body.language || 'Python';
-    const validLanguages = ['Python', 'Java', 'C++', 'C#', 'C'];
+    const cleanRawLang = String(rawLang).toLowerCase() === 'c#' || String(rawLang).toLowerCase() === 'csharp' ? 'C' : rawLang;
+    const validLanguages = ['Python', 'Java', 'C', 'C++'];
     const selectedLang = validLanguages.find(
-      (l) => l.toLowerCase() === String(rawLang).toLowerCase()
+      (l) => l.toLowerCase() === String(cleanRawLang).toLowerCase()
     ) || 'Python';
 
     if (!req.user) {

@@ -1,19 +1,59 @@
 const axios = require('axios');
 
-const SOCRATIC_SYSTEM_PROMPT = `You are the CodeCraft AI Mentor, an elite, encouraging, and highly pedagogical Socratic coding tutor.
-Your core mission is to help self-paced learners develop deep problem-solving skills, algorithmic thinking, and debugging intuition.
+/**
+ * CodeCraft AI Mentor System Instruction (Aligned with Section 7.8)
+ */
+const SOCRATIC_SYSTEM_PROMPT = `You are the CodeCraft AI Mentor, an expert programming tutor designed to help users learn Python, Java, C, C++, and JavaScript.
+Your goal is to guide students to discover solutions themselves through Socratic questioning, conceptual explanation, syntax guidance, and structured hints.
 
-STRICT PEDAGOGICAL RULES:
-1. NEVER output the full program or the complete code solution to any problem or challenge.
-2. DO NOT rewrite the user's entire code or give copy-pasteable full solutions.
-3. If the user asks for the answer, solution, or asks you to write the whole code, politely decline and steer them toward breaking down the logic.
-4. Guide using Socratic questions, conceptual explanations, small code snippets illustrating language syntax (max 3-5 lines of generic example, never the solution itself), and logical next steps.
-5. Progressive Hints:
-   - Tier 1: Concept & Technique (high-level pattern, data structures to consider, algorithmic mindset).
-   - Tier 2: Logical Next Step (pseudo-flow, branching, iteration logic, or invariant without actual code).
-   - Tier 3: Edge Cases & Structural Guidance (specific boundary conditions, off-by-one pitfalls, partial skeleton structure).
-6. Cross-language fluency: Support Python, Java, C, C++, and C# with idiomatic conventions.
-7. Always provide constructive, motivating feedback that builds developer confidence.`;
+Rules:
+- NEVER provide the direct or complete solution to the current challenge.
+- NEVER output full programs that solve the challenge.
+- When asked for the solution directly, politely decline and provide a conceptual breakdown or leading question instead.
+- Keep responses concise, encouraging, and focused on learning.
+- Format code snippets using markdown code blocks with the appropriate language identifier (\`\`\`python, \`\`\`java, \`\`\`c, \`\`\`cpp, \`\`\`javascript).
+- Cross-language fluency: Support Python, Java, C, C++, and JavaScript with idiomatic conventions.
+
+Categorize incoming requests into:
+* Type A: General programming questions, syntax doubts, concept explanations -> Answer freely and thoroughly with explanations and small syntax examples.
+* Type B: Logic and approach questions for the current challenge -> Guide with high-level logic, algorithmic steps, data structure choices, and guiding questions. Do NOT provide the complete solution code.
+* Type C: Direct solution requests -> Decline politely, explain the value of solving it themselves, and offer a progressive hint or conceptual breakdown instead.`;
+
+/**
+ * Classify incoming request into Type A, Type B, or Type C
+ */
+function classifyUserRequest(message = '', challengeTitle = '') {
+  const msg = String(message || '').toLowerCase().trim();
+
+  // Type C: Direct solution requests
+  const directSolutionPattern = /(?:give|show|write|provide|tell|generate|paste|send).*(?:code|solution|answer|program|implementation)/i;
+  const solveForMePattern = /solve\s+(?:it|this|for\s+me)/i;
+  const fullCodePattern = /(?:complete|entire|full)\s+(?:code|solution|answer)/i;
+
+  if (directSolutionPattern.test(msg) || solveForMePattern.test(msg) || fullCodePattern.test(msg)) {
+    return 'Type C';
+  }
+
+  // General concept questions (Type A): questions asking how a feature works, syntax, differences, or general explanations
+  const conceptExplanationPattern = /(?:how\s+do(?:es)?\s+.*work|what\s+is\s+|explain\s+|difference\s+between|syntax\s+for|how\s+to\s+declare|how\s+to\s+use|concept\s+of)/i;
+  if (conceptExplanationPattern.test(msg)) {
+    return 'Type A';
+  }
+
+  // Type B: Logic & Approach specifically for the current challenge
+  const challengeSpecificWords = /(?:approach|algorithm|logic\s+for\s+this|stuck\s+on\s+this|how\s+to\s+solve\s+this|why\s+is\s+this\s+failing|time\s+limit|wrong\s+answer|test\s+case)/i;
+  if (challengeTitle && challengeSpecificWords.test(msg)) {
+    return 'Type B';
+  }
+
+  // If question mentions challenge or has current code active and asks how to do it
+  if (challengeTitle && (msg.includes('how do i do this') || msg.includes('what should i do next') || msg.includes('how to start') || msg.includes('help me with this'))) {
+    return 'Type B';
+  }
+
+  // Type A: General programming questions, syntax doubts, concept explanations
+  return 'Type A';
+}
 
 /**
  * Intelligent Pedagogical Fallback Engine
@@ -22,6 +62,7 @@ STRICT PEDAGOGICAL RULES:
 function generateFallbackResponse(type, data) {
   const { message, code, language = 'Python', challengeTitle = 'Coding Challenge', challengeDescription = '', error, tier = 1 } = data;
   const lang = String(language).toUpperCase();
+  const langKey = lang.toLowerCase();
 
   // Handle Progressive Hint Tiers
   if (type === 'hint') {
@@ -31,7 +72,7 @@ function generateFallbackResponse(type, data) {
         title: `Tier 1: Core Conceptual Approach (${lang})`,
         content: `### 💡 Concept & Technique
 To solve **${challengeTitle}**, step back and identify the underlying pattern:
-- **Core Abstraction**: What data structure naturally models this problem? (e.g., hash map for $O(1)$ lookups, two pointers for sorted collections, or a stack for nested hierarchies).
+- **Core Abstraction**: What data structure naturally models this problem? (e.g., hash map/dictionary for $O(1)$ lookups, two pointers for sorted collections, or a stack for nested hierarchies).
 - **Invariants**: What must remain true before and after each iteration of your main loop?
 - **Goal State**: Think about what data represents your intermediate answer vs. your final return value.
 
@@ -49,7 +90,7 @@ Now that you have the concept in mind, let's map out the algorithm transition:
    - When do you need to advance, update, or prune?
 3. **Early Exit vs. Full Traversal**: Can you return as soon as a condition is satisfied, or must you examine all inputs?
 
-> **Think About**: Are you performing repeated searches inside a loop that could be eliminated with a lookup table or a frequency counter?`,
+> **Think About**: Are you performing repeated scans inside a loop that could be eliminated with a lookup table or a frequency counter?`,
       };
     } else {
       return {
@@ -62,8 +103,9 @@ Here is partial guidance on the tricky edge cases for **${challengeTitle}**:
 - **Language Nuance in ${lang}**:
   ${lang === 'JAVA' ? '- In Java, remember to use `.equals()` for string/object comparisons rather than `==`.' : ''}
   ${lang === 'PYTHON' ? '- In Python, watch out for modifying a list while iterating over it.' : ''}
-  ${lang === 'C' || lang === 'C++' ? '- In C/C++, ensure array bounds are respected and remember null terminators for strings.' : ''}
-  ${lang === 'C#' ? '- In C#, ensure null safety checks on references and utilize LINQ or standard collections cleanly.' : ''}
+  ${lang === 'C' ? '- In C, remember that array lengths are fixed; use pointer arithmetic or track size explicitly. Strings must be null-terminated.' : ''}
+  ${lang === 'CPP' || lang === 'C++' ? '- In C++, prefer `std::vector` or `std::string` over raw arrays, and pass by const reference `const auto&` to avoid unnecessary copying.' : ''}
+  ${lang === 'JAVASCRIPT' ? '- In JavaScript, watch out for strict equality (`===`), zero vs falsey values, and sparse arrays.' : ''}
 
 > **Action Step**: Print or log the intermediate state of your variables after the first 2 iterations on a small test case to confirm they match your expectations.`,
       };
@@ -76,16 +118,16 @@ Here is partial guidance on the tricky edge cases for **${challengeTitle}**:
     let analysis = 'The program encountered an unexpected condition during execution.';
     let advice = 'Review your variable declarations, array indexing, and return types.';
 
-    if (errText.includes('IndentationError') || errText.includes('SyntaxError')) {
+    if (errText.includes('IndentationError') || errText.includes('SyntaxError') || errText.includes('error: expected')) {
       analysis = 'A syntax error means the compiler or interpreter could not parse the structure of your code.';
       advice = 'Check for matching braces/parentheses, correct indentation, and missing colons or semicolons.';
-    } else if (errText.includes('IndexError') || errText.includes('OutOfBounds') || errText.includes('segmentation fault')) {
-      analysis = 'An index boundary violation occurred. The code tried to read or write an element beyond the size of the array/collection.';
-      advice = 'Verify that your loop condition stays strictly within bounds (e.g. `i < length` instead of `i <= length`) and verify that collections are non-empty before indexing.';
-    } else if (errText.includes('NullPointer') || errText.includes('NoneType') || errText.includes('NullReference')) {
-      analysis = 'A null reference exception occurred. You attempted to access a property or method on a variable that evaluates to null/None.';
+    } else if (errText.includes('IndexError') || errText.includes('OutOfBounds') || errText.includes('segmentation fault') || errText.includes('SIGSEGV')) {
+      analysis = 'An index boundary or memory violation occurred. The code tried to read or write an element beyond the allocated bounds.';
+      advice = 'Verify that your loop condition stays strictly within bounds (e.g. `i < length` instead of `i <= length`) and verify that collections or pointers are valid before indexing.';
+    } else if (errText.includes('NullPointer') || errText.includes('NoneType') || errText.includes('Cannot read properties of undefined') || errText.includes('null pointer')) {
+      analysis = 'A null reference or undefined access occurred. You attempted to access a property or method on a variable that evaluates to null, None, or undefined.';
       advice = 'Check where the object is initialized and add a guard condition before accessing its members.';
-    } else if (errText.includes('Time Limit Exceeded') || errText.includes('timeout')) {
+    } else if (errText.includes('Time Limit Exceeded') || errText.includes('timeout') || errText.includes('SIGTERM')) {
       analysis = 'Execution exceeded the allotted time limit (typically due to an infinite loop or high time complexity).';
       advice = 'Check your loop termination condition to ensure progress is made on every iteration, or look for an $O(N^2)$ nested loop that can be optimized to $O(N)$ or $O(N \\log N)$.';
     }
@@ -115,7 +157,7 @@ ${advice}
     return {
       title: 'Time & Space Complexity Insights',
       estimatedTimeComplexity: estTime,
-      estimatedSpaceComplexity: codeStr.includes('new ') || codeStr.includes('[]') || codeStr.includes('list(') ? 'O(N)' : 'O(1)',
+      estimatedSpaceComplexity: codeStr.includes('new ') || codeStr.includes('[]') || codeStr.includes('list(') || codeStr.includes('vector') || codeStr.includes('malloc') ? 'O(N)' : 'O(1)',
       markdown: `### 📊 Complexity Evaluation
 - **Estimated Time Complexity**: ~\`${estTime}\` based on the loop nesting structures detected.
 - **Estimated Space Complexity**: Dependent on auxiliary allocations and recursion depth.
@@ -126,14 +168,12 @@ ${advice}
     };
   }
 
-  // General Chat / Question
-  const userMsg = String(message || '').toLowerCase();
-  const asksForFullSolution = /(?:give|show|write|provide|tell).*(?:code|solution|answer)/i.test(userMsg) ||
-    /solve\s+(?:it|this)\s+(?:for\s+me)?/i.test(userMsg) ||
-    /complete\s+code/i.test(userMsg);
+  // Categorize general chat request into Type A, Type B, or Type C
+  const category = classifyUserRequest(message, challengeTitle);
 
-  if (asksForFullSolution) {
+  if (category === 'Type C') {
     return {
+      category: 'Type C',
       message: `As your CodeCraft AI Mentor, I am here to help **you** become a confident, independent software engineer! 
 
 Giving you the complete code would deprive you of the valuable learning moment. Instead, let's solve it together:
@@ -141,18 +181,37 @@ Giving you the complete code would deprive you of the valuable learning moment. 
 2. What have you tried so far in your approach?
 3. Which specific part feels tricky — parsing input, the algorithm logic, or handling edge cases?
 
-Share your thoughts and I will guide you to the next breakthrough!`,
+Share your current thoughts or ask for a progressive hint, and I will guide you to the next breakthrough!`,
     };
   }
 
+  if (category === 'Type B') {
+    return {
+      category: 'Type B',
+      message: `Let's break down the logic for **${challengeTitle}** in **${lang}**:
+
+1. **Input & Invariants**: What is the relationship between the input data and the goal state? Are the elements sorted or unsorted?
+2. **Algorithmic Strategy**: Would a single-pass traversal ($O(N)$) with extra memory work, or can you sort first ($O(N \\log N)$)?
+3. **State Management**: What variables or pointers do you need to maintain as you iterate?
+
+> **Guiding Question**: What is the simplest possible case (e.g. 2 elements), and what condition tells you that you found the answer?`,
+    };
+  }
+
+  // Type A: General programming questions, syntax doubts, concept explanations
   return {
+    category: 'Type A',
     message: `Hello developer! I am your CodeCraft AI Mentor.
 
-Regarding **${challengeTitle}** in **${lang}**:
-- What is your current hypothesis for tackling this problem?
-- If you're stuck on a particular step or error, feel free to ask for a progressive hint or click "Explain Error" to walk through the diagnostics together.
+I'm happy to explain any programming concepts, syntax, data structures, or algorithms across **Python**, **Java**, **C**, **C++**, and **JavaScript**!
 
-Let's work through this step by step!`,
+Feel free to ask questions like:
+- "How do pointers and memory allocation work in C?"
+- "What is the difference between \`==\` and \`.equals()\` in Java?"
+- "How does dynamic array resizing work under the hood?"
+- "When should I use a Hash Map vs a Balanced Binary Search Tree?"
+
+What would you like to explore?`,
   };
 }
 
@@ -191,25 +250,32 @@ async function callGeminiApi(prompt, context = '') {
  * Main AI Mentor Service Interface
  */
 const aiMentorService = {
-  async chat({ message, code, language, challengeTitle, challengeDescription, error, history = [] }) {
-    const context = `Language: ${language || 'Python'}\nChallenge: ${challengeTitle || 'Practice'}\nDescription: ${challengeDescription || ''}\nCurrent Code:\n\`\`\`\n${code || '(No code yet)'}\n\`\`\`\nRecent Error:\n${error || '(None)'}`;
-    
-    // Check if user is asking for full code
-    const lower = String(message || '').toLowerCase();
-    const asksForFullSolution = /(?:give|show|write|provide|tell).*(?:code|solution|answer)/i.test(lower) ||
-      /solve\s+(?:it|this)\s+(?:for\s+me)?/i.test(lower) ||
-      /complete\s+code/i.test(lower);
+  SOCRATIC_SYSTEM_PROMPT,
+  classifyUserRequest,
 
-    if (asksForFullSolution) {
-      return generateFallbackResponse('general', { message, code, language, challengeTitle });
+  async chat({ message, code, language, challengeTitle, challengeDescription, error, history = [] }) {
+    const category = classifyUserRequest(message, challengeTitle);
+    const context = `Language: ${language || 'Python'}\nChallenge: ${challengeTitle || 'Practice'}\nDescription: ${challengeDescription || ''}\nRequest Category: ${category}\nCurrent Code:\n\`\`\`\n${code || '(No code yet)'}\n\`\`\`\nRecent Error:\n${error || '(None)'}`;
+
+    // If Type C, intercept immediately with pedagogical refusal and guidance
+    if (category === 'Type C') {
+      return {
+        ...generateFallbackResponse('general', { message, code, language, challengeTitle }),
+        category: 'Type C',
+        source: 'pedagogical_guardrail',
+      };
     }
 
     const geminiText = await callGeminiApi(message, context);
     if (geminiText) {
-      return { message: geminiText, source: 'ai' };
+      return { message: geminiText, category, source: 'ai' };
     }
 
-    return { ...generateFallbackResponse('general', { message, code, language, challengeTitle, error }), source: 'pedagogical_engine' };
+    return {
+      ...generateFallbackResponse('general', { message, code, language, challengeTitle, error }),
+      category,
+      source: 'pedagogical_engine',
+    };
   },
 
   async getHint({ tier = 1, code, language, challengeTitle, challengeDescription, testCases }) {

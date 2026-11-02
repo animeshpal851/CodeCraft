@@ -52,7 +52,7 @@ export const DailyBattle = () => {
         const chal = daily.challengeId;
 
         const lang = (daily.language || user?.preferredLanguage || 'python').toLowerCase();
-        const normLang = lang === 'c#' ? 'csharp' : lang;
+        const normLang = lang === 'c#' ? 'c' : lang;
         setSelectedLanguage(normLang);
         setCode(chal.starterCode?.[normLang] || chal.starterCode?.python || '');
 
@@ -105,7 +105,7 @@ export const DailyBattle = () => {
   };
 
   const handleLanguageChange = (rawLang) => {
-    const lang = rawLang === 'c#' ? 'csharp' : rawLang.toLowerCase();
+    const lang = rawLang.toLowerCase() === 'c#' ? 'c' : rawLang.toLowerCase();
     setSelectedLanguage(lang);
     if (dailyData?.dailyChallenge?.challengeId?.starterCode?.[lang]) {
       setCode(dailyData.dailyChallenge.challengeId.starterCode[lang]);

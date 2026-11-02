@@ -206,7 +206,7 @@ export const Dashboard = () => {
                 <GitFork className="w-4 h-4 text-emerald-500" />
               </div>
               <div className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
-                Python, Java, C++, C#
+                Python, Java, C, C++
               </div>
               <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
                 Tailored language tracks with dedicated DSA modules
@@ -775,7 +775,7 @@ export const Dashboard = () => {
         isOpen={aiMentorOpen}
         onClose={() => setAiMentorOpen(false)}
         challengeTitle="Personal Learning & Exploration"
-        challengeDescription="Ask your AI Mentor about any programming concept, data structure, algorithm, or syntax in Python, Java, C, C++, or C#."
+        challengeDescription="Ask your AI Mentor about any programming concept, data structure, algorithm, or syntax in Python, Java, C, C++, or JavaScript."
         code=""
         language={user?.currentLanguage || selectedLanguage || 'Python'}
         recentError=""

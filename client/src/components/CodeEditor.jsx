@@ -13,8 +13,9 @@ import {
 const LANGUAGE_LABELS = {
   python: { label: 'Python 3', monaco: 'python' },
   c: { label: 'C (GCC)', monaco: 'c' },
-  csharp: { label: 'C# (Mono/.NET)', monaco: 'csharp' },
+  cpp: { label: 'C++ (G++)', monaco: 'cpp' },
   java: { label: 'Java (OpenJDK)', monaco: 'java' },
+  javascript: { label: 'JavaScript (Node.js)', monaco: 'javascript' },
 };
 
 export const CodeEditor = ({
@@ -33,7 +34,7 @@ export const CodeEditor = ({
   const [fontSize, setFontSize] = useState(14);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  const normLang = language === 'c#' ? 'csharp' : language.toLowerCase();
+  const normLang = language.toLowerCase() === 'c#' ? 'c' : language.toLowerCase();
   const monacoLang = LANGUAGE_LABELS[normLang]?.monaco || 'python';
 
   const handleZoomIn = () => setFontSize((prev) => Math.min(22, prev + 1));

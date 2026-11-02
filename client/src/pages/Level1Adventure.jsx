@@ -96,7 +96,7 @@ export const Level1Adventure = () => {
     setActiveStageIndex(idx);
 
     const userPreferred = (user?.preferredLanguage || 'python').toLowerCase();
-    const normalizedUserLang = userPreferred === 'c#' ? 'csharp' : userPreferred;
+    const normalizedUserLang = userPreferred === 'c#' ? 'c' : userPreferred;
     const targetLang = lang || selectedLanguage || normalizedUserLang || 'python';
     setSelectedLanguage(targetLang);
 
@@ -127,7 +127,7 @@ export const Level1Adventure = () => {
 
   const handleLanguageChange = (rawLang) => {
     if (!currentStage) return;
-    const lang = rawLang === 'c#' ? 'csharp' : rawLang.toLowerCase();
+    const lang = rawLang.toLowerCase() === 'c#' ? 'c' : rawLang.toLowerCase();
 
     // Save current code before switching
     const currentKey = `${currentStage._id}_${selectedLanguage}`;

@@ -65,8 +65,8 @@ exports.getUserProgress = async (req, res, next) => {
     const independentSolves = user.solvedIndependently || solvedSubmissions.filter((s) => !s.hintsUsed && (!s.hintLevelUsed || s.hintLevelUsed === 0)).length;
     const hintedSolves = user.solvedWithHints || solvedSubmissions.filter((s) => s.hintsUsed || s.hintLevelUsed > 0).length;
 
-    // Separate progress per language (All 4 primary + C)
-    const languages = ['Python', 'Java', 'C++', 'C#', 'C'];
+    // Separate progress per language (All 5 supported languages: Python, Java, C, C++, JavaScript)
+    const languages = ['Python', 'Java', 'C', 'C++', 'JavaScript'];
     const languageBreakdown = {};
 
     for (const lang of languages) {
@@ -135,12 +135,12 @@ exports.getUserProgress = async (req, res, next) => {
 exports.setActiveLanguage = async (req, res, next) => {
   try {
     const { language } = req.body;
-    const validLanguages = ['Python', 'Java', 'C++', 'C#', 'C'];
+    const validLanguages = ['Python', 'Java', 'C', 'C++', 'JavaScript'];
 
     if (!validLanguages.includes(language)) {
       return res.status(400).json({
         success: false,
-        message: 'Invalid language. Choose from Python, Java, C++, C#, or C.',
+        message: 'Invalid language. Choose from Python, Java, C, C++, or JavaScript.',
       });
     }
 

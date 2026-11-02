@@ -79,15 +79,16 @@ const userSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
-    // Educational & Language Progress Fields
+    // Educational & Language Progress Fields (Supported: Python, Java, C, C++, JavaScript)
     selectedLanguages: {
       type: [String],
-      default: ['Python', 'Java', 'C++', 'C', 'C#'],
+      default: ['Python', 'Java', 'C', 'C++', 'JavaScript'],
     },
     currentLanguage: {
       type: String,
-      enum: ['Python', 'Java', 'C++', 'C', 'C#'],
+      enum: ['Python', 'Java', 'C', 'C++', 'JavaScript', 'C#'],
       default: 'Python',
+      set: (val) => (val === 'C#' ? 'C' : val), // Safely migrate any legacy C# value to C
     },
     selectedLevel: {
       type: String,
@@ -186,7 +187,7 @@ const userSchema = new mongoose.Schema(
         Java: { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0, roadmapCompleted: false },
         'C++': { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0, roadmapCompleted: false },
         C: { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0, roadmapCompleted: false },
-        'C#': { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0, roadmapCompleted: false },
+        JavaScript: { completedTopics: [], completedQuestions: [], currentTopic: 'Variables', totalPoints: 0, completionPercentage: 0, roadmapCompleted: false },
       }),
     },
     lastActivity: {

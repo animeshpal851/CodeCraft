@@ -14,7 +14,8 @@ const dailyChallengeSchema = new mongoose.Schema(
     },
     language: {
       type: String,
-      enum: ['C', 'C#', 'Java', 'Python'],
+      enum: ['C', 'C++', 'Java', 'Python', 'JavaScript'],
+      set: (val) => (val === 'C#' ? 'C' : val),
       required: true,
     },
     date: {
