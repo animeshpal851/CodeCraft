@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { dailyChallengeAPI, submissionsAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { CodeEditor } from '../components/CodeEditor';
@@ -17,6 +18,7 @@ import {
   Zap,
   Target,
   TrendingUp,
+  ArrowRight,
 } from 'lucide-react';
 
 export const DailyBattle = () => {
@@ -397,6 +399,28 @@ export const DailyBattle = () => {
               submission={executionResult}
               gamification={gamificationResult}
             />
+
+            {gamificationResult && (
+              <div className="p-5 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                  <span className="text-xs font-bold text-cyan-600 dark:text-cyan-400 block font-mono">
+                    DAILY CHALLENGE COMPLETED
+                  </span>
+                  <p className="text-xs text-slate-600 dark:text-slate-400">
+                    Keep your momentum going! Practice the next challenge or dive into DSA problems.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Link
+                    to="/challenges"
+                    className="px-5 py-2.5 rounded-xl font-mono font-bold text-xs bg-cyan-600 hover:bg-cyan-500 text-white transition flex items-center gap-2 shadow-sm"
+                  >
+                    <span>Practice Next Challenge</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

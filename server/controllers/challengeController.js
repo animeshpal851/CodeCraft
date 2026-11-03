@@ -114,6 +114,72 @@ exports.getChallenge = async (req, res, next) => {
     }
 
     if (!challenge) {
+      const Question = require('../models/Question');
+      const Quest = require('../models/Quest');
+      let q = null;
+      if (idOrSlug.match(/^[0-9a-fA-F]{24}$/)) {
+        q = await Question.findById(idOrSlug);
+        if (!q) q = await Quest.findById(idOrSlug);
+      } else {
+        q = await Question.findOne({ slug: idOrSlug });
+        if (!q) q = await Quest.findOne({ slug: idOrSlug });
+      }
+
+      if (q) {
+        const raw = q.toObject ? q.toObject() : q;
+        let starterTemplates = { python: '', c: '', cpp: '' };
+        if (raw.starterTemplates && typeof raw.starterTemplates === 'object') {
+          starterTemplates = { ...starterTemplates, ...raw.starterTemplates };
+        }
+        if (raw.starterCode && typeof raw.starterCode === 'object') {
+          starterTemplates = { ...starterTemplates, ...raw.starterCode };
+        } else if (typeof raw.starterCode === 'string') {
+          starterTemplates.python = raw.starterCode;
+        }
+
+        const sampleCases = (raw.sampleTestCases && raw.sampleTestCases.length > 0)
+          ? raw.sampleTestCases.map((tc, idx) => ({
+              index: idx + 1,
+              input: tc.input || '',
+              output: tc.output || tc.expectedOutput || '',
+              expectedOutput: tc.expectedOutput || tc.output || '',
+              explanation: tc.explanation || '',
+            }))
+          : (raw.testCases || []).filter(tc => !tc.isHidden).map((tc, idx) => ({
+              index: idx + 1,
+              input: tc.input || '',
+              output: tc.output || tc.expectedOutput || '',
+              expectedOutput: tc.expectedOutput || tc.output || '',
+              explanation: tc.explanation || '',
+            }));
+
+        return res.status(200).json({
+          success: true,
+          challenge: {
+            _id: raw._id,
+            title: raw.title,
+            slug: raw.slug || raw.title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+            description: raw.problemStatement || raw.description || raw.story || raw.directSpec || raw.storyLore || '',
+            story: raw.story || raw.storyLore || '',
+            category: raw.topic || raw.category || 'DSA',
+            difficulty: raw.difficulty || 'Easy',
+            points: raw.basePoints || raw.points || raw.xpReward || 100,
+            xpReward: raw.xpReward || 100,
+            starterTemplates,
+            starterCode: starterTemplates,
+            sampleTestCases: sampleCases,
+            testCases: sampleCases,
+            hints: (raw.hints || []).map((h, i) => ({
+              level: h.level || i + 1,
+              text: h.text || h.content || '',
+              xpCost: (h.level || i + 1) * 5,
+            })),
+            isDSA: Boolean(raw.isDSA),
+            isSolved: false,
+          },
+        });
+      }
+
       return res.status(404).json({
         success: false,
         message: 'Challenge not found',
@@ -751,6 +817,106 @@ exports.submitChallenge = async (req, res, next) => {
       streak: user.streak?.count || 1,
       alreadySolved,
       autonomyIndex: user.autonomyIndex || updatedAutonomy,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get next sequential or unsolved challenge
+// @route   GET /api/challenges/:id/next
+// @access  Public (Optional auth)
+exports.getNextChallenge = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { challengeType, category, difficulty, isDSA } = req.query;
+
+    let current = null;
+    if (id && id.match(/^[0-9a-fA-F]{24}$/)) {
+      current = await Challenge.findById(id);
+    } else if (id) {
+      current = await Challenge.findOne({ slug: id });
+    }
+
+    const currentIdStr = current ? current._id.toString() : id;
+    const targetType = challengeType || current?.challengeType;
+    const targetCategory = category || current?.category;
+    const targetDifficulty = difficulty || (req.query.difficulty ? current?.difficulty : null);
+    const targetIsDSA = isDSA !== undefined ? (isDSA === 'true') : Boolean(current?.isDSA);
+
+    let solvedSet = new Set();
+    if (req.user) {
+      const user = await User.findById(req.user.id).select('solvedChallenges');
+      if (user?.solvedChallenges) {
+        solvedSet = new Set(user.solvedChallenges.map((s) => s.challengeId?.toString()));
+      }
+    }
+
+    const query = {};
+    if (targetType && targetType !== 'all') query.challengeType = targetType;
+    if (targetCategory && targetCategory !== 'all') query.category = targetCategory;
+    if (targetDifficulty && targetDifficulty !== 'all') query.difficulty = targetDifficulty;
+    if (targetIsDSA) query.isDSA = true;
+
+    let candidates = await Challenge.find(query).sort({ order: 1, _id: 1 });
+
+    const totalCount = candidates.length;
+    const completedCount = candidates.filter((c) => solvedSet.has(c._id.toString())).length;
+    const currentIndex = candidates.findIndex((c) => c._id.toString() === currentIdStr);
+
+    let nextDoc = null;
+    let allCompleted = false;
+
+    if (totalCount > 0) {
+      // 1. Next unsolved after currentIndex
+      for (let i = currentIndex + 1; i < candidates.length; i++) {
+        if (!solvedSet.has(candidates[i]._id.toString())) {
+          nextDoc = candidates[i];
+          break;
+        }
+      }
+
+      // 2. Wrap around
+      if (!nextDoc) {
+        for (let i = 0; i <= currentIndex; i++) {
+          if (candidates[i]._id.toString() !== currentIdStr && !solvedSet.has(candidates[i]._id.toString())) {
+            nextDoc = candidates[i];
+            break;
+          }
+        }
+      }
+
+      // 3. If all completed
+      if (!nextDoc) {
+        allCompleted = true;
+        const nextIdx = (currentIndex + 1) % totalCount;
+        if (totalCount > 1 && candidates[nextIdx]._id.toString() !== currentIdStr) {
+          nextDoc = candidates[nextIdx];
+        }
+      }
+    }
+
+    let sanitizedNext = null;
+    if (nextDoc) {
+      const doc = nextDoc.toObject();
+      doc.sampleTestCases = (doc.sampleTestCases && doc.sampleTestCases.length > 0)
+        ? doc.sampleTestCases
+        : (doc.testCases || []).filter((tc) => !tc.isHidden);
+      delete doc.hiddenTestCases;
+      doc.testCases = doc.sampleTestCases;
+      doc.isSolved = solvedSet.has(doc._id.toString());
+      sanitizedNext = doc;
+    }
+
+    res.status(200).json({
+      success: true,
+      nextChallenge: sanitizedNext,
+      currentIndex: currentIndex !== -1 ? currentIndex + 1 : 1,
+      totalCount,
+      completedCount,
+      allCompleted,
+      sectionName: targetCategory || targetType || (targetIsDSA ? 'DSA Challenges' : 'Challenges'),
+      hasMore: Boolean(sanitizedNext && !allCompleted),
     });
   } catch (error) {
     next(error);

@@ -60,26 +60,36 @@ export const DSAPage = () => {
         }
       }
 
-      // 2. Fetch DSA challenges reusing existing challengesAPI (GET /api/challenges?isDSA=true)
-      let challenges = [];
-      try {
-        const chalRes = await challengesAPI.getAll({ isDSA: true });
-        if (chalRes.data?.challenges && chalRes.data.challenges.length > 0) {
-          challenges = chalRes.data.challenges;
-        }
-      } catch (chalErr) {
-        console.warn('[DSAPage] challengesAPI.getAll notice, checking fallback:', chalErr.message);
+      // 2. Fetch DSA challenges from questionsAPI and challengesAPI concurrently
+      const [questRes, chalRes] = await Promise.allSettled([
+        questionsAPI.getAll({ isDSA: true }),
+        challengesAPI.getAll({ isDSA: true }),
+      ]);
+
+      const seen = new Set();
+      const combined = [];
+
+      if (questRes.status === 'fulfilled' && questRes.value.data?.questions) {
+        questRes.value.data.questions.forEach((q) => {
+          const key = String(q._id || q.title).toLowerCase();
+          if (!seen.has(key)) {
+            seen.add(key);
+            combined.push(q);
+          }
+        });
       }
 
-      // 3. Fallback to questionsAPI if challenges was empty
-      if (challenges.length === 0) {
-        const questRes = await questionsAPI.getAll({ isDSA: true });
-        if (questRes.data?.questions) {
-          challenges = questRes.data.questions;
-        }
+      if (chalRes.status === 'fulfilled' && chalRes.value.data?.challenges) {
+        chalRes.value.data.challenges.forEach((c) => {
+          const key = String(c._id || c.title).toLowerCase();
+          if (!seen.has(key)) {
+            seen.add(key);
+            combined.push(c);
+          }
+        });
       }
 
-      setDsaQuestions(challenges);
+      setDsaQuestions(combined);
     } catch (err) {
       console.error('[DSAPage] Failed to load DSA challenges:', err);
       setError(err.response?.data?.message || err.message || 'Failed to load DSA challenges. Please check your connection.');
@@ -465,7 +475,7 @@ export const DSAPage = () => {
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
+                      <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                         <span
                           className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
                             q.difficulty === 'Easy'
@@ -477,13 +487,35 @@ export const DSAPage = () => {
                         >
                           {q.difficulty}
                         </span>
-                        <Link
-                          to={targetUrl}
-                          className="px-4 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1 shadow-sm"
-                        >
-                          <span>{q.difficulty === 'Hard' ? 'Cognitive Mode' : 'Solve'}</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </Link>
+
+                        {q.difficulty === 'Hard' ? (
+                          <div className="flex items-center gap-1.5">
+                            <Link
+                              to={`/quest/${q._id}`}
+                              className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-neutral-100 hover:bg-neutral-200 dark:bg-[#1a1d28] dark:hover:bg-[#25272c] text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-[#26272b] transition flex items-center gap-1"
+                              title="Solve in Standard Code Arena IDE"
+                            >
+                              <Code2 className="w-3.5 h-3.5 text-emerald-500" />
+                              <span>Arena</span>
+                            </Link>
+                            <Link
+                              to={`/understand-solve/${q._id}`}
+                              className="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white transition flex items-center gap-1 shadow-sm"
+                              title="Step-by-step cognitive scaffolding"
+                            >
+                              <Brain className="w-3.5 h-3.5" />
+                              <span>Cognitive Mode</span>
+                            </Link>
+                          </div>
+                        ) : (
+                          <Link
+                            to={`/quest/${q._id}`}
+                            className="px-4 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1 shadow-sm"
+                          >
+                            <span>Solve</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </Link>
+                        )}
                       </div>
                     </div>
                   );

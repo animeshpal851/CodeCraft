@@ -87,6 +87,7 @@ export const Challenges = () => {
   const [runnerLoading, setRunnerLoading] = useState(false);
   const [runnerSubmitting, setRunnerSubmitting] = useState(false);
   const [submissionResult, setSubmissionResult] = useState(null);
+  const [nextChallengeData, setNextChallengeData] = useState(null);
 
   // Code runner state
   const [selectedLang, setSelectedLang] = useState(LANGUAGE_OPTIONS[0]);
@@ -147,6 +148,7 @@ export const Challenges = () => {
   const handleOpenChallenge = async (challengeSummary) => {
     setRunnerLoading(true);
     setSubmissionResult(null);
+    setNextChallengeData(null);
     setSampleRunResults(null);
     setCustomInputResult(null);
     setSampleRunLoading(false);
@@ -314,6 +316,20 @@ export const Challenges = () => {
         setChallenges((prev) =>
           prev.map((c) => (c._id === activeChallenge._id ? { ...c, isSolved: true } : c))
         );
+
+        // Fetch Next Challenge in queue
+        challengesAPI
+          .getNext(activeChallenge._id, {
+            challengeType: activeChallenge.challengeType,
+            category: activeChallenge.category,
+            difficulty: activeChallenge.difficulty,
+          })
+          .then((nRes) => {
+            if (nRes.data?.success) {
+              setNextChallengeData(nRes.data);
+            }
+          })
+          .catch((e) => console.warn('Could not load next challenge:', e.message));
       }
     } catch (err) {
       console.error('Error submitting challenge:', err);
@@ -930,6 +946,48 @@ export const Challenges = () => {
                           </div>
                         ))}
                       </div>
+                    </div>
+                  )}
+
+                  {/* Next Challenge Action */}
+                  {submissionResult.success && nextChallengeData?.nextChallenge && (
+                    <div className="pt-3 border-t border-emerald-500/20 flex flex-col sm:flex-row items-center justify-between gap-3">
+                      <div>
+                        <span className="text-[10px] font-mono uppercase text-emerald-600 dark:text-emerald-400 block font-bold">
+                          Up Next in {nextChallengeData.sectionName || 'Challenges'}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-neutral-900 dark:text-neutral-100">
+                            {nextChallengeData.nextChallenge.title}
+                          </span>
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-neutral-200 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400">
+                            {nextChallengeData.nextChallenge.difficulty}
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenChallenge(nextChallengeData.nextChallenge)}
+                        className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2 cursor-pointer btn-press"
+                      >
+                        <span>Next Challenge</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
+
+                  {submissionResult.success && nextChallengeData?.allCompleted && (
+                    <div className="pt-3 border-t border-emerald-500/20 flex items-center justify-between gap-3">
+                      <span className="text-xs font-bold text-purple-600 dark:text-purple-400">
+                        🎉 All challenges completed in this category!
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleCloseRunner}
+                        className="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-white text-xs font-bold transition"
+                      >
+                        Return to Hub
+                      </button>
                     </div>
                   )}
                 </div>

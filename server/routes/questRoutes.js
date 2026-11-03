@@ -6,6 +6,7 @@ const { protect } = require('../middleware/auth');
 const {
   getQuests,
   getQuest,
+  getNextQuest,
   getDailyChallenge,
   useStreakFreeze,
   getUnderstandThenSolveQuests,
@@ -32,6 +33,7 @@ router.get('/', optionalAuth, getQuests);
 router.get('/daily/today', optionalAuth, getDailyChallenge);
 router.post('/daily/use-freeze', protect, useStreakFreeze);
 router.get('/understand-then-solve', optionalAuth, getUnderstandThenSolveQuests);
+router.get('/:idOrSlug/next', optionalAuth, getNextQuest);
 router.get('/:idOrSlug', optionalAuth, getQuest);
 
 module.exports = router;

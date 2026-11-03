@@ -5,6 +5,11 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { questionsAPI, challengesAPI, questsAPI, submissionsAPI } from '../services/api';
 import {
+  normalizeProblem,
+  fetchProblemWithFallback,
+  STARTER_TEMPLATES,
+} from '../utils/problemNormalizer';
+import {
   Play,
   Send,
   RotateCcw,
@@ -26,6 +31,11 @@ import {
   Sparkles,
   Gamepad2,
   Bot,
+  RefreshCw,
+  Clock,
+  WifiOff,
+  ServerCrash,
+  Database,
 } from 'lucide-react';
 import { AIMentorDrawer } from '../components/AIMentorDrawer';
 import { TestCasesPanel } from '../components/TestCasesPanel';
@@ -36,12 +46,6 @@ const LANGUAGE_OPTIONS = [
   { label: 'C++', value: 'cpp', judge0Id: 54, monaco: 'cpp' },
 ];
 
-const STARTER_TEMPLATES = {
-  python: `# Write your Python 3 solution here\ndef solve():\n    pass\n`,
-  c: `#include <stdio.h>\n\nint main() {\n    // Write your C solution here\n    return 0;\n}\n`,
-  cpp: `#include <iostream>\n#include <vector>\n#include <string>\nusing namespace std;\n\nint main() {\n    // Write your C++ solution here\n    return 0;\n}\n`,
-};
-
 export const QuestArena = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -50,6 +54,11 @@ export const QuestArena = () => {
 
   const [question, setQuestion] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [errorInfo, setErrorInfo] = useState(null);
+
+  // Next Question state
+  const [nextQuestionData, setNextQuestionData] = useState(null);
+  const [nextLoading, setNextLoading] = useState(false);
 
   // Editor and Execution state
   const [selectedLanguage, setSelectedLanguage] = useState(LANGUAGE_OPTIONS[0]);
@@ -74,111 +83,94 @@ export const QuestArena = () => {
   const [isCustomRunning, setIsCustomRunning] = useState(false);
 
   useEffect(() => {
-    loadQuestion();
+    let isMounted = true;
+    loadQuestion(isMounted);
+    return () => {
+      isMounted = false;
+    };
   }, [id]);
 
-  const loadQuestion = async () => {
+  const loadNextQuestionMeta = async (problemDoc) => {
+    if (!problemDoc) return;
+    setNextLoading(true);
+    try {
+      const res = await questionsAPI.getNext(problemDoc._id, {
+        topic: problemDoc.topic,
+        stage: problemDoc.stage,
+        difficulty: problemDoc.difficulty,
+        isDSA: problemDoc.isDSA,
+      });
+      if (res.data?.success) {
+        setNextQuestionData(res.data);
+      }
+    } catch (err) {
+      try {
+        const chalRes = await challengesAPI.getNext(problemDoc._id, {
+          category: problemDoc.topic,
+          difficulty: problemDoc.difficulty,
+          isDSA: problemDoc.isDSA,
+        });
+        if (chalRes.data?.success) {
+          setNextQuestionData({
+            ...chalRes.data,
+            nextQuestion: chalRes.data.nextChallenge,
+          });
+        }
+      } catch (err2) {
+        console.warn('[QuestArena] Could not fetch next question metadata:', err2.message);
+      }
+    } finally {
+      setNextLoading(false);
+    }
+  };
+
+  const loadQuestion = async (isMounted = true) => {
     setLoading(true);
+    setErrorInfo(null);
     setExecutionResult(null);
     setCurrentHintLevel(0);
     setSyntaxAttemptsCount(0);
     setSyntaxGuidanceExhausted(false);
+
     try {
-      let q = null;
-      try {
-        const res = await questionsAPI.getOne(id);
-        if (res.data?.question) q = res.data.question;
-      } catch (e) {}
+      const result = await fetchProblemWithFallback(id);
+      if (!isMounted) return;
 
-      if (!q) {
-        try {
-          const cRes = await challengesAPI.getOne(id);
-          if (cRes.data?.challenge) {
-            const c = cRes.data.challenge;
-            q = {
-              _id: c._id,
-              title: c.title,
-              problemStatement: c.description || c.story || c.title,
-              stage: 'Data Structures & Algorithms',
-              topic: c.category || c.topic || 'DSA',
-              difficulty: c.difficulty || 'Easy',
-              inputDescription: c.inputDescription || '',
-              outputDescription: c.outputDescription || '',
-              constraints: c.constraints || '',
-              examples: c.examples || [],
-              starterTemplates: c.starterTemplates || (c.starterCode ? { python: c.starterCode } : {}),
-              sampleTestCases: c.sampleTestCases || (c.testCases || []).filter(tc => !tc.isHidden).map(tc => ({
-                input: tc.input || '',
-                expectedOutput: tc.output !== undefined ? tc.output : tc.expectedOutput || '',
-                explanation: tc.explanation || '',
-              })),
-              testCases: (c.testCases || []).map((tc) => ({
-                input: tc.input,
-                expectedOutput: tc.output || tc.expectedOutput,
-                isHidden: Boolean(tc.isHidden),
-              })),
-              hints: (c.hints || []).map((h, i) => ({
-                level: h.level || i + 1,
-                title: h.title || `Hint ${h.level || i + 1}`,
-                content: h.text || h.content || '',
-                pointDeduction: (h.level || i + 1) * 25,
-              })),
-              basePoints: c.points || 100,
-              isDSA: true,
-              xpReward: c.xpReward || 100,
-            };
-          }
-        } catch (e) {}
-      }
-
-      if (!q) {
-        const questRes = await questsAPI.getOne(id);
-        if (questRes.data?.quest) {
-          const legacy = questRes.data.quest;
-          q = {
-            _id: legacy._id,
-            title: legacy.title,
-            problemStatement: legacy.problemStatement || legacy.directSpec || legacy.storyLore,
-            stage: legacy.stage || legacy.levelName || 'Programming Fundamentals',
-            topic: legacy.topic || legacy.technicalTopic || 'Basics',
-            difficulty: legacy.difficulty || 'Easy',
-            inputDescription: legacy.inputDescription || legacy.formalSpec?.inputFormat,
-            outputDescription: legacy.outputDescription || legacy.formalSpec?.outputFormat,
-            constraints: legacy.constraints || legacy.formalSpec?.constraints,
-            examples: legacy.examples || legacy.formalSpec?.examples || [],
-            starterTemplates: legacy.starterTemplates || {},
-            sampleTestCases: legacy.sampleTestCases || (legacy.testCases || []).filter(tc => !tc.isHidden).map(tc => ({
-              input: tc.input || '',
-              expectedOutput: tc.expectedOutput !== undefined ? tc.expectedOutput : tc.output || '',
-              explanation: tc.explanation || '',
-            })),
-            testCases: legacy.testCases || [],
-            hints: legacy.hints || [
-              { level: 1, title: 'Conceptual Direction', content: 'Break the problem down and consider edge cases.', pointDeduction: 25 },
-              { level: 2, title: 'Algorithmic Approach', content: 'Use the standard iteration or condition evaluation pattern.', pointDeduction: 50 },
-              { level: 3, title: 'Detailed Guidance & Pseudocode', content: 'Review the starter function signature and return the calculated result.', pointDeduction: 75 },
-            ],
-            basePoints: 100,
-            guidedWorkflow: legacy.guidedWorkflow,
-          };
-        }
-      }
-
-      if (q) {
+      if (result.success && result.problem) {
+        const q = result.problem;
         setQuestion(q);
 
         // Auto select language based on user preference if available
         const preferredLangName = user?.currentLanguage?.toLowerCase() || 'python';
-        const matched = LANGUAGE_OPTIONS.find((l) => l.value === preferredLangName || l.label.toLowerCase() === preferredLangName) || LANGUAGE_OPTIONS[0];
+        const matched = LANGUAGE_OPTIONS.find(
+          (l) => l.value === preferredLangName || l.label.toLowerCase() === preferredLangName
+        ) || LANGUAGE_OPTIONS[0];
         setSelectedLanguage(matched);
 
-        const initialCode = q.starterTemplates?.[matched.value] || STARTER_TEMPLATES[matched.value] || '';
+        const initialCode = (q.starterTemplates && typeof q.starterTemplates[matched.value] === 'string' && q.starterTemplates[matched.value].trim())
+          ? q.starterTemplates[matched.value]
+          : STARTER_TEMPLATES[matched.value] || '';
         setCode(initialCode);
+
+        // Load next question context
+        loadNextQuestionMeta(q);
+      } else {
+        setQuestion(null);
+        setErrorInfo({
+          errorType: result.errorType || 'NOT_FOUND',
+          message: result.message || 'Question not found.',
+        });
       }
     } catch (err) {
-      console.error('Failed to load question:', err);
+      if (!isMounted) return;
+      console.error('[QuestArena] Unexpected load failure:', err);
+      setQuestion(null);
+      setErrorInfo({
+        errorType: 'SERVER_ERROR',
+        message: err.message || 'An unexpected error occurred while loading the challenge.',
+      });
     } finally {
-      setLoading(false);
+      if (isMounted) setLoading(false);
     }
   };
 
@@ -275,6 +267,10 @@ export const QuestArena = () => {
         isRunOnly: false,
       });
       setExecutionResult(res.data);
+      if (res.data?.status === 'ACCEPTED' || res.data?.success) {
+        // Refresh next question meta so newly solved challenge updates counts
+        loadNextQuestionMeta(question);
+      }
       if (res.data?.syntaxAttemptsCount !== undefined) {
         setSyntaxAttemptsCount(res.data.syntaxAttemptsCount);
       }
@@ -297,37 +293,110 @@ export const QuestArena = () => {
   const potentialPoints =
     currentHintLevel === 0 ? 100 : currentHintLevel === 1 ? 75 : currentHintLevel === 2 ? 50 : 25;
 
+  // 1. Loading State
   if (loading) {
     return (
-      <div className="min-h-[85vh] flex flex-col items-center justify-center gap-3">
-        <Loader2 className="w-8 h-8 text-emerald-500 animate-spin" />
-        <p className="text-sm font-mono text-neutral-500">Loading coding environment...</p>
+      <div className="min-h-[85vh] flex flex-col items-center justify-center gap-4 bg-neutral-50 dark:bg-[#0c0d0e] px-4">
+        <div className="relative">
+          <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center animate-pulse">
+            <Code2 className="w-8 h-8 text-emerald-500" />
+          </div>
+          <Loader2 className="w-6 h-6 text-emerald-500 animate-spin absolute -top-1 -right-1" />
+        </div>
+        <div className="text-center space-y-1">
+          <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100 font-mono">
+            Calibrating Coding Environment...
+          </h3>
+          <p className="text-xs text-neutral-500 max-w-sm">
+            Fetching problem specifications, starter templates, and test harnesses from CodeCraft servers.
+          </p>
+        </div>
       </div>
     );
   }
 
-  if (!question) {
+  // 2. Error States (Problem Not Found, Connection Error, Database Error, Timeout)
+  if (!question || errorInfo) {
+    const errorType = errorInfo?.errorType || 'NOT_FOUND';
+    const message = errorInfo?.message || 'The requested coding problem could not be loaded.';
+
     return (
-      <div className="py-24 text-center space-y-3">
-        <p className="text-base font-bold text-neutral-900 dark:text-neutral-100">
-          Question not found.
-        </p>
-        <Link to="/practice" className="text-xs font-semibold text-emerald-500 hover:underline">
-          Return to Practice Library
-        </Link>
+      <div className="min-h-[85vh] flex flex-col items-center justify-center p-6 bg-neutral-50 dark:bg-[#0c0d0e]">
+        <div className="max-w-md w-full p-8 rounded-3xl bg-white dark:bg-[#12141c] border border-neutral-200 dark:border-[#222634] shadow-xl text-center space-y-6">
+          {errorType === 'DATABASE_ERROR' ? (
+            <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-500 flex items-center justify-center mx-auto">
+              <Database className="w-7 h-7" />
+            </div>
+          ) : errorType === 'TIMEOUT' ? (
+            <div className="w-14 h-14 rounded-2xl bg-orange-500/10 border border-orange-500/30 text-orange-500 flex items-center justify-center mx-auto">
+              <Clock className="w-7 h-7" />
+            </div>
+          ) : errorType === 'NETWORK_ERROR' || errorType === 'SERVER_ERROR' ? (
+            <div className="w-14 h-14 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-500 flex items-center justify-center mx-auto">
+              <ServerCrash className="w-7 h-7" />
+            </div>
+          ) : (
+            <div className="w-14 h-14 rounded-2xl bg-neutral-100 dark:bg-[#1a1d28] border border-neutral-200 dark:border-[#222634] text-neutral-400 flex items-center justify-center mx-auto">
+              <BookOpen className="w-7 h-7" />
+            </div>
+          )}
+
+          <div className="space-y-2">
+            <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
+              {errorType === 'DATABASE_ERROR'
+                ? 'Database Connection Interrupted'
+                : errorType === 'TIMEOUT'
+                ? 'API Request Timed Out'
+                : errorType === 'NETWORK_ERROR'
+                ? 'Backend Connection Failed'
+                : errorType === 'SERVER_ERROR'
+                ? 'Server Processing Error'
+                : 'Problem Not Found'}
+            </h3>
+            <p className="text-xs text-neutral-500 leading-relaxed font-mono">
+              {message}
+            </p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            {errorType !== 'NOT_FOUND' && (
+              <button
+                type="button"
+                onClick={() => loadQuestion(true)}
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Retry Connection</span>
+              </button>
+            )}
+            <Link
+              to="/dsa"
+              className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-neutral-200 dark:border-[#222634] text-neutral-700 dark:text-neutral-300 text-xs font-semibold hover:bg-neutral-100 dark:hover:bg-[#1a1d28] transition flex items-center justify-center gap-1.5"
+            >
+              <span>DSA Bank</span>
+            </Link>
+            <Link
+              to="/practice"
+              className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-neutral-200 dark:border-[#222634] text-neutral-700 dark:text-neutral-300 text-xs font-semibold hover:bg-neutral-100 dark:hover:bg-[#1a1d28] transition flex items-center justify-center gap-1.5"
+            >
+              <span>Practice Library</span>
+            </Link>
+          </div>
+        </div>
       </div>
     );
   }
 
+  // 3. Successful Problem Loaded State
   return (
     <div className="h-[calc(100vh-60px)] flex flex-col overflow-hidden bg-neutral-50 dark:bg-[#0c0d0e]">
       {/* Top Problem Header Bar */}
       <div className="shrink-0 px-4 py-2.5 bg-white dark:bg-[#12141c] border-b border-neutral-200 dark:border-[#222634] flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <Link
-            to="/practice"
+            to={question.isDSA ? "/dsa" : "/practice"}
             className="p-1.5 rounded-lg text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-[#1a1d28] transition"
-            title="Back to Practice"
+            title={question.isDSA ? "Back to DSA Bank" : "Back to Practice"}
           >
             <ChevronLeft className="w-4 h-4" />
           </Link>
@@ -348,14 +417,38 @@ export const QuestArena = () => {
                 {question.difficulty}
               </span>
             </div>
-            <span className="text-[11px] text-neutral-500 font-mono">
-              {question.topic} • {question.stage}
-            </span>
+            <div className="flex items-center gap-2 text-[11px] text-neutral-500 font-mono">
+              <span>{question.topic} • {question.stage}</span>
+              {nextQuestionData?.totalCount > 1 && (
+                <span className="hidden md:inline px-1.5 py-0.2 rounded bg-neutral-100 dark:bg-[#1a1d28] text-neutral-600 dark:text-neutral-400">
+                  Problem {nextQuestionData.currentIndex} of {nextQuestionData.totalCount}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
-        {/* Potential Score & Hard Problem Mode Link */}
+        {/* Potential Score & Actions */}
         <div className="flex items-center gap-3 shrink-0">
+          {/* Quick Next Question shortcut in header if available */}
+          {nextQuestionData?.nextQuestion && (
+            <button
+              type="button"
+              onClick={() => {
+                const nextQ = nextQuestionData.nextQuestion;
+                const targetUrl = nextQ.difficulty === 'Hard' && nextQ.guidedWorkflow
+                  ? `/understand-solve/${nextQ._id}`
+                  : `/quest/${nextQ._id}`;
+                navigate(targetUrl);
+              }}
+              className="hidden lg:flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-neutral-100 dark:bg-[#1a1d28] hover:bg-neutral-200 dark:hover:bg-[#25272c] text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-[#26272b] transition cursor-pointer"
+              title={`Skip or jump to: ${nextQuestionData.nextQuestion.title}`}
+            >
+              <span>Next</span>
+              <ArrowRight className="w-3.5 h-3.5 text-emerald-500" />
+            </button>
+          )}
+
           {question.difficulty === 'Hard' && (
             <Link
               to={`/understand-solve/${question._id}`}
@@ -363,7 +456,7 @@ export const QuestArena = () => {
               title="Step-by-step cognitive scaffolding"
             >
               <Brain className="w-3.5 h-3.5" />
-              <span>Hard Problem Mode</span>
+              <span>Cognitive Mode</span>
             </Link>
           )}
 
@@ -734,6 +827,93 @@ export const QuestArena = () => {
                 </div>
               ) : null}
 
+              {/* Next Question Navigation & Continuous Practice Banner */}
+              {(executionResult?.status === 'ACCEPTED' || executionResult?.success) && (
+                <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+                      <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">
+                        Challenge Completed! +{executionResult.score || executionResult.xpAwarded || question.basePoints} XP
+                      </span>
+                    </div>
+                    {nextQuestionData?.totalCount > 0 && (
+                      <span className="text-xs font-mono text-neutral-500">
+                        Problem {nextQuestionData.currentIndex} of {nextQuestionData.totalCount}
+                      </span>
+                    )}
+                  </div>
+
+                  {nextQuestionData?.allCompleted ? (
+                    <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <span className="text-xs font-bold text-purple-700 dark:text-purple-300 block">
+                          🎉 Section Mastered!
+                        </span>
+                        <span className="text-[11px] text-purple-600/80 dark:text-purple-300/80">
+                          You solved all {nextQuestionData.totalCount} problems in {nextQuestionData.sectionName}!
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {question.isDSA ? (
+                          <Link
+                            to="/dsa"
+                            className="px-3 py-1.5 rounded-lg bg-purple-600 text-white font-semibold text-xs hover:bg-purple-500 transition"
+                          >
+                            Back to DSA Bank
+                          </Link>
+                        ) : (
+                          <Link
+                            to="/practice"
+                            className="px-3 py-1.5 rounded-lg bg-purple-600 text-white font-semibold text-xs hover:bg-purple-500 transition"
+                          >
+                            Practice More
+                          </Link>
+                        )}
+                      </div>
+                    </div>
+                  ) : nextQuestionData?.nextQuestion ? (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                      <div>
+                        <span className="text-[10px] font-mono uppercase text-neutral-500 block">
+                          UP NEXT IN {nextQuestionData.sectionName}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-neutral-900 dark:text-neutral-100">
+                            {nextQuestionData.nextQuestion.title}
+                          </span>
+                          <span
+                            className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full ${
+                              nextQuestionData.nextQuestion.difficulty === 'Easy'
+                                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                                : nextQuestionData.nextQuestion.difficulty === 'Medium'
+                                ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                                : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                            }`}
+                          >
+                            {nextQuestionData.nextQuestion.difficulty}
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const nextQ = nextQuestionData.nextQuestion;
+                          const targetUrl = nextQ.difficulty === 'Hard' && nextQ.guidedWorkflow
+                            ? `/understand-solve/${nextQ._id}`
+                            : `/quest/${nextQ._id}`;
+                          navigate(targetUrl);
+                        }}
+                        className="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/20 transition cursor-pointer shrink-0"
+                      >
+                        <span>Next Question</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+              )}
+
               {/* Standardized Test Cases Interactive Panel */}
               <TestCasesPanel
                 sampleTestCases={question.sampleTestCases}
@@ -827,7 +1007,7 @@ export const QuestArena = () => {
               height="100%"
               language={selectedLanguage.monaco}
               theme={isDark ? 'vs-dark' : 'light'}
-              value={code}
+              value={typeof code === 'string' ? code : ''}
               onChange={(val) => setCode(val || '')}
               options={{
                 fontSize: 13,
@@ -849,7 +1029,7 @@ export const QuestArena = () => {
         onClose={() => setAiMentorOpen(false)}
         challengeTitle={question?.title || 'Coding Problem'}
         challengeDescription={question?.description || question?.story || ''}
-        code={code}
+        code={typeof code === 'string' ? code : ''}
         language={selectedLanguage.label}
         recentError={executionResult?.error || (executionResult?.testResults?.find(t => !t.passed)?.error) || ''}
       />

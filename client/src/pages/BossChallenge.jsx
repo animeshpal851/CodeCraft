@@ -20,6 +20,7 @@ import {
   CheckCircle2,
   Loader2,
   Trophy,
+  ArrowRight,
 } from 'lucide-react';
 
 export const BossChallenge = () => {
@@ -408,6 +409,42 @@ export const BossChallenge = () => {
             submission={executionResult}
             gamification={gamificationResult}
           />
+
+          {gamificationResult && (
+            <div className="p-5 rounded-2xl bg-red-950/40 border border-red-500/40 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-glow-red">
+              <div>
+                <span className="text-xs font-bold text-red-400 block font-mono">
+                  MYTHIC BOSS SLAIN!
+                </span>
+                <p className="text-xs text-slate-300">
+                  {meta.bossName || 'The Boss'} has fallen before your algorithmic prowess!
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                {(() => {
+                  const currentIdx = bosses.findIndex((b) => b._id === selectedBoss._id);
+                  const nextB = currentIdx !== -1 && currentIdx + 1 < bosses.length ? bosses[currentIdx + 1] : null;
+                  return nextB ? (
+                    <Link
+                      to={`/boss-battles/${nextB.slug}`}
+                      className="px-5 py-2.5 rounded-xl font-mono font-bold text-xs bg-red-600 hover:bg-red-500 text-white transition flex items-center gap-2 shadow-lg shadow-red-600/30"
+                    >
+                      <span>Challenge Next Boss</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  ) : (
+                    <Link
+                      to="/challenges"
+                      className="px-5 py-2.5 rounded-xl font-mono font-bold text-xs bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-2 shadow-sm"
+                    >
+                      <span>All Bosses Defeated · More Challenges</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  );
+                })()}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -5,6 +5,7 @@ const User = require('../models/User');
 const {
   getChallenges,
   getChallenge,
+  getNextChallenge,
   getDailyChallenge,
   getChallengeStats,
   submitChallenge,
@@ -46,6 +47,8 @@ router.post('/:id/run', protect, (req, res, next) => {
   req.body.isRunOnly = true;
   submitChallenge(req, res, next);
 });
+
+router.get('/:id/next', optionalAuth, getNextChallenge);
 
 router.route('/:idOrSlug')
   .get(optionalAuth, getChallenge)

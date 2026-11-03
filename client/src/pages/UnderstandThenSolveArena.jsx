@@ -3,7 +3,12 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import Editor from '@monaco-editor/react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { questsAPI, submissionsAPI } from '../services/api';
+import { questsAPI, questionsAPI, submissionsAPI } from '../services/api';
+import {
+  fetchProblemWithFallback,
+  normalizeProblem,
+  STARTER_TEMPLATES,
+} from '../utils/problemNormalizer';
 import { VictoryModal } from '../components/VictoryModal';
 import { TestCasesPanel } from '../components/TestCasesPanel';
 import {
@@ -28,10 +33,16 @@ import {
   HelpCircle,
   RotateCcw,
   XCircle,
+  RefreshCw,
+  Clock,
+  ServerCrash,
+  Database,
 } from 'lucide-react';
 
 const LANGUAGES = [
-  { id: 'python', label: 'Python 3', judge0Id: 71, defaultSnippet: '' },
+  { id: 'python', label: 'Python 3', judge0Id: 71, monacoLang: 'python' },
+  { id: 'c', label: 'C (GCC 11.2)', judge0Id: 50, monacoLang: 'c' },
+  { id: 'cpp', label: 'C++ (G++ 11.2)', judge0Id: 54, monacoLang: 'cpp' },
 ];
 
 export const UnderstandThenSolveArena = () => {
@@ -42,9 +53,11 @@ export const UnderstandThenSolveArena = () => {
 
   const [quest, setQuest] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [errorInfo, setErrorInfo] = useState(null);
+  const [nextQuestData, setNextQuestData] = useState(null);
   const [currentStep, setCurrentStep] = useState(1); // 1 to 5
 
-  // Coding state - code editor starts completely empty
+  // Coding state
   const [selectedLang, setSelectedLang] = useState(LANGUAGES[0]);
   const [code, setCode] = useState('');
   const [running, setRunning] = useState(false);
@@ -67,32 +80,89 @@ export const UnderstandThenSolveArena = () => {
   const [rewardData, setRewardData] = useState(null);
 
   useEffect(() => {
-    fetchQuest();
+    let isMounted = true;
+    fetchQuest(isMounted);
+    return () => {
+      isMounted = false;
+    };
   }, [id]);
 
-  const fetchQuest = async () => {
+  const loadNextQuestMeta = async (questDoc) => {
+    if (!questDoc) return;
+    try {
+      const res = await questsAPI.getNext(questDoc._id, { mode: 'understand-then-solve' });
+      if (res.data?.success) {
+        setNextQuestData(res.data);
+      }
+    } catch (e) {
+      try {
+        const qRes = await questionsAPI.getNext(questDoc._id, { isDSA: true, difficulty: 'Hard' });
+        if (qRes.data?.success) {
+          setNextQuestData({
+            ...qRes.data,
+            nextQuest: qRes.data.nextQuestion,
+          });
+        }
+      } catch (err2) {
+        console.warn('[UnderstandThenSolveArena] Next quest meta error:', err2.message);
+      }
+    }
+  };
+
+  const fetchQuest = async (isMounted = true) => {
     setLoading(true);
+    setErrorInfo(null);
     setSyntaxAttemptsCount(0);
     setSyntaxGuidanceExhausted(false);
     try {
-      const res = await questsAPI.getOne(id);
-      if (res.data.success) {
-        const q = res.data.quest;
+      const result = await fetchProblemWithFallback(id);
+      if (!isMounted) return;
+
+      if (result.success && result.problem) {
+        const q = result.problem;
         setQuest(q);
 
-        // Code editor starts completely blank - students write from scratch
-        setCode('');
+        // Auto select language from user preference
+        const preferredLangName = user?.currentLanguage?.toLowerCase() || 'python';
+        const matched = LANGUAGES.find(
+          (l) => l.id === preferredLangName || l.label.toLowerCase().includes(preferredLangName)
+        ) || LANGUAGES[0];
+        setSelectedLang(matched);
+
+        const initialCode = (q.starterTemplates && typeof q.starterTemplates[matched.id] === 'string' && q.starterTemplates[matched.id].trim())
+          ? q.starterTemplates[matched.id]
+          : STARTER_TEMPLATES[matched.id] || '';
+        setCode(initialCode);
+
+        loadNextQuestMeta(q);
+      } else {
+        setQuest(null);
+        setErrorInfo({
+          errorType: result.errorType || 'NOT_FOUND',
+          message: result.message || 'Challenge not found.',
+        });
       }
     } catch (err) {
+      if (!isMounted) return;
       console.error('[UnderstandThenSolveArena] Error loading quest:', err);
+      setQuest(null);
+      setErrorInfo({
+        errorType: 'SERVER_ERROR',
+        message: err.message || 'An unexpected error occurred while loading this challenge.',
+      });
     } finally {
-      setLoading(false);
+      if (isMounted) setLoading(false);
     }
   };
 
   const handleLanguageChange = (langId) => {
     const nextLang = LANGUAGES.find((l) => l.id === langId) || LANGUAGES[0];
     setSelectedLang(nextLang);
+    const starter = (quest?.starterTemplates && typeof quest.starterTemplates[nextLang.id] === 'string' && quest.starterTemplates[nextLang.id].trim())
+      ? quest.starterTemplates[nextLang.id]
+      : STARTER_TEMPLATES[nextLang.id] || '';
+    setCode(starter);
+    setExecutionResult(null);
   };
 
   const handleRevealNextHint = () => {
@@ -220,21 +290,96 @@ export const UnderstandThenSolveArena = () => {
     }
   };
 
+  // 1. Loading State
   if (loading) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-purple-500 animate-spin" />
+      <div className="min-h-[80vh] flex flex-col items-center justify-center gap-4 bg-[#f8f9fa] dark:bg-[#0c0d0e] px-4">
+        <div className="relative">
+          <div className="w-16 h-16 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center animate-pulse">
+            <Brain className="w-8 h-8 text-purple-500" />
+          </div>
+          <Loader2 className="w-6 h-6 text-purple-500 animate-spin absolute -top-1 -right-1" />
+        </div>
+        <div className="text-center space-y-1">
+          <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100 font-mono">
+            Calibrating Cognitive Scaffolding...
+          </h3>
+          <p className="text-xs text-neutral-500 max-w-sm">
+            Synthesizing problem mental models, invariant breakdowns, and progressive hints.
+          </p>
+        </div>
       </div>
     );
   }
 
-  if (!quest) {
+  // 2. Error States (Problem Not Found, Database Error, Timeout, Server Error)
+  if (!quest || errorInfo) {
+    const errorType = errorInfo?.errorType || 'NOT_FOUND';
+    const message = errorInfo?.message || 'Challenge not found.';
+
     return (
-      <div className="max-w-4xl mx-auto py-12 px-4 text-center space-y-4">
-        <h2 className="text-xl font-bold">Challenge Not Found</h2>
-        <Link to="/hard-challenges" className="text-purple-500 underline font-mono text-sm">
-          Return to Hard Challenges
-        </Link>
+      <div className="min-h-[80vh] flex flex-col items-center justify-center p-6 bg-[#f8f9fa] dark:bg-[#0c0d0e]">
+        <div className="max-w-md w-full p-8 rounded-3xl bg-white dark:bg-[#12141c] border border-neutral-200 dark:border-[#222634] shadow-xl text-center space-y-6">
+          {errorType === 'DATABASE_ERROR' ? (
+            <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-500 flex items-center justify-center mx-auto">
+              <Database className="w-7 h-7" />
+            </div>
+          ) : errorType === 'TIMEOUT' ? (
+            <div className="w-14 h-14 rounded-2xl bg-orange-500/10 border border-orange-500/30 text-orange-500 flex items-center justify-center mx-auto">
+              <Clock className="w-7 h-7" />
+            </div>
+          ) : errorType === 'NETWORK_ERROR' || errorType === 'SERVER_ERROR' ? (
+            <div className="w-14 h-14 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-500 flex items-center justify-center mx-auto">
+              <ServerCrash className="w-7 h-7" />
+            </div>
+          ) : (
+            <div className="w-14 h-14 rounded-2xl bg-neutral-100 dark:bg-[#1a1d28] border border-neutral-200 dark:border-[#222634] text-neutral-400 flex items-center justify-center mx-auto">
+              <BookOpen className="w-7 h-7" />
+            </div>
+          )}
+
+          <div className="space-y-2">
+            <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
+              {errorType === 'DATABASE_ERROR'
+                ? 'Database Connection Interrupted'
+                : errorType === 'TIMEOUT'
+                ? 'API Request Timed Out'
+                : errorType === 'NETWORK_ERROR'
+                ? 'Backend Connection Failed'
+                : errorType === 'SERVER_ERROR'
+                ? 'Server Processing Error'
+                : 'Challenge Not Found'}
+            </h3>
+            <p className="text-xs text-neutral-500 leading-relaxed font-mono">
+              {message}
+            </p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            {errorType !== 'NOT_FOUND' && (
+              <button
+                type="button"
+                onClick={() => fetchQuest(true)}
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold shadow-lg shadow-purple-600/20 transition flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Retry Connection</span>
+              </button>
+            )}
+            <Link
+              to="/dsa"
+              className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-neutral-200 dark:border-[#222634] text-neutral-700 dark:text-neutral-300 text-xs font-semibold hover:bg-neutral-100 dark:hover:bg-[#1a1d28] transition flex items-center justify-center gap-1.5"
+            >
+              <span>DSA Bank</span>
+            </Link>
+            <Link
+              to="/hard-challenges"
+              className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-neutral-200 dark:border-[#222634] text-neutral-700 dark:text-neutral-300 text-xs font-semibold hover:bg-neutral-100 dark:hover:bg-[#1a1d28] transition flex items-center justify-center gap-1.5"
+            >
+              <span>Hard Challenges</span>
+            </Link>
+          </div>
+        </div>
       </div>
     );
   }
@@ -257,6 +402,7 @@ export const UnderstandThenSolveArena = () => {
             <Link
               to="/hard-challenges"
               className="p-1.5 rounded-lg border border-neutral-200 dark:border-[#26272b] text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition"
+              title="Back to Challenges"
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
@@ -265,7 +411,7 @@ export const UnderstandThenSolveArena = () => {
                 <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.2 rounded bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
                   UNDERSTAND-THEN-SOLVE
                 </span>
-                <span className="text-xs font-mono text-neutral-500">{quest.technicalTopic}</span>
+                <span className="text-xs font-mono text-neutral-500">{quest.technicalTopic || quest.topic || 'DSA'}</span>
               </div>
               <h1 className="text-sm sm:text-base font-bold text-neutral-900 dark:text-neutral-100">
                 {quest.title}
@@ -273,32 +419,60 @@ export const UnderstandThenSolveArena = () => {
             </div>
           </div>
 
-          {/* 5-Step Stepper Navigation */}
-          <div className="flex items-center gap-1.5 overflow-x-auto p-1 bg-neutral-100 dark:bg-[#1c1d20] rounded-xl border border-neutral-200 dark:border-[#26272b]">
-            {stepsList.map((st) => {
-              const active = currentStep === st.num;
-              const isPast = currentStep > st.num;
+          {/* Stepper Navigation & Mode Switching */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto p-1 bg-neutral-100 dark:bg-[#1c1d20] rounded-xl border border-neutral-200 dark:border-[#26272b]">
+              {stepsList.map((st) => {
+                const active = currentStep === st.num;
+                const isPast = currentStep > st.num;
 
-              return (
-                <button
-                  key={st.num}
-                  type="button"
-                  onClick={() => setCurrentStep(st.num)}
-                  className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-mono font-medium transition cursor-pointer ${
-                    active
-                      ? 'bg-purple-600 text-white shadow-sm font-bold'
-                      : isPast
-                      ? 'text-purple-600 dark:text-purple-400 hover:bg-neutral-200 dark:hover:bg-[#25272c]'
-                      : 'text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200'
-                  }`}
-                >
-                  <span className="w-4 h-4 rounded-full bg-black/20 flex items-center justify-center text-[10px]">
-                    {isPast ? '✓' : st.num}
-                  </span>
-                  <span>{st.label}</span>
-                </button>
-              );
-            })}
+                return (
+                  <button
+                    key={st.num}
+                    type="button"
+                    onClick={() => setCurrentStep(st.num)}
+                    className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-mono font-medium transition cursor-pointer ${
+                      active
+                        ? 'bg-purple-600 text-white shadow-sm font-bold'
+                        : isPast
+                        ? 'text-purple-600 dark:text-purple-400 hover:bg-neutral-200 dark:hover:bg-[#25272c]'
+                        : 'text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200'
+                    }`}
+                  >
+                    <span className="w-4 h-4 rounded-full bg-black/20 flex items-center justify-center text-[10px]">
+                      {isPast ? '✓' : st.num}
+                    </span>
+                    <span>{st.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Quick Toggle to Standard Full-Screen IDE */}
+            <Link
+              to={`/quest/${quest._id}`}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-neutral-100 dark:bg-[#1c1d20] hover:bg-neutral-200 dark:hover:bg-[#25272c] text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-[#26272b] transition"
+              title="Open problem in Standard Code Arena IDE"
+            >
+              <Code2 className="w-3.5 h-3.5 text-emerald-500" />
+              <span className="hidden sm:inline">Standard Arena</span>
+            </Link>
+
+            {/* Header Next Challenge shortcut */}
+            {nextQuestData?.nextQuest && (
+              <button
+                type="button"
+                onClick={() => {
+                  const nextQ = nextQuestData.nextQuest;
+                  navigate(`/understand-solve/${nextQ._id}`);
+                }}
+                className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-purple-600 hover:bg-purple-500 text-white shadow-sm transition cursor-pointer"
+                title={`Next: ${nextQuestData.nextQuest.title}`}
+              >
+                <span>Next</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -353,7 +527,7 @@ export const UnderstandThenSolveArena = () => {
               </div>
 
               {/* Constraints Breakdown with Big-O Implications */}
-              {gw.constraintsBreakdown && (
+              {Array.isArray(gw.constraintsBreakdown) && gw.constraintsBreakdown.length > 0 && (
                 <div className="space-y-2 pt-2">
                   <span className="text-xs font-mono font-bold text-neutral-900 dark:text-neutral-100">
                     Constraints & Performance Implications:
@@ -455,7 +629,7 @@ export const UnderstandThenSolveArena = () => {
               </h2>
 
               {/* Key Concepts */}
-              {gw.keyConcepts && (
+              {Array.isArray(gw.keyConcepts) && gw.keyConcepts.length > 0 && (
                 <div className="space-y-2">
                   <h4 className="text-xs font-mono font-bold text-neutral-900 dark:text-neutral-100">
                     Core Invariants to Maintain:
@@ -475,7 +649,7 @@ export const UnderstandThenSolveArena = () => {
               )}
 
               {/* Example Step-by-Step Walkthrough */}
-              {gw.exampleWalkthrough && (
+              {Array.isArray(gw.exampleWalkthrough) && gw.exampleWalkthrough.length > 0 && (
                 <div className="space-y-3 pt-2">
                   <h4 className="text-xs font-mono font-bold text-neutral-900 dark:text-neutral-100">
                     Execution State Simulation:
@@ -536,7 +710,7 @@ export const UnderstandThenSolveArena = () => {
               </h2>
 
               {/* Approach Trade-Offs Matrix */}
-              {gw.approachTradeoffs && (
+              {Array.isArray(gw.approachTradeoffs) && gw.approachTradeoffs.length > 0 && (
                 <div className="space-y-3">
                   <h4 className="text-xs font-mono font-bold text-neutral-900 dark:text-neutral-100">
                     Comparative Approach Trade-Offs:
@@ -575,7 +749,7 @@ export const UnderstandThenSolveArena = () => {
               )}
 
               {/* Progressive Hints Accordion */}
-              {gw.progressiveHints && (
+              {Array.isArray(gw.progressiveHints) && gw.progressiveHints.length > 0 && (
                 <div className="space-y-3 pt-3 border-t border-neutral-100 dark:border-[#202226]">
                   <div className="flex items-center justify-between">
                     <h4 className="text-xs font-mono font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
@@ -690,15 +864,27 @@ export const UnderstandThenSolveArena = () => {
                 {/* Editor Header Bar */}
                 <div className="flex items-center justify-between px-4 py-2.5 border-b border-neutral-200 dark:border-[#26272b] bg-neutral-50 dark:bg-[#18191c]">
                   <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-purple-500/10 border border-purple-500/30 text-purple-600 dark:text-purple-400 text-xs font-mono font-bold">
-                      <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
-                      <span>Python 3</span>
-                    </div>
+                    <select
+                      value={selectedLang.id}
+                      onChange={(e) => handleLanguageChange(e.target.value)}
+                      className="bg-purple-500/10 border border-purple-500/30 text-purple-600 dark:text-purple-400 text-xs font-mono font-bold rounded-lg px-2.5 py-1 focus:outline-none cursor-pointer"
+                    >
+                      {LANGUAGES.map((l) => (
+                        <option key={l.id} value={l.id} className="bg-white dark:bg-[#151618] text-neutral-900 dark:text-neutral-100 font-mono">
+                          {l.label}
+                        </option>
+                      ))}
+                    </select>
                     <button
                       type="button"
-                      onClick={() => setCode('')}
-                      className="p-1 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition"
-                      title="Clear / Reset Editor"
+                      onClick={() => {
+                        const starter = (quest?.starterTemplates && typeof quest.starterTemplates[selectedLang.id] === 'string' && quest.starterTemplates[selectedLang.id].trim())
+                          ? quest.starterTemplates[selectedLang.id]
+                          : STARTER_TEMPLATES[selectedLang.id] || '';
+                        setCode(starter);
+                      }}
+                      className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition"
+                      title="Reset to Starter Template"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                     </button>
@@ -732,9 +918,9 @@ export const UnderstandThenSolveArena = () => {
                 <div className="h-[420px] w-full">
                   <Editor
                     height="100%"
-                    language="python"
+                    language={selectedLang.monacoLang || 'python'}
                     theme={isDark ? 'vs-dark' : 'light'}
-                    value={code}
+                    value={typeof code === 'string' ? code : ''}
                     onChange={(val) => setCode(val || '')}
                     options={{
                       minimap: { enabled: false },
@@ -950,7 +1136,7 @@ export const UnderstandThenSolveArena = () => {
               </div>
 
               {/* AI Algorithmic Takeaways */}
-              {gw.aiTakeaways && (
+              {Array.isArray(gw.aiTakeaways) && gw.aiTakeaways.length > 0 && (
                 <div className="space-y-2 pt-2">
                   <h4 className="text-xs font-mono font-bold text-neutral-900 dark:text-neutral-100">
                     Key Algorithmic Takeaways:
@@ -969,15 +1155,37 @@ export const UnderstandThenSolveArena = () => {
                 </div>
               )}
 
-              {/* Back to Challenges Button */}
-              <div className="pt-4 border-t border-neutral-100 dark:border-[#202226] flex items-center justify-between">
+              {/* Back to Challenges & Next Challenge Navigation */}
+              <div className="pt-4 border-t border-neutral-100 dark:border-[#202226] flex flex-col sm:flex-row items-center justify-between gap-3">
                 <Link
                   to="/hard-challenges"
-                  className="px-5 py-2.5 rounded-xl text-xs font-mono font-bold bg-neutral-900 hover:bg-neutral-800 dark:bg-purple-600 dark:hover:bg-purple-500 text-white transition flex items-center gap-2 shadow-sm btn-press"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-mono font-bold border border-neutral-200 dark:border-[#26272b] hover:bg-neutral-100 dark:hover:bg-[#1a1d28] text-neutral-700 dark:text-neutral-300 transition flex items-center justify-center gap-2"
                 >
-                  <span>Explore More Hard Challenges</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Hard Challenges</span>
                 </Link>
+
+                {nextQuestData?.nextQuest ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nq = nextQuestData.nextQuest;
+                      navigate(`/understand-solve/${nq._id}`);
+                    }}
+                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-mono font-bold bg-purple-600 hover:bg-purple-500 text-white transition flex items-center justify-center gap-2 shadow-lg shadow-purple-600/20 btn-press cursor-pointer"
+                  >
+                    <span>Next Challenge: {nextQuestData.nextQuest.title}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                ) : (
+                  <Link
+                    to="/dsa"
+                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-mono font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center justify-center gap-2 shadow-sm"
+                  >
+                    <span>Return to DSA Bank</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                )}
               </div>
             </div>
           </div>

@@ -355,6 +355,138 @@ exports.getQuest = async (req, res, next) => {
     }
 
     if (!quest) {
+      const Question = require('../models/Question');
+      const Challenge = require('../models/Challenge');
+      let fallbackDoc = null;
+      if (idOrSlug.match(/^[0-9a-fA-F]{24}$/)) {
+        fallbackDoc = await Question.findById(idOrSlug);
+        if (!fallbackDoc) fallbackDoc = await Challenge.findById(idOrSlug);
+      } else {
+        fallbackDoc = await Question.findOne({ slug: idOrSlug });
+        if (!fallbackDoc) fallbackDoc = await Challenge.findOne({ slug: idOrSlug });
+      }
+
+      if (fallbackDoc) {
+        const raw = fallbackDoc.toObject ? fallbackDoc.toObject() : fallbackDoc;
+        let starterTemplates = { python: '', c: '', cpp: '' };
+        if (raw.starterTemplates && typeof raw.starterTemplates === 'object') {
+          starterTemplates = { ...starterTemplates, ...raw.starterTemplates };
+        }
+        if (raw.starterCode && typeof raw.starterCode === 'object') {
+          starterTemplates = { ...starterTemplates, ...raw.starterCode };
+        } else if (typeof raw.starterCode === 'string') {
+          starterTemplates.python = raw.starterCode;
+        }
+
+        const sampleCases = extractSampleTestCases(raw);
+        delete raw.hiddenTestCases;
+
+        const defaultGuidedWorkflow = {
+          problemInterpretation: raw.problemStatement || raw.description || raw.story || raw.title,
+          keyConcepts: [raw.topic || raw.category || 'Algorithmic Optimization', 'Boundary Conditions', 'Memory & Speed Constraints'],
+          constraintsBreakdown: [
+            {
+              constraint: raw.constraints || 'Standard memory & CPU bounds (1.0s, 256MB)',
+              implication: 'Algorithm must execute within sub-second thresholds without excessive heap allocation.',
+            },
+          ],
+          exampleWalkthrough: (sampleCases.length > 0)
+            ? sampleCases.slice(0, 3).map((sc, i) => ({
+                step: i + 1,
+                title: `Sample Case ${sc.index || i + 1}`,
+                stateVisual: sc.input || 'Input',
+                explanation: sc.explanation || `Given input produces expected output ${sc.expectedOutput}`,
+              }))
+            : [
+                { step: 1, title: 'Input Reading', stateVisual: 'Reading params', explanation: 'Parse incoming input.' },
+                { step: 2, title: 'Execution', stateVisual: 'Core compute', explanation: 'Process logic.' },
+                { step: 3, title: 'Output', stateVisual: 'Verification', explanation: 'Return solution.' },
+              ],
+          approachTradeoffs: [
+            {
+              name: 'Brute Force Method',
+              timeComplexity: 'O(N²)',
+              spaceComplexity: 'O(1)',
+              pros: 'Simple to understand and verify directly',
+              cons: 'May exceed time limits on large datasets',
+            },
+            {
+              name: 'Optimal Linear / Logarithmic Method',
+              timeComplexity: 'O(N) or O(N log N)',
+              spaceComplexity: 'O(1) or O(N)',
+              pros: 'Scales reliably to 10^5 elements',
+              cons: 'Requires precise invariant tracking and data structure setup',
+            },
+          ],
+          progressiveHints: (raw.hints || []).map((h, i) => ({
+            level: h.level || i + 1,
+            title: h.title || `Cognitive Guidance Level ${h.level || i + 1}`,
+            content: h.content || h.text || '',
+          })),
+          pseudocodeGuide: '// 1. Initialize variables\n// 2. Iterate or recurse with optimal state transitions\n// 3. Return computed result',
+          complexityAnalysis: {
+            time: 'O(N)',
+            space: 'O(1)',
+            explanation: 'Single-pass traversal or state minimization ensures tight bounds.',
+          },
+          aiTakeaways: [
+            'Inspect constraints early to avoid unnecessary polynomial solutions.',
+            'Handle edge cases (empty input, duplicates, minimum bounds) upfront.',
+            'Maintain clean, readable code with modular helper functions.',
+          ],
+        };
+
+        const guided = raw.guidedWorkflow ? { ...defaultGuidedWorkflow, ...raw.guidedWorkflow } : defaultGuidedWorkflow;
+        if (!Array.isArray(guided.keyConcepts)) guided.keyConcepts = defaultGuidedWorkflow.keyConcepts;
+        if (!Array.isArray(guided.constraintsBreakdown)) guided.constraintsBreakdown = defaultGuidedWorkflow.constraintsBreakdown;
+        if (!Array.isArray(guided.exampleWalkthrough)) guided.exampleWalkthrough = defaultGuidedWorkflow.exampleWalkthrough;
+        if (!Array.isArray(guided.approachTradeoffs)) guided.approachTradeoffs = defaultGuidedWorkflow.approachTradeoffs;
+        if (!Array.isArray(guided.progressiveHints) || guided.progressiveHints.length === 0) guided.progressiveHints = defaultGuidedWorkflow.progressiveHints;
+        if (!Array.isArray(guided.aiTakeaways)) guided.aiTakeaways = defaultGuidedWorkflow.aiTakeaways;
+        if (!guided.complexityAnalysis) guided.complexityAnalysis = defaultGuidedWorkflow.complexityAnalysis;
+
+        let isCompleted = false;
+        if (req.user) {
+          const user = await User.findById(req.user.id);
+          if (user) {
+            const idStr = raw._id.toString();
+            isCompleted = (user.completedQuests || []).some((qid) => qid.toString() === idStr) ||
+                          (user.solvedChallenges || []).some((sc) => sc.challengeId?.toString() === idStr);
+          }
+        }
+
+        return res.status(200).json({
+          success: true,
+          quest: {
+            _id: raw._id,
+            title: raw.title,
+            slug: raw.slug || raw.title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+            learningMode: raw.difficulty === 'Hard' ? 'understand-then-solve' : 'level',
+            level: raw.difficulty === 'Hard' ? 6 : (raw.difficulty === 'Medium' ? 4 : 2),
+            tier: raw.difficulty === 'Hard' ? 6 : (raw.difficulty === 'Medium' ? 4 : 2),
+            levelName: raw.stage || (raw.isDSA ? 'Data Structures & Algorithms' : 'Level Practice'),
+            technicalTopic: raw.topic || raw.category || 'DSA',
+            storyLore: raw.story || raw.storyLore || raw.problemStatement || raw.description || '',
+            directSpec: raw.problemStatement || raw.description || '',
+            formalSpec: {
+              inputFormat: raw.inputDescription || raw.formalSpec?.inputFormat || '',
+              outputFormat: raw.outputDescription || raw.formalSpec?.outputFormat || '',
+              constraints: raw.constraints || raw.formalSpec?.constraints || '',
+              examples: raw.examples || raw.formalSpec?.examples || [],
+            },
+            guidedWorkflow: guided,
+            starterTemplates,
+            sampleTestCases: sampleCases,
+            testCases: sampleCases,
+            hints: raw.hints || [],
+            xpReward: raw.xpReward || raw.basePoints || 100,
+            coinsReward: raw.coinsReward || 25,
+            isCompleted,
+            isDSA: Boolean(raw.isDSA),
+          },
+        });
+      }
+
       return res.status(404).json({
         success: false,
         message: 'Quest not found',
@@ -378,6 +510,87 @@ exports.getQuest = async (req, res, next) => {
     const sampleCases = extractSampleTestCases(doc);
     delete doc.hiddenTestCases;
 
+    const defaultGuidedWorkflow = {
+      problemInterpretation: doc.problemStatement || doc.description || doc.story || doc.storyLore || doc.directSpec || doc.title,
+      keyConcepts: [doc.topic || doc.category || doc.technicalTopic || 'Algorithmic Optimization', 'Boundary Conditions', 'Memory & Speed Constraints'],
+      constraintsBreakdown: [
+        {
+          constraint: doc.constraints || doc.formalSpec?.constraints || 'Standard memory & CPU bounds (1.0s, 256MB)',
+          implication: 'Algorithm must execute within sub-second thresholds without excessive heap allocation.',
+        },
+      ],
+      exampleWalkthrough: (sampleCases.length > 0)
+        ? sampleCases.slice(0, 3).map((sc, i) => ({
+            step: i + 1,
+            title: `Sample Case ${sc.index || i + 1}`,
+            stateVisual: sc.input || 'Input',
+            explanation: sc.explanation || `Given input produces expected output ${sc.expectedOutput}`,
+          }))
+        : [
+            { step: 1, title: 'Input Reading', stateVisual: 'Reading params', explanation: 'Parse incoming input.' },
+            { step: 2, title: 'Execution', stateVisual: 'Core compute', explanation: 'Process logic.' },
+            { step: 3, title: 'Output', stateVisual: 'Verification', explanation: 'Return solution.' },
+          ],
+      approachTradeoffs: [
+        {
+          name: 'Brute Force Method',
+          timeComplexity: 'O(N²)',
+          spaceComplexity: 'O(1)',
+          pros: 'Simple to understand and verify directly',
+          cons: 'May exceed time limits on large datasets',
+        },
+        {
+          name: 'Optimal Linear / Logarithmic Method',
+          timeComplexity: 'O(N) or O(N log N)',
+          spaceComplexity: 'O(1) or O(N)',
+          pros: 'Scales reliably to 10^5 elements',
+          cons: 'Requires precise invariant tracking and data structure setup',
+        },
+      ],
+      progressiveHints: (doc.hints || []).map((h, i) => ({
+        level: h.level || i + 1,
+        title: h.title || `Cognitive Guidance Level ${h.level || i + 1}`,
+        content: h.content || h.text || '',
+      })),
+      pseudocodeGuide: '// 1. Initialize variables\n// 2. Iterate or recurse with optimal state transitions\n// 3. Return computed result',
+      complexityAnalysis: {
+        time: 'O(N)',
+        space: 'O(1)',
+        explanation: 'Single-pass traversal or state minimization ensures tight bounds.',
+      },
+      aiTakeaways: [
+        'Inspect constraints early to avoid unnecessary polynomial solutions.',
+        'Handle edge cases (empty input, duplicates, minimum bounds) upfront.',
+        'Maintain clean, readable code with modular helper functions.',
+      ],
+    };
+
+    const guided = doc.guidedWorkflow ? { ...defaultGuidedWorkflow, ...doc.guidedWorkflow } : defaultGuidedWorkflow;
+    if (!Array.isArray(guided.keyConcepts)) guided.keyConcepts = defaultGuidedWorkflow.keyConcepts;
+    if (!Array.isArray(guided.constraintsBreakdown)) guided.constraintsBreakdown = defaultGuidedWorkflow.constraintsBreakdown;
+    if (!Array.isArray(guided.exampleWalkthrough)) guided.exampleWalkthrough = defaultGuidedWorkflow.exampleWalkthrough;
+    if (!Array.isArray(guided.approachTradeoffs)) guided.approachTradeoffs = defaultGuidedWorkflow.approachTradeoffs;
+    if (!Array.isArray(guided.progressiveHints) || guided.progressiveHints.length === 0) guided.progressiveHints = defaultGuidedWorkflow.progressiveHints;
+    if (!Array.isArray(guided.aiTakeaways)) guided.aiTakeaways = defaultGuidedWorkflow.aiTakeaways;
+    if (!guided.complexityAnalysis) guided.complexityAnalysis = defaultGuidedWorkflow.complexityAnalysis;
+
+    const formalSpec = doc.formalSpec || {
+      inputFormat: doc.inputDescription || '',
+      outputFormat: doc.outputDescription || '',
+      constraints: doc.constraints || '',
+      examples: doc.examples || [],
+    };
+
+    let starterTemplates = { python: '', c: '', cpp: '' };
+    if (doc.starterTemplates && typeof doc.starterTemplates === 'object') {
+      starterTemplates = { ...starterTemplates, ...doc.starterTemplates };
+    }
+    if (doc.starterCode && typeof doc.starterCode === 'object') {
+      starterTemplates = { ...starterTemplates, ...doc.starterCode };
+    } else if (typeof doc.starterCode === 'string') {
+      starterTemplates.python = doc.starterCode;
+    }
+
     res.status(200).json({
       success: true,
       quest: {
@@ -385,10 +598,124 @@ exports.getQuest = async (req, res, next) => {
         level: questLevel,
         tier: questLevel,
         levelName,
+        formalSpec,
+        starterTemplates,
+        guidedWorkflow: guided,
         sampleTestCases: sampleCases,
         testCases: sampleCases,
         isCompleted,
       },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get next sequential or unsolved quest
+// @route   GET /api/quests/:id/next
+// @access  Public (Optional auth)
+exports.getNextQuest = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { mode, level, difficulty, isDSA } = req.query;
+
+    const Question = require('../models/Question');
+    const Challenge = require('../models/Challenge');
+
+    let current = null;
+    if (id && id.match(/^[0-9a-fA-F]{24}$/)) {
+      current = await Quest.findById(id);
+      if (!current) current = await Question.findById(id);
+      if (!current) current = await Challenge.findById(id);
+    } else if (id) {
+      current = await Quest.findOne({ slug: id });
+    }
+
+    const currentIdStr = current ? current._id.toString() : id;
+    const targetMode = mode || current?.learningMode;
+    const targetLevel = level ? parseInt(level, 10) : current?.level;
+    const targetIsDSA = isDSA !== undefined ? (isDSA === 'true') : Boolean(current?.isDSA);
+
+    let solvedSet = new Set();
+    if (req.user) {
+      const user = await User.findById(req.user.id);
+      if (user) {
+        (user.completedQuests || []).forEach((qid) => solvedSet.add(qid.toString()));
+        (user.solvedChallenges || []).forEach((sc) => {
+          if (sc.challengeId) solvedSet.add(sc.challengeId.toString());
+        });
+      }
+    }
+
+    const query = {};
+    if (targetMode) query.learningMode = targetMode;
+    if (targetLevel) query.level = targetLevel;
+
+    let candidates = await Quest.find(query).sort({ level: 1, order: 1, _id: 1 });
+
+    // Fallback if looking for understand-then-solve or DSA and candidates is empty
+    if ((!candidates || candidates.length === 0) && (targetMode === 'understand-then-solve' || targetIsDSA)) {
+      const qQuery = { isDSA: true };
+      if (targetMode === 'understand-then-solve') qQuery.difficulty = 'Hard';
+      const qCandidates = await Question.find(qQuery).sort({ order: 1, _id: 1 });
+      candidates = qCandidates;
+    }
+
+    const totalCount = candidates.length;
+    const completedCount = candidates.filter((c) => solvedSet.has(c._id.toString())).length;
+    const currentIndex = candidates.findIndex((c) => c._id.toString() === currentIdStr);
+
+    let nextDoc = null;
+    let allCompleted = false;
+
+    if (totalCount > 0) {
+      // 1. Next unsolved after currentIndex
+      for (let i = currentIndex + 1; i < candidates.length; i++) {
+        if (!solvedSet.has(candidates[i]._id.toString())) {
+          nextDoc = candidates[i];
+          break;
+        }
+      }
+
+      // 2. Wrap around
+      if (!nextDoc) {
+        for (let i = 0; i <= currentIndex; i++) {
+          if (candidates[i]._id.toString() !== currentIdStr && !solvedSet.has(candidates[i]._id.toString())) {
+            nextDoc = candidates[i];
+            break;
+          }
+        }
+      }
+
+      // 3. If all completed
+      if (!nextDoc) {
+        allCompleted = true;
+        const nextIdx = (currentIndex + 1) % totalCount;
+        if (totalCount > 1 && candidates[nextIdx]._id.toString() !== currentIdStr) {
+          nextDoc = candidates[nextIdx];
+        }
+      }
+    }
+
+    let sanitizedNext = null;
+    if (nextDoc) {
+      const doc = nextDoc.toObject ? nextDoc.toObject() : { ...nextDoc };
+      doc.sampleTestCases = extractSampleTestCases(doc);
+      delete doc.hiddenTestCases;
+      doc.testCases = doc.sampleTestCases;
+      doc.isSolved = solvedSet.has(doc._id.toString());
+      sanitizedNext = doc;
+    }
+
+    res.status(200).json({
+      success: true,
+      nextQuest: sanitizedNext,
+      currentIndex: currentIndex !== -1 ? currentIndex + 1 : 1,
+      totalCount,
+      completedCount,
+      allCompleted,
+      sectionName: targetMode === 'understand-then-solve' ? 'Understand-Then-Solve' : `Level ${targetLevel || 1}`,
+      hasMore: Boolean(sanitizedNext && !allCompleted),
     });
   } catch (error) {
     next(error);

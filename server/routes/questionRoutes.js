@@ -3,6 +3,7 @@ const router = express.Router();
 const {
   getQuestions,
   getQuestionById,
+  getNextQuestion,
   getQuestionsByTopic,
   createQuestion,
   updateQuestion,
@@ -16,6 +17,9 @@ router.route('/')
 
 router.route('/topic/:topicName')
   .get(optionalAuth, getQuestionsByTopic);
+
+router.route('/:id/next')
+  .get(optionalAuth, getNextQuestion);
 
 router.route('/:id')
   .get(optionalAuth, getQuestionById)

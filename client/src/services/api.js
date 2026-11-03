@@ -67,6 +67,7 @@ export const mentorAPI = {
 export const challengesAPI = {
   getAll: (params) => API.get('/challenges', { params }),
   getOne: (idOrSlug) => API.get(`/challenges/${idOrSlug}`),
+  getNext: (idOrSlug, params) => API.get(`/challenges/${idOrSlug}/next`, { params }),
   getDaily: () => API.get('/challenges/daily/today'),
   getStats: () => API.get('/challenges/stats'),
   run: (id, data) => API.post(`/challenges/${id}/run`, data),
@@ -79,6 +80,7 @@ export const challengesAPI = {
 export const questsAPI = {
   getAll: (params) => API.get('/quests', { params }),
   getOne: (idOrSlug) => API.get(`/quests/${idOrSlug}`),
+  getNext: (idOrSlug, params) => API.get(`/quests/${idOrSlug}/next`, { params }),
   getDailyChallenge: () => API.get('/quests/daily/today'),
   useStreakFreeze: () => API.post('/quests/daily/use-freeze'),
   getUnderstandThenSolve: () => API.get('/quests/understand-then-solve'),
@@ -117,6 +119,7 @@ export const usersAPI = {
 export const questionsAPI = {
   getAll: (params) => API.get('/questions', { params }),
   getOne: (idOrSlug) => API.get(`/questions/${idOrSlug}`),
+  getNext: (idOrSlug, params) => API.get(`/questions/${idOrSlug}/next`, { params }),
   getByTopic: (topicName) => API.get(`/questions/topic/${topicName}`),
 };
 
