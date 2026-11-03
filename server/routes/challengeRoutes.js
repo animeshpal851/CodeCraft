@@ -43,7 +43,7 @@ router.get('/stats', protect, getChallengeStats);
 router.get('/daily/today', optionalAuth, getDailyChallenge);
 
 router.post('/:id/submit', protect, submitChallenge);
-router.post('/:id/run', protect, (req, res, next) => {
+router.post('/:id/run', optionalAuth, (req, res, next) => {
   req.body.isRunOnly = true;
   submitChallenge(req, res, next);
 });

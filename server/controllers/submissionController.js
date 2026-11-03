@@ -159,11 +159,25 @@ exports.submitSolution = async (req, res, next) => {
     }
 
     // Determine test cases to run
-    const testCasesToRun = isRunOnly
+    const rawCases = isRunOnly
       ? (problem.sampleTestCases && problem.sampleTestCases.length > 0
           ? problem.sampleTestCases
           : (problem.testCases || []).filter((tc) => !tc.isHidden))
-      : problem.testCases || [];
+      : (problem.testCases && problem.testCases.length > 0 ? problem.testCases : problem.sampleTestCases || []);
+
+    const testCasesToRun = rawCases.map((tc, idx) => {
+      const item = tc.toObject ? tc.toObject() : { ...tc };
+      const exp = (item.expectedOutput !== undefined && item.expectedOutput !== null && String(item.expectedOutput).trim().length > 0)
+        ? String(item.expectedOutput).trim()
+        : ((item.output !== undefined && item.output !== null) ? String(item.output).trim() : '');
+      return {
+        ...item,
+        testCaseIndex: idx + 1,
+        expectedOutput: exp,
+        output: exp,
+        isHidden: isRunOnly ? false : Boolean(item.isHidden),
+      };
+    });
 
     // Execute through local sandbox / Judge0
     let harnessResult;

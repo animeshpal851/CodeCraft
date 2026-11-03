@@ -466,15 +466,38 @@ exports.submitChallenge = async (req, res, next) => {
     const { id } = req.params;
     const { code, sourceCode, languageId, language, predictedOutput, selectedOption } = req.body;
     const finalCode = sourceCode || code;
+    const isRunOnly = Boolean(req.body.isRunOnly);
 
-    const challenge = await Challenge.findById(id);
+    let challenge = null;
+    if (id && id.match(/^[0-9a-fA-F]{24}$/)) {
+      challenge = await Challenge.findById(id);
+    } else if (id) {
+      challenge = await Challenge.findOne({ slug: id });
+    }
+
+    if (!challenge) {
+      const Question = require('../models/Question');
+      const Quest = require('../models/Quest');
+      if (id && id.match(/^[0-9a-fA-F]{24}$/)) {
+        challenge = await Question.findById(id);
+        if (!challenge) challenge = await Quest.findById(id);
+      } else if (id) {
+        challenge = await Question.findOne({ slug: id });
+        if (!challenge) challenge = await Quest.findOne({ slug: id });
+      }
+    }
+
     if (!challenge) {
       return res.status(404).json({ success: false, message: 'Challenge not found' });
     }
 
-    const user = await User.findById(req.user.id || req.user._id);
-    if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
+    let user = null;
+    if (req.user) {
+      user = await User.findById(req.user.id || req.user._id);
+    }
+
+    if (!isRunOnly && !user) {
+      return res.status(401).json({ success: false, message: 'Authentication required to submit challenge solution' });
     }
 
     const todayStr = new Date().toISOString().split('T')[0];
@@ -613,10 +636,24 @@ exports.submitChallenge = async (req, res, next) => {
     }
 
     // 2.2 Handle Run Visible Sample Test Cases Only (No XP Awarded)
-    if (req.body.isRunOnly) {
-      const sampleCases = (challenge.sampleTestCases && challenge.sampleTestCases.length > 0)
+    if (isRunOnly) {
+      const rawSampleCases = (challenge.sampleTestCases && challenge.sampleTestCases.length > 0)
         ? challenge.sampleTestCases
         : (challenge.testCases || []).filter((tc) => !tc.isHidden);
+
+      const sampleCases = rawSampleCases.map((tc, idx) => {
+        const item = tc.toObject ? tc.toObject() : { ...tc };
+        const exp = (item.expectedOutput !== undefined && item.expectedOutput !== null && String(item.expectedOutput).trim().length > 0)
+          ? String(item.expectedOutput).trim()
+          : ((item.output !== undefined && item.output !== null) ? String(item.output).trim() : '');
+        return {
+          ...item,
+          testCaseIndex: idx + 1,
+          expectedOutput: exp,
+          output: exp,
+          isHidden: false,
+        };
+      });
 
       const harnessResult = await executeQuestTestHarness(
         finalCode,
@@ -628,7 +665,9 @@ exports.submitChallenge = async (req, res, next) => {
         success: harnessResult.success,
         isRunOnly: true,
         status: harnessResult.status,
-        gamifiedMessage: harnessResult.success ? 'All visible sample test cases passed!' : 'Sample test cases failed. Compare actual output against expected output.',
+        gamifiedMessage: harnessResult.success
+          ? 'All visible sample test cases passed!'
+          : 'Sample test cases failed. Compare actual output against expected output.',
         testResults: harnessResult.testResults,
         passedTests: harnessResult.passedTests,
         totalTests: sampleCases.length,
@@ -638,7 +677,23 @@ exports.submitChallenge = async (req, res, next) => {
     }
 
     // 2.3 Full Evaluation Submission (Visible + Hidden Test Cases)
-    const testCasesToRun = challenge.testCases || [];
+    const rawAllCases = (challenge.testCases && challenge.testCases.length > 0)
+      ? challenge.testCases
+      : (challenge.sampleTestCases || []);
+
+    const testCasesToRun = rawAllCases.map((tc, idx) => {
+      const item = tc.toObject ? tc.toObject() : { ...tc };
+      const exp = (item.expectedOutput !== undefined && item.expectedOutput !== null && String(item.expectedOutput).trim().length > 0)
+        ? String(item.expectedOutput).trim()
+        : ((item.output !== undefined && item.output !== null) ? String(item.output).trim() : '');
+      return {
+        ...item,
+        testCaseIndex: idx + 1,
+        expectedOutput: exp,
+        output: exp,
+        isHidden: Boolean(item.isHidden),
+      };
+    });
 
     const harnessResult = await executeQuestTestHarness(
       finalCode,

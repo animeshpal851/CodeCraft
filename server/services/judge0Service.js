@@ -45,6 +45,40 @@ function normalizeLanguage(lang) {
   return 'python';
 }
 
+function areOutputsEqual(actual, expected) {
+  const aStr = String(actual !== undefined && actual !== null ? actual : '').replace(/\r\n/g, '\n').trim();
+  const eStr = String(expected !== undefined && expected !== null ? expected : '').replace(/\r\n/g, '\n').trim();
+  if (aStr === eStr) return true;
+
+  const aLines = aStr.split('\n').map((l) => l.trimEnd()).join('\n').trim();
+  const eLines = eStr.split('\n').map((l) => l.trimEnd()).join('\n').trim();
+  if (aLines === eLines) return true;
+
+  // Single numeric comparison (handles 85.0 vs 85, float formatting)
+  if (aLines.length > 0 && eLines.length > 0 && !aLines.includes(' ') && !eLines.includes(' ') && !aLines.includes('\n')) {
+    const numA = Number(aLines);
+    const numB = Number(eLines);
+    if (!isNaN(numA) && !isNaN(numB) && Math.abs(numA - numB) < 1e-4) {
+      return true;
+    }
+  }
+
+  // Token-by-token comparison (handles space differences between numbers/words)
+  const aTokens = aLines.split(/\s+/).filter(Boolean);
+  const eTokens = eLines.split(/\s+/).filter(Boolean);
+  if (aTokens.length === eTokens.length && aTokens.length > 0) {
+    const allMatch = aTokens.every((tok, i) => {
+      if (tok === eTokens[i]) return true;
+      const nA = Number(tok);
+      const nE = Number(eTokens[i]);
+      return !isNaN(nA) && !isNaN(nE) && Math.abs(nA - nE) < 1e-4;
+    });
+    if (allMatch) return true;
+  }
+
+  return false;
+}
+
 /**
  * Execute single test case via Judge0 API (RapidAPI or Self-hosted)
  */
@@ -81,7 +115,7 @@ async function executeWithJudge0(sourceCode, languageId, input, expectedOutput) 
   const expected = (expectedOutput || '').trim().replace(/\r\n/g, '\n');
 
   // Strict check: stdout must match expectedOutput!
-  const isMatch = stdout === expected;
+  const isMatch = areOutputsEqual(stdout, expected);
   const isSuccessStatus = data.status?.id === 3 || data.status?.id === null || data.status?.id === undefined;
   const isPassed = isMatch && isSuccessStatus;
 
@@ -164,6 +198,7 @@ async function executeWithLocalSandbox(sourceCode, rawLang, input, expectedOutpu
         try {
           const { execSync } = require('child_process');
           execSync(`g++ -O2 "${srcPath}" -o "${exePath}"`, { timeout: 8000, stdio: 'pipe' });
+          try { fs.chmodSync(exePath, 0o755); } catch (e) {}
         } catch (compileErr) {
           const rawErr = compileErr.stderr ? compileErr.stderr.toString() : compileErr.message;
           const errOutput = sanitizeErrorPaths(rawErr);
@@ -192,6 +227,7 @@ async function executeWithLocalSandbox(sourceCode, rawLang, input, expectedOutpu
         try {
           const { execSync } = require('child_process');
           execSync(`gcc -O2 "${srcPath}" -o "${exePath}" -lm`, { timeout: 8000, stdio: 'pipe' });
+          try { fs.chmodSync(exePath, 0o755); } catch (e) {}
         } catch (compileErr) {
           const rawErr = compileErr.stderr ? compileErr.stderr.toString() : compileErr.message;
           const errOutput = sanitizeErrorPaths(rawErr);
@@ -333,12 +369,12 @@ async function executeWithLocalSandbox(sourceCode, rawLang, input, expectedOutpu
       }
 
       // Check for empty output false positives
-      if (cleanActual.length === 0) {
+      if (cleanActual.length === 0 && cleanExpected.length > 0) {
         return resolve({
           passed: false,
           input,
           expectedOutput: cleanExpected,
-          actualOutput: '(No output received. Check your return statement or console output.) (No output produced. Ensure your code prints to stdout/System.out/console.log)',
+          actualOutput: '(No output received. Check your return statement or console output.)',
           rawActualOutput: '',
           error: '',
           executionTime: `${duration}s`,
@@ -349,12 +385,12 @@ async function executeWithLocalSandbox(sourceCode, rawLang, input, expectedOutpu
         });
       }
 
-      const isMatch = cleanActual === cleanExpected;
+      const isMatch = areOutputsEqual(cleanActual, cleanExpected);
       return resolve({
         passed: isMatch,
         input,
         expectedOutput: cleanExpected,
-        actualOutput: cleanActual,
+        actualOutput: cleanActual.length > 0 ? cleanActual : (isMatch ? '(Empty output)' : '(No output received.)'),
         rawActualOutput: cleanActual,
         error: '',
         executionTime: `${duration}s`,
@@ -419,7 +455,9 @@ async function executeQuestTestHarness(sourceCode, languageId, testCases) {
 
   for (let i = 0; i < testCases.length; i++) {
     const tc = testCases[i];
-    const targetExpected = tc.expectedOutput !== undefined ? tc.expectedOutput : (tc.output !== undefined ? tc.output : '');
+    const targetExpected = (tc.expectedOutput !== undefined && tc.expectedOutput !== null && String(tc.expectedOutput).trim().length > 0)
+      ? String(tc.expectedOutput).trim()
+      : ((tc.output !== undefined && tc.output !== null) ? String(tc.output).trim() : '');
     const res = await runSingleTestCase(
       sourceCode,
       numLangId,
@@ -432,8 +470,7 @@ async function executeQuestTestHarness(sourceCode, languageId, testCases) {
 
     // Strict evaluation: stdout MUST match expectedOutput
     const cleanActual = (res.rawActualOutput !== undefined ? res.rawActualOutput : res.actualOutput || '').trim();
-    const cleanExpected = String(targetExpected || '').trim();
-    const isMatch = cleanActual === cleanExpected;
+    const isMatch = areOutputsEqual(cleanActual, targetExpected);
 
     let tcPassed = res.passed && isMatch;
     let tcStatus = res.status;
@@ -489,6 +526,7 @@ module.exports = {
   ID_TO_LANGUAGE,
   getLanguageId,
   normalizeLanguage,
+  areOutputsEqual,
   runSingleTestCase,
   executeQuestTestHarness,
   sanitizeAndWrapCode,

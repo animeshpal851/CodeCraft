@@ -273,33 +273,50 @@ public class Main {
   // ---------------------------------------------------------------------------
   if (normLang === 'python') {
     const hasDef = /def\s+([\w]+)\s*\(/.test(raw);
-    if (!hasDef || /if\s+__name__\s*==|sys\.stdin|input\s*\(/.test(raw)) {
+    if (!hasDef || (/if\s+__name__\s*==/.test(raw) && !/def\s+solve/.test(raw))) {
       return { wrappedCode: raw, entryClass: 'python_main', isWrapped: false, language: normLang, mode: 'freeform' };
     }
+
     const match = raw.match(/def\s+([\w]+)\s*\(([^)]*)\)/);
     const functionName = match?.[1] || 'solve';
     const params = parseParameters(match?.[2] != null && match[2].trim() ? match[2] : '');
-    const args = params.map((param) => param.name).join(', ');
+
+    const hasClassSolution = /class\s+Solution\b/.test(raw);
+    const invokePrefix = hasClassSolution ? `Solution().${functionName}` : functionName;
+
+    const cleanParams = params.filter((p) => p.name !== 'self');
+    const args = cleanParams.map((param) => param.name).join(', ');
+
     let conversions = '';
-    if (params.length === 1) {
-      const p = params[0];
-      const isList = (p.type && (p.type.includes('list') || p.type.includes('[]'))) || /nums|arr|marks|scores|items|ids|elements/i.test(p.name);
+    if (cleanParams.length === 1) {
+      const p = cleanParams[0];
+      const isList = (p.type && (p.type.includes('list') || p.type.includes('[]'))) || /nums|marks|scores|arr|quantities|expenses|records|numbers|times|ids|nodes/i.test(p.name);
+      const isStr = (p.type && p.type.includes('str')) || /s|str|data/i.test(p.name);
+
       if (isList) {
         conversions = `    ${p.name} = [int(x) if x.lstrip('-').isdigit() else x for x in tokens]`;
+      } else if (isStr) {
+        conversions = `    ${p.name} = ' '.join(tokens) if tokens else ''`;
       } else {
-        conversions = `    if len(tokens) > 1:\n        ${p.name} = [int(x) if x.lstrip('-').isdigit() else x for x in tokens]\n    elif len(tokens) == 1:\n        ${p.name} = int(tokens[0]) if tokens[0].lstrip('-').isdigit() else tokens[0]\n    else:\n        ${p.name} = None`;
+        conversions = `    if len(tokens) > 1:\n        ${p.name} = [int(x) if x.lstrip('-').isdigit() else x for x in tokens]\n    elif len(tokens) == 1:\n        ${p.name} = int(tokens[0]) if tokens[0].lstrip('-').isdigit() else tokens[0]\n    else:\n        ${p.name} = 0`;
       }
     } else {
-      conversions = params.map((param, index) => `    ${param.name} = int(tokens[${index}]) if len(tokens) > ${index} and tokens[${index}].lstrip('-').isdigit() else (tokens[${index}] if len(tokens) > ${index} else None)`).join('\n');
+      conversions = cleanParams.map((param, index) => {
+        return `    ${param.name} = int(tokens[${index}]) if len(tokens) > ${index} and tokens[${index}].lstrip('-').isdigit() else (tokens[${index}] if len(tokens) > ${index} else None)`;
+      }).join('\n');
     }
+
     const harness = `\nif __name__ == '__main__':
     import sys
-    tokens = sys.stdin.read().strip().split()
+    input_data = sys.stdin.read().strip()
+    tokens = input_data.split() if input_data else []
 ${conversions}
-    result = ${functionName}(${args})
+    result = ${invokePrefix}(${args})
     if result is not None:
         if isinstance(result, list):
             print(' '.join(str(x) for x in result))
+        elif isinstance(result, bool):
+            print(str(result).lower())
         else:
             print(result)
 `;
@@ -307,45 +324,238 @@ ${conversions}
   }
 
   // ---------------------------------------------------------------------------
-  // 4. C++ AND C
+  // 4. C++ (G++)
   // ---------------------------------------------------------------------------
-  const isCpp = normLang === 'cpp';
-  const includes = isCpp
-    ? '#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n'
-    : '#include <stdio.h>\n#include <string.h>\n#include <stdlib.h>\n#include <stdbool.h>\n';
+  if (normLang === 'cpp') {
+    const includes = `#include <iostream>
+#include <string>
+#include <vector>
+#include <algorithm>
+#include <sstream>
+#include <cmath>
+#include <map>
+#include <set>
+#include <unordered_map>
+#include <unordered_set>
+using namespace std;
+`;
 
-  const prefix = isCpp
-    ? (raw.includes('#include') && raw.includes('using namespace std;') ? '' : includes)
-    : (raw.includes('#include <stdio.h>') ? '' : includes);
+    const prefix = raw.includes('#include <iostream>') && raw.includes('using namespace std;') ? '' : includes;
 
-  if (new RegExp('(?:int|void)\\s+main\\s*\\(').test(raw)) {
-    return { wrappedCode: `${prefix}${raw}`, entryClass: 'main', isWrapped: false, language: normLang, mode: 'freeform' };
+    if (new RegExp('(?:int|void)\\s+main\\s*\\(').test(raw)) {
+      return { wrappedCode: `${prefix}${raw}`, entryClass: 'main', isWrapped: false, language: normLang, mode: 'freeform' };
+    }
+
+    const functionMatch = raw.match(/((?:const\s+)?(?:string|vector\s*<[^>]+>|float|double|int|long\s+long|long|bool|void|char\s*\*))\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/);
+    const returnType = functionMatch?.[1]?.trim() || 'int';
+    const functionName = functionMatch?.[2] || 'solve';
+    const rawParams = functionMatch?.[3] != null ? functionMatch[3].trim() : '';
+    const params = parseParameters(rawParams);
+
+    const cppClassName = raw.match(/class\s+([A-Za-z_$][\w$]*)/)?.[1];
+    const invocationPrefix = cppClassName ? `${cppClassName}().${functionName}` : functionName;
+
+    let declarations = '';
+    let readingCode = '';
+    let callArgs = '';
+
+    if (params.length === 1 && (params[0].type.includes('vector<int>') || /nums|marks|scores|arr|quantities|expenses|records|numbers|times|ids/i.test(params[0].name))) {
+      declarations = `    vector<int> ${params[0].name};\n    int _val;`;
+      readingCode = `    while (cin >> _val) { ${params[0].name}.push_back(_val); }`;
+      callArgs = params[0].name;
+    } else if (params.length === 1 && (params[0].type.includes('vector<string>') || /nodes|words|items/i.test(params[0].name))) {
+      declarations = `    vector<string> ${params[0].name};\n    string _val;`;
+      readingCode = `    while (cin >> _val) { ${params[0].name}.push_back(_val); }`;
+      callArgs = params[0].name;
+    } else if (params.length === 1 && (/string/.test(params[0].type) || params[0].name === 's')) {
+      declarations = `    string ${params[0].name};`;
+      readingCode = `    if (!(cin >> ${params[0].name})) { ${params[0].name} = ""; }`;
+      callArgs = params[0].name;
+    } else if (params.length > 0) {
+      const decls = [];
+      const reads = [];
+      const args = [];
+
+      for (const p of params) {
+        if (/vector\s*<\s*int\s*>/.test(p.type)) {
+          decls.push(`vector<int> ${p.name};`);
+          reads.push(`int _v_${p.name}; while (cin >> _v_${p.name}) { ${p.name}.push_back(_v_${p.name}); }`);
+        } else if (/string/.test(p.type)) {
+          decls.push(`string ${p.name};`);
+          reads.push(`cin >> ${p.name};`);
+        } else if (/float|double/.test(p.type)) {
+          decls.push(`double ${p.name} = 0;`);
+          reads.push(`cin >> ${p.name};`);
+        } else {
+          decls.push(`int ${p.name} = 0;`);
+          reads.push(`cin >> ${p.name};`);
+        }
+        args.push(p.name);
+      }
+      declarations = `    ` + decls.join('\n    ');
+      readingCode = `    ` + reads.join('\n    ');
+      callArgs = args.join(', ');
+    }
+
+    const invocation = `${invocationPrefix}(${callArgs})`;
+
+    let outputCode = '';
+    if (returnType === 'void') {
+      outputCode = `    ${invocation};`;
+    } else if (returnType.includes('vector')) {
+      outputCode = `    auto _res = ${invocation};
+    for (size_t _i = 0; _i < _res.size(); _i++) {
+        cout << (_i > 0 ? " " : "") << _res[_i];
+    }
+    cout << "\\n";`;
+    } else if (returnType === 'double' || returnType === 'float') {
+      outputCode = `    auto _res = ${invocation};
+    if (floor(_res) == _res) {
+        cout << (long long)_res << ".0\\n";
+    } else {
+        cout << _res << "\\n";
+    }`;
+    } else if (returnType === 'bool') {
+      outputCode = `    auto _res = ${invocation};
+    cout << (_res ? "true" : "false") << "\\n";`;
+    } else {
+      outputCode = `    cout << ${invocation} << "\\n";`;
+    }
+
+    const driver = `
+int main() {
+    ios_base::sync_with_stdio(false);
+    cin.tie(NULL);
+${declarations ? declarations + '\n' : ''}${readingCode ? readingCode + '\n' : ''}${outputCode}
+    return 0;
+}
+`;
+    return { wrappedCode: `${prefix}${raw}\n${driver}`, entryClass: 'main', isWrapped: true, language: normLang, mode: 'function' };
   }
 
-  const functionMatch = raw.match(/(?:const\s+)?(?:char\s*\*|string|int|long\s+long|long|double|float|bool)\s+([\w]+)\s*\(([^)]*)\)/);
-  const functionName = functionMatch?.[1] || 'solve';
-  const params = parseParameters(functionMatch?.[2] != null && functionMatch[2].trim() ? functionMatch[2] : '');
+  // ---------------------------------------------------------------------------
+  // 5. C (GCC)
+  // ---------------------------------------------------------------------------
+  if (normLang === 'c') {
+    const includes = `#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <stdbool.h>
+#include <math.h>
+#include <ctype.h>
+`;
+    const prefix = raw.includes('#include <stdio.h>') ? '' : includes;
 
-  const declarations = params.map((param) => `${/char|string/.test(param.type) ? 'string' : param.type} ${param.name};`).join('\n    ');
-  const reads = params.map((param) => `cin >> ${param.name};`).join('\n    ');
-  const args = params.map((param) => param.name).join(', ');
-  const cppClassName = isCpp && raw.match(/class\s+([A-Za-z_$][\w$]*)/)?.[1];
-  const cppInvocation = cppClassName ? `${cppClassName}().${functionName}(${args})` : `${functionName}(${args})`;
-  const cppOutput = /void/.test(functionMatch?.[0] || '') ? `${cppInvocation};` : `cout << ${cppInvocation} << endl;`;
+    if (new RegExp('(?:int|void)\\s+main\\s*\\(').test(raw)) {
+      return { wrappedCode: `${prefix}${raw}`, entryClass: 'main', isWrapped: false, language: normLang, mode: 'freeform' };
+    }
 
-  const cDeclarations = params.map((param) => /char|string/.test(param.type) ? `char ${param.name}[8192];` : `${param.type} ${param.name};`).join('\n    ');
-  const cReads = params.map((param) => /char|string/.test(param.type)
-    ? `fgets(${param.name}, sizeof(${param.name}), stdin); ${param.name}[strcspn(${param.name}, "\\n\\r")] = 0;`
-    : `scanf("%d", &${param.name});`).join('\n    ');
-  const cOutputArgs = params.map((param) => param.name).join(', ');
-  const cInvocation = `${functionName}(${cOutputArgs})`;
-  const cOutput = new RegExp('char\\s*\\*').test(functionMatch?.[0] || '') ? `printf("%s\\n", ${cInvocation});` : `printf("%d\\n", ${cInvocation});`;
+    const functionMatch = raw.match(/((?:const\s+)?(?:char\s*\*|char\s*\*\s*\*|float|double|int|long\s+long|long|bool|void))\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/);
+    const returnType = functionMatch?.[1]?.trim() || 'int';
+    const functionName = functionMatch?.[2] || 'solve';
+    const rawParams = functionMatch?.[3] != null ? functionMatch[3].trim() : '';
+    const params = parseParameters(rawParams);
 
-  const driver = isCpp
-    ? `\nint main() {\n    ${declarations}\n    ${reads}\n    ${cppOutput}\n    return 0;\n}\n`
-    : `\nint main() {\n    ${cDeclarations}\n    ${cReads}\n    ${/void/.test(functionMatch?.[0] || '') ? `${cInvocation};` : cOutput}\n    return 0;\n}\n`;
+    let driverBody = '';
 
-  return { wrappedCode: `${prefix}${raw}${driver}`, entryClass: 'main', isWrapped: true, language: normLang, mode: 'function' };
+    // Case 1: Array of ints: int* nums, int n (or int arr[], int n)
+    if (params.length === 2 && (/int\s*\*|int\s*\[\s*\]/.test(params[0].type) || /nums|marks|scores|arr|quantities|expenses|records|numbers|times|ids/i.test(params[0].name)) && /int/.test(params[1].type)) {
+      const arrName = params[0].name;
+      const lenName = params[1].name;
+      let printStmt = '';
+      if (returnType.includes('char')) {
+        printStmt = `    const char* _res = ${functionName}(${arrName}, ${lenName});\n    if (_res) printf("%s\\n", _res);`;
+      } else if (returnType === 'float' || returnType === 'double') {
+        printStmt = `    double _res = ${functionName}(${arrName}, ${lenName});\n    if (floor(_res) == _res) printf("%.1f\\n", _res); else printf("%g\\n", _res);`;
+      } else if (returnType === 'void') {
+        printStmt = `    ${functionName}(${arrName}, ${lenName});`;
+      } else {
+        printStmt = `    printf("%d\\n", ${functionName}(${arrName}, ${lenName}));`;
+      }
+
+      driverBody = `    int ${arrName}[10000];
+    int ${lenName} = 0;
+    while (scanf("%d", &${arrName}[${lenName}]) == 1) {
+        ${lenName}++;
+        if (${lenName} >= 10000) break;
+    }
+${printStmt}`;
+    }
+    // Case 2: Array of strings: char** nodes, int n
+    else if (params.length === 2 && (/char\s*\*\s*\*/.test(params[0].type) || /nodes|words/i.test(params[0].name)) && /int/.test(params[1].type)) {
+      const arrName = params[0].name;
+      const lenName = params[1].name;
+      driverBody = `    char _buf[10000][256];
+    char* ${arrName}[10000];
+    int ${lenName} = 0;
+    while (scanf("%255s", _buf[${lenName}]) == 1) {
+        ${arrName}[${lenName}] = _buf[${lenName}];
+        ${lenName}++;
+        if (${lenName} >= 10000) break;
+    }
+    int _res = ${functionName}(${arrName}, ${lenName});
+    printf("%d\\n", _res);`;
+    }
+    // Case 3: Single string: char* s (or const char* s)
+    else if (params.length === 1 && (/char\s*\*/.test(params[0].type) || /data|s|str/i.test(params[0].name))) {
+      const sName = params[0].name;
+      let printStmt = '';
+      if (returnType.includes('char')) {
+        printStmt = `    const char* _res = ${functionName}(${sName});\n    if (_res) printf("%s\\n", _res);`;
+      } else if (returnType === 'void') {
+        printStmt = `    ${functionName}(${sName});`;
+      } else {
+        printStmt = `    printf("%d\\n", ${functionName}(${sName}));`;
+      }
+
+      driverBody = `    char ${sName}[10000];
+    if (scanf("%9999s", ${sName}) == 1) {
+    ${printStmt}
+    }`;
+    }
+    // Case 4: General scalars (e.g. int price, int quantity)
+    else {
+      const decls = [];
+      const reads = [];
+      const args = [];
+
+      for (const p of params) {
+        if (/char\s*\*/.test(p.type)) {
+          decls.push(`char ${p.name}[512];`);
+          reads.push(`scanf("%511s", ${p.name});`);
+        } else if (/float|double/.test(p.type)) {
+          decls.push(`double ${p.name} = 0;`);
+          reads.push(`scanf("%lf", &${p.name});`);
+        } else {
+          decls.push(`int ${p.name} = 0;`);
+          reads.push(`scanf("%d", &${p.name});`);
+        }
+        args.push(p.name);
+      }
+
+      let printStmt = '';
+      const callExpr = `${functionName}(${args.join(', ')})`;
+      if (returnType.includes('char')) {
+        printStmt = `const char* _res = ${callExpr};\n    if (_res) printf("%s\\n", _res);`;
+      } else if (returnType === 'float' || returnType === 'double') {
+        printStmt = `double _res = ${callExpr};\n    if (floor(_res) == _res) printf("%.1f\\n", _res); else printf("%g\\n", _res);`;
+      } else if (returnType === 'void') {
+        printStmt = `${callExpr};`;
+      } else {
+        printStmt = `printf("%d\\n", ${callExpr});`;
+      }
+
+      driverBody = `    ${decls.join('\n    ')}\n    ${reads.join('\n    ')}\n    ${printStmt}`;
+    }
+
+    const driver = `
+int main() {
+${driverBody}
+    return 0;
+}
+`;
+    return { wrappedCode: `${prefix}${raw}\n${driver}`, entryClass: 'main', isWrapped: true, language: normLang, mode: 'function' };
+  }
 }
 
 module.exports = {
